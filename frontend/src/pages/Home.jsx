@@ -14,7 +14,7 @@ const DEFAULT_SLIDE = {
   ctaText: 'Explore Collections', ctaLink: '/shattered-glass-art', cta2Text: 'Get in Touch', cta2Link: '/contact',
 };
 
-function Hero({ slides }) {
+function Hero({ slides, tagline }) {
   const list = slides.length ? slides : [DEFAULT_SLIDE];
   const [i, setI] = useState(0);
   useEffect(() => {
@@ -27,14 +27,14 @@ function Hero({ slides }) {
     <section className="relative flex min-h-[78vh] items-center overflow-hidden bg-charcoal text-white" aria-roledescription="carousel">
       <AnimatePresence mode="popLayout">
         <motion.div key={i} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
-          {s.image && <img src={s.image} alt="" className="h-full w-full object-cover" fetchPriority={i === 0 ? 'high' : 'auto'} />}
+          <img src={s.image || '/img/hero.svg'} alt="" className="h-full w-full object-cover" fetchPriority={i === 0 ? 'high' : 'auto'} />
           <div className="absolute inset-0 bg-gradient-to-r from-charcoal/85 via-charcoal/50 to-transparent" />
         </motion.div>
       </AnimatePresence>
       <div className="container-x relative py-20">
         <AnimatePresence mode="wait">
           <motion.div key={i} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.45 }} className="max-w-2xl">
-            <p className="eyebrow mb-5">Art. Craft. Living.</p>
+            <p className="eyebrow mb-5">{tagline || 'Art. Craft. Living.'}</p>
             <h1 className="text-4xl leading-[1.1] sm:text-5xl md:text-6xl">{s.heading}</h1>
             <p className="mt-5 max-w-xl text-base text-white/85 md:text-lg">{s.description}</p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -55,10 +55,11 @@ function Hero({ slides }) {
   );
 }
 
+// Default image/text; a category's own cover image and description (Admin > Categories) replace them.
 const SEGMENTS = [
-  { key: 'glass', title: 'Shattered Glass Art', text: 'Original artworks shaped from broken glass.', to: '/shattered-glass-art', cta: 'View collection' },
-  { key: 'interiors', title: 'Interiors & Decor', text: 'Interior design and decoration for homes and workplaces.', to: '/interiors-decor', cta: 'Explore services' },
-  { key: 'handlooms', title: 'Handlooms & Handicrafts', text: 'Handcrafted textiles and objects from skilled artisans.', to: '/handlooms-handicrafts', cta: 'View collection' },
+  { key: 'glass', slug: 'shattered-glass-art', title: 'Shattered Glass Art', text: 'Original artworks shaped from broken glass.', to: '/shattered-glass-art', cta: 'View collection', img: '/img/glass.svg' },
+  { key: 'interiors', title: 'Interiors & Decor', text: 'Interior design and decoration for homes and workplaces.', to: '/interiors-decor', cta: 'Explore services', img: '/img/interiors.svg' },
+  { key: 'handlooms', slug: 'handlooms-handicrafts', title: 'Handlooms & Handicrafts', text: 'Handcrafted textiles and objects from skilled artisans.', to: '/handlooms-handicrafts', cta: 'View collection', img: '/img/handloom.svg' },
 ];
 
 const show = (sections, key) => sections?.[key]?.visible !== false;
@@ -69,6 +70,8 @@ export default function Home() {
   const home = useFetch(() => api.get('/homepage'), []);
   const handlooms = useFetch(() => api.get('/products?category=handlooms-handicrafts&limit=4'), []);
   const gallery = useFetch(() => api.get('/gallery'), []);
+  const cats = useFetch(() => api.get('/categories'), []);
+  const catBySlug = Object.fromEntries((cats.data?.items || []).map((c) => [c.slug, c]));
   const faqs = useFetch(() => api.get('/faqs'), []);
   const d = home.data;
   const sec = d?.sections;
@@ -78,7 +81,7 @@ export default function Home() {
   return (
     <>
       <Seo title={seo.title} description={seo.description || 'Shattered glass art, interiors & decor, handlooms and handicrafts.'} image={seo.ogImage} path="/" />
-      <Hero slides={d?.slides || []} />
+      <Hero slides={d?.slides || []} tagline={settings.tagline} />
       {home.error && <ErrorState error={home.error} onRetry={home.reload} />}
 
       {show(sec, 'segments') && (
@@ -86,18 +89,23 @@ export default function Home() {
           <div className="container-x">
             <SectionHead {...head(sec, 'segments', { title: 'Three worlds of craft', text: 'Explore what we create and offer.' })} eyebrow="What we do" />
             <div className="grid gap-6 md:grid-cols-3">
-              {SEGMENTS.map((s, n) => (
-                <motion.div key={s.key} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: n * 0.08, duration: 0.4 }}>
-                  <Link to={s.to} className="group flex h-full flex-col justify-between border border-charcoal/15 bg-white p-8 transition-colors hover:border-gold">
-                    <div>
-                      <span className="font-serif text-4xl text-gold/60">0{n + 1}</span>
-                      <h3 className="mt-6 text-2xl">{s.title}</h3>
-                      <p className="mt-3 text-sm text-charcoal/70">{s.text}</p>
-                    </div>
-                    <span className="mt-10 inline-flex items-center gap-2 text-sm font-medium group-hover:text-gold">{s.cta} <ArrowRight size={16} /></span>
-                  </Link>
-                </motion.div>
-              ))}
+              {SEGMENTS.map((sg, n) => {
+                const cat = catBySlug[sg.slug] || {};
+                return (
+                  <motion.div key={sg.key} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: n * 0.08, duration: 0.4 }}>
+                    <Link to={sg.to} className="group relative block aspect-[4/5] overflow-hidden bg-charcoal text-white">
+                      <img src={cat.image || sg.img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/30 to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 p-6 md:p-7">
+                        <span className="font-serif text-2xl text-gold">0{n + 1}</span>
+                        <h3 className="mt-1 text-2xl">{sg.title}</h3>
+                        <p className="mt-2 text-sm text-white/80">{cat.description || sg.text}</p>
+                        <span className="mt-4 inline-flex items-center gap-2 text-sm font-medium group-hover:text-gold">{sg.cta} <ArrowRight size={16} /></span>
+                      </div>
+                    </Link>
+                  </motion.div>
+                );
+              })}
             </div>
           </div>
         </section>

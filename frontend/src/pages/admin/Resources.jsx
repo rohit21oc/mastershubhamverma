@@ -194,12 +194,14 @@ const CATEGORIES = {
   sub: 'The website has two product categories. Rename them here if needed.',
   defaults: { isActive: true }, validate: (f) => (!f.name?.trim() ? 'Name is required' : null),
   columns: [
+    { label: 'Image', render: (c) => thumb(c.image) },
     { label: 'Name', render: (c) => <span className="font-medium">{c.name}</span> },
     { label: 'Slug', render: (c) => c.slug },
     { label: 'Status', render: (c) => <ActiveBadge on={c.isActive} /> },
   ],
   fields: [
     { name: 'name', label: 'Name' }, { name: 'description', label: 'Description', type: 'textarea', rows: 3 },
+    { name: 'image', label: 'Cover image (shown on the homepage)', type: 'image', folder: 'categories' },
     { name: 'isActive', label: 'Visible', type: 'check' },
   ],
 };

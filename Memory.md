@@ -11,6 +11,12 @@ Pre-merge audit (local, **not pushed, awaiting owner approval**):
 - Bugs fixed in audit: Zod/Multer errors returned 500; CORS rejection threw 500; no duplicate-enquiry guard; reference collision unhandled; productId accepted any 24-char string; production could write uploads to ephemeral disk; weak/missing prod secrets not validated; health check ignored DB; no graceful shutdown; gallery reorder route missing.
 - Render: `render.yaml` added.
 
+## Update (post-deploy fixes, branch fix/render-routing-login-ui)
+- CORS origin match ignores trailing slash/case in FRONTEND_URL.
+- API client shows clear errors when the API is unreachable or VITE_API_URL is missing; ErrorBoundary stops white screens.
+- Login redesigned (responsive, show/hide password); default SVG artwork in frontend/public/img; Categories have a cover image.
+- Not verified against the live Render site.
+
 ## Decisions
 - Single-document `site_settings` and `homepage_sections` for CMS.
 - Refresh token in httpOnly cookie, rotated; access token Bearer.

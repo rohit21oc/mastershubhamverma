@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  LayoutDashboard, Home, Info, Package, Tags, Layers, FolderKanban, Images, FolderOpen, Inbox, Mail, HelpCircle, Phone, PanelTop, Search, UserCog, Menu, X, LogOut, ExternalLink,
+  LayoutDashboard, Home, Info, Package, Tags, Layers, FolderKanban, Images, FolderOpen, Inbox, Mail, HelpCircle, Phone, PanelTop, Search, UserCog, Menu, X, LogOut, ExternalLink, ShieldCheck,
 } from 'lucide-react';
-import { useAuth, useToast } from '../../context';
+import { useAuth, useToast, useSettings } from '../../context';
 import { api, request } from '../../services/api';
 import { Spinner } from '../../components/ui';
-import { FormRow } from './kit';
+import { FormRow, PasswordInput } from './kit';
 
 const NAV = [
   ['/admin/dashboard', 'Dashboard', LayoutDashboard], ['/admin/homepage', 'Homepage', Home], ['/admin/about', 'About Us', Info],
@@ -62,14 +62,53 @@ export function AdminLayout() {
   );
 }
 
-function AuthFrame({ title, children }) {
+function AuthFrame({ title, subtitle, children }) {
+  const { settings } = useSettings();
+  const brand = settings.brandName || 'MasterShubhamVerma';
   return (
-    <div className="grid min-h-screen place-items-center bg-stone-100 p-4">
-      <div className="w-full max-w-sm rounded-xl border border-stone-200 bg-white p-7 shadow-sm">
-        <p className="eyebrow">Admin</p>
-        <h1 className="mb-6 mt-1 font-serif text-2xl">{title}</h1>
-        {children}
-      </div>
+    <div className="grid min-h-screen bg-stone-100 lg:grid-cols-[1.05fr_1fr]">
+      {/* brand panel: name, tagline and logo come from Site Settings in the admin */}
+      <aside className="relative hidden overflow-hidden bg-charcoal text-white lg:block">
+        <img src="/img/login.svg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/40 to-charcoal/10" />
+        <div className="relative flex h-full flex-col justify-between p-12">
+          <Link to="/" className="flex items-center gap-3">
+            {settings.logo && <img src={settings.logo} alt="" className="h-9 w-auto" />}
+            <span className="font-serif text-2xl">{brand}</span>
+          </Link>
+          <div>
+            <p className="eyebrow mb-3">Website manager</p>
+            <p className="max-w-sm font-serif text-3xl leading-snug">{settings.tagline || 'Art. Craft. Living.'}</p>
+            <p className="mt-4 max-w-sm text-sm text-white/70">Add products, photos, services and homepage content. Changes appear on the website straight away.</p>
+          </div>
+        </div>
+      </aside>
+
+      <main className="flex min-h-screen flex-col">
+        {/* compact brand header on phones and tablets */}
+        <div className="relative h-36 overflow-hidden bg-charcoal sm:h-44 lg:hidden">
+          <img src="/img/login.svg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-charcoal/55" />
+          <Link to="/" className="relative flex h-full flex-col items-center justify-center px-4 text-center text-white">
+            {settings.logo && <img src={settings.logo} alt="" className="mb-2 h-9 w-auto" />}
+            <span className="font-serif text-2xl sm:text-3xl">{brand}</span>
+            <span className="mt-1 text-xs tracking-[0.2em] text-gold">WEBSITE MANAGER</span>
+          </Link>
+        </div>
+        <div className="grid flex-1 place-items-center px-4 py-8 sm:px-8">
+          <div className="-mt-12 w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xl shadow-charcoal/5 sm:p-8 lg:mt-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+            <div className="mb-6 flex items-center gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold/15 text-gold"><ShieldCheck size={20} /></span>
+              <div>
+                <h1 className="font-serif text-2xl leading-tight">{title}</h1>
+                {subtitle && <p className="text-sm text-stone-600">{subtitle}</p>}
+              </div>
+            </div>
+            {children}
+            <Link to="/" className="mt-8 block text-center text-sm text-stone-600 hover:text-gold">← Back to website</Link>
+          </div>
+        </div>
+      </main>
     </div>
   );
 }
@@ -90,11 +129,11 @@ export function Login() {
     setBusy(false);
   };
   return (
-    <AuthFrame title="Sign in">
+    <AuthFrame title="Welcome back" subtitle="Sign in to manage your website">
       <form onSubmit={submit} className="space-y-4">
-        <FormRow label="Email"><input className="a-input" type="email" autoComplete="username" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></FormRow>
-        <FormRow label="Password"><input className="a-input" type="password" autoComplete="current-password" required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></FormRow>
-        {err && <p className="text-sm text-red-700" role="alert">{err}</p>}
+        <FormRow label="Email"><input className="a-input" type="email" inputMode="email" autoComplete="username" required placeholder="you@example.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></FormRow>
+        <FormRow label="Password"><PasswordInput required placeholder="Your password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></FormRow>
+        {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{err}</p>}
         <button className="a-btn-primary w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         <Link to="/admin/forgot-password" className="block text-center text-sm text-stone-500 hover:text-gold">Forgot password?</Link>
       </form>
@@ -113,7 +152,7 @@ export function ForgotPassword() {
     setBusy(false);
   };
   return (
-    <AuthFrame title="Reset password">
+    <AuthFrame title="Reset password" subtitle="We will email you a secure link">
       {done ? <p className="text-sm text-stone-600">If that email belongs to an admin, a reset link is on its way. The link works for 30 minutes.</p> : (
         <form onSubmit={submit} className="space-y-4">
           <FormRow label="Admin email"><input className="a-input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></FormRow>
@@ -143,10 +182,10 @@ export function ResetPassword() {
     setBusy(false);
   };
   return (
-    <AuthFrame title="Choose a new password">
+    <AuthFrame title="New password" subtitle="Use at least 8 characters">
       <form onSubmit={submit} className="space-y-4">
-        <FormRow label="New password"><input className="a-input" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} /></FormRow>
-        <FormRow label="Confirm password"><input className="a-input" type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} /></FormRow>
+        <FormRow label="New password"><PasswordInput autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} /></FormRow>
+        <FormRow label="Confirm password"><PasswordInput autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} /></FormRow>
         {err && <p className="text-sm text-red-700" role="alert">{err}</p>}
         <button className="a-btn-primary w-full" disabled={busy}>{busy ? 'Saving…' : 'Update password'}</button>
       </form>
