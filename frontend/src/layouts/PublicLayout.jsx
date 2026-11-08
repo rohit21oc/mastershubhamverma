@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, X, MessageCircle, Phone, Mail, MapPin } from 'lucide-react';
+import { Menu, X, MessageCircle, Phone, Mail, MapPin, Clock, ArrowUp } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useSettings } from '../context';
 import { waLink, cx } from '../utils';
+import { InfoBar, MapEmbed } from '../components/Sections';
 
 const FALLBACK_NAV = [
   { label: 'Home', path: '/', visible: true },
@@ -53,12 +54,14 @@ export default function PublicLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[100] focus:bg-white focus:p-3">Skip to content</a>
+      <InfoBar contact={c} />
       <header className={cx('sticky top-0 z-50 transition-all', scrolled ? 'border-b border-charcoal/10 bg-canvas/90 backdrop-blur' : 'bg-canvas')}>
         <div className="container-x flex h-16 items-center justify-between md:h-20">
           <Brand settings={settings} />
           <nav className="hidden items-center gap-6 lg:flex" aria-label="Main">
             {nav.map((n) => <NavLink key={n.path} to={n.path} end={n.path === '/'} className={linkCls}>{n.label}</NavLink>)}
           </nav>
+          <Link to="/contact" className="btn-dark hidden !min-h-[40px] !px-5 lg:inline-flex">Enquire now</Link>
           <button className="grid h-11 w-11 place-items-center lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></button>
         </div>
       </header>
@@ -82,37 +85,67 @@ export default function PublicLayout() {
       <main id="main" className="flex-1"><Outlet /></main>
 
       <footer className="bg-charcoal text-white/80">
-        <div className="container-x grid gap-10 py-14 md:grid-cols-3">
+        {/* call-to-action band */}
+        <div className="border-b border-white/10">
+          <div className="container-x flex flex-col items-start justify-between gap-6 py-12 md:flex-row md:items-center">
+            <div>
+              <p className="eyebrow mb-2">let’s create</p>
+              <h2 className="max-w-xl font-serif text-3xl text-white md:text-4xl">Have a piece or a space in mind?</h2>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link to="/contact" className="btn-gold">Send an enquiry</Link>
+              {wa && <a href={wa} target="_blank" rel="noreferrer" className="btn-light">WhatsApp us</a>}
+            </div>
+          </div>
+        </div>
+
+        <div className="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
           <div>
             <Brand settings={settings} light />
             <p className="mt-2 text-sm italic text-gold">{settings.tagline}</p>
-            {settings.footer?.description && <p className="mt-4 max-w-sm text-sm">{settings.footer.description}</p>}
-          </div>
-          <div>
-            <p className="eyebrow mb-4">Explore</p>
-            <ul className="space-y-2 text-sm">
-              {nav.map((n) => <li key={n.path}><Link className="hover:text-gold" to={n.path}>{n.label}</Link></li>)}
-              <li><Link className="hover:text-gold" to="/faq">FAQ</Link></li>
-              <li><Link className="hover:text-gold" to="/privacy-policy">Privacy Policy</Link></li>
-            </ul>
-          </div>
-          <div>
-            <p className="eyebrow mb-4">Contact</p>
-            <ul className="space-y-3 text-sm">
-              {c.phones?.map((p) => <li key={p}><a href={`tel:${p}`} className="flex items-center gap-2 hover:text-gold"><Phone size={16} /> {p}</a></li>)}
-              {c.email && <li><a href={`mailto:${c.email}`} className="flex items-center gap-2 hover:text-gold"><Mail size={16} /> {c.email}</a></li>}
-              {c.address && <li className="flex gap-2"><MapPin size={16} className="mt-0.5 shrink-0" /> <span>{c.address}</span></li>}
-              {!c.phones?.length && !c.email && !c.address && <li className="text-white/50">Contact details coming soon.</li>}
-            </ul>
+            <p className="mt-4 max-w-sm text-sm">{settings.footer?.description || 'Shattered glass art, interiors & decor, and handcrafted handlooms.'}</p>
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
               {[['instagram', 'Instagram'], ['facebook', 'Facebook'], ['youtube', 'YouTube'], ['pinterest', 'Pinterest']].map(([k, l]) => settings.social?.[k] && (
                 <a key={k} href={settings.social[k]} target="_blank" rel="noreferrer" className="underline-offset-4 hover:text-gold hover:underline">{l}</a>
               ))}
             </div>
           </div>
+          <div>
+            <p className="eyebrow mb-4">Collections</p>
+            <ul className="space-y-2.5 text-sm">
+              <li><Link className="hover:text-gold" to="/shattered-glass-art">Shattered Glass Art</Link></li>
+              <li><Link className="hover:text-gold" to="/interiors-decor">Interiors &amp; Decor</Link></li>
+              <li><Link className="hover:text-gold" to="/handlooms-handicrafts">Handlooms &amp; Handicrafts</Link></li>
+              <li><Link className="hover:text-gold" to="/projects">Projects</Link></li>
+              <li><Link className="hover:text-gold" to="/gallery">Gallery</Link></li>
+            </ul>
+          </div>
+          <div>
+            <p className="eyebrow mb-4">The studio</p>
+            <ul className="space-y-2.5 text-sm">
+              <li><Link className="hover:text-gold" to="/about">About us</Link></li>
+              <li><Link className="hover:text-gold" to="/contact">Contact</Link></li>
+              <li><Link className="hover:text-gold" to="/faq">FAQ</Link></li>
+              <li><Link className="hover:text-gold" to="/privacy-policy">Privacy Policy</Link></li>
+            </ul>
+          </div>
+          <div>
+            <p className="eyebrow mb-4">Find us</p>
+            <ul className="space-y-3 text-sm">
+              {c.address && <li className="flex gap-2"><MapPin size={16} className="mt-0.5 shrink-0 text-gold" /><span className="whitespace-pre-line">{c.address}</span></li>}
+              {c.openingHours && <li className="flex gap-2"><Clock size={16} className="mt-0.5 shrink-0 text-gold" /><span className="whitespace-pre-line">{c.openingHours}</span></li>}
+              {c.phones?.map((p) => <li key={p}><a href={`tel:${p}`} className="flex items-center gap-2 hover:text-gold"><Phone size={16} className="text-gold" /> {p}</a></li>)}
+              {c.email && <li><a href={`mailto:${c.email}`} className="flex items-center gap-2 break-all hover:text-gold"><Mail size={16} className="shrink-0 text-gold" /> {c.email}</a></li>}
+              {!c.phones?.length && !c.email && !c.address && <li className="text-white/60">Contact details coming soon.</li>}
+            </ul>
+            <MapEmbed url={c.mapsEmbedUrl} className="mt-5 h-36 grayscale" />
+          </div>
         </div>
-        <div className="border-t border-white/10 py-5 text-center text-xs text-white/60">
-          © {new Date().getFullYear()} {settings.footer?.copyright || settings.brandName || 'MasterShubhamVerma'}
+        <div className="border-t border-white/10 py-5">
+          <div className="container-x flex flex-col items-center justify-between gap-3 text-xs text-white/60 sm:flex-row">
+            <span>© {new Date().getFullYear()} {settings.footer?.copyright || settings.brandName || 'MasterShubhamVerma'}</span>
+            <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="inline-flex items-center gap-1 hover:text-gold">Back to top <ArrowUp size={13} /></a>
+          </div>
         </div>
       </footer>
 

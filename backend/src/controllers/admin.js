@@ -246,6 +246,7 @@ export const settingsSchema = z.object({
     address: str.optional(), mapsUrl: str.optional(), mapsEmbedUrl: str.optional(), openingHours: str.optional(),
   }).optional(),
   social: z.object({ instagram: str.optional(), facebook: str.optional(), youtube: str.optional(), pinterest: str.optional() }).optional(),
+  owner: z.object({ name: str.max(120).optional(), role: str.max(120).optional(), bio: str.max(4000).optional(), quote: str.max(300).optional(), photo: str.optional(), visible: z.boolean().optional() }).optional(),
   nav: z.array(z.object({ label: str, path: str, visible: z.boolean() })).optional(),
   footer: z.object({ description: str.optional(), copyright: str.optional() }).optional(),
   about: z.object({

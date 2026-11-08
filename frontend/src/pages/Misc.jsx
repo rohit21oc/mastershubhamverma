@@ -6,6 +6,7 @@ import { useFetch, cx, waLink } from '../utils';
 import { useSettings } from '../context';
 import { Seo, PageHero, Img, Empty, ErrorState, Skeleton, Lightbox, SectionHead } from '../components/ui';
 import { ContactForm } from '../components/EnquiryForms';
+import { MapEmbed, OwnerSection } from '../components/Sections';
 
 /* ---------- About ---------- */
 export function About() {
@@ -27,6 +28,7 @@ export function About() {
           </div>
         </div>
       </section>
+      <OwnerSection owner={settings.owner} brand={settings.brandName || 'MasterShubhamVerma'} cta={false} />
     </>
   );
 }
@@ -131,9 +133,7 @@ export function Contact() {
         </div>
         <div className="bg-white p-6 sm:p-10 md:col-span-3"><ContactForm /></div>
       </div>
-      {c.mapsEmbedUrl?.startsWith('https://www.google.com/maps/embed') && (
-        <div className="container-x mt-12"><iframe title="Map" src={c.mapsEmbedUrl} loading="lazy" className="h-80 w-full border-0" referrerPolicy="no-referrer-when-downgrade" /></div>
-      )}
+      {c.mapsEmbedUrl && <div className="container-x mt-12"><MapEmbed url={c.mapsEmbedUrl} /></div>}
       </section>
     </>
   );

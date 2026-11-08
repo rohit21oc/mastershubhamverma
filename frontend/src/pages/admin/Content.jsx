@@ -35,8 +35,8 @@ function useDoc(path, key) {
 }
 
 function Shell({ d, title, sub, children, onSave }) {
-  if (d.loading || !d.doc) return <div className="grid place-items-center py-20"><Spinner /></div>;
   if (d.error) return <div className="a-card p-8 text-center text-sm"><p className="text-red-700">{d.error.message}</p><button className="a-btn-ghost mt-3" onClick={d.reload}>Retry</button></div>;
+  if (d.loading || !d.doc) return <div className="grid place-items-center py-20"><Spinner /></div>;
   return (
     <>
       <PageTitle title={title} sub={sub}>
@@ -55,18 +55,23 @@ const T = ({ d, p, label, rows, hint, type }) => (
   </FormRow>
 );
 
+// Accepts either the bare URL or the whole <iframe ...> snippet from Google Maps.
+const embedSrc = (v) => (v.match(/src=["']([^"']+)["']/)?.[1] || v).trim();
+
 /* ---------- Contact info ---------- */
 export function ContactInfo() {
   const d = useDoc('/settings', 'settings');
   return (
     <Shell d={d} title="Contact information" sub="Shown on the Contact page, footer and WhatsApp button." onSave={() => d.save((x) => ({ contact: x.contact || {}, social: x.social || {} }))}>
-      <FormRow label="Phone numbers"><TagsField value={d.doc.contact?.phones || []} onChange={(v) => d.set('contact.phones', v)} placeholder="Add a number and press Enter" /></FormRow>
+      <FormRow label="Phone numbers"><TagsField value={d.doc?.contact?.phones || []} onChange={(v) => d.set('contact.phones', v)} placeholder="Add a number and press Enter" /></FormRow>
       <T d={d} p="contact.whatsapp" label="WhatsApp number" hint="With country code, e.g. 919876543210" />
       <T d={d} p="contact.email" label="Email" type="email" />
       <T d={d} p="contact.address" label="Address" rows={3} />
       <T d={d} p="contact.openingHours" label="Opening hours" rows={2} />
       <T d={d} p="contact.mapsUrl" label="Google Maps link" hint="The “Share → Copy link” URL from Google Maps." />
-      <T d={d} p="contact.mapsEmbedUrl" label="Google Maps embed URL (optional)" hint="Must start with https://www.google.com/maps/embed" />
+      <FormRow label="Google Maps embed (optional)" hint="Google Maps → Share → Embed a map → copy HTML. Paste the whole thing here; we pick out the link.">
+        <textarea className="a-input" rows={2} value={d.doc?.contact?.mapsEmbedUrl || ''} onChange={(e) => d.set('contact.mapsEmbedUrl', embedSrc(e.target.value))} />
+      </FormRow>
       <h2 className="pt-2 font-serif text-lg">Social media</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         {['instagram', 'facebook', 'youtube', 'pinterest'].map((s) => <T key={s} d={d} p={`social.${s}`} label={s[0].toUpperCase() + s.slice(1)} />)}
@@ -79,14 +84,24 @@ export function ContactInfo() {
 export function AboutAdmin() {
   const d = useDoc('/settings', 'settings');
   return (
-    <Shell d={d} title="About us" onSave={() => d.save((x) => ({ about: x.about || {} }))}>
-      <Check label="Show About section on the website" checked={d.doc.about?.visible !== false} onChange={(v) => d.set('about.visible', v)} />
+    <Shell d={d} title="About us & owner" sub="The owner profile appears on the homepage and the About page." onSave={() => d.save((x) => ({ about: x.about || {}, owner: x.owner || {} }))}>
+      <h2 className="font-serif text-lg">Owner profile</h2>
+      <Check label="Show owner profile on the website" checked={d.doc?.owner?.visible !== false} onChange={(v) => d.set('owner.visible', v)} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <T d={d} p="owner.name" label="Name" hint="Leave empty to use the brand name." />
+        <T d={d} p="owner.role" label="Role" hint="e.g. Founder & Artist" />
+      </div>
+      <T d={d} p="owner.quote" label="Favourite line (short quote)" />
+      <T d={d} p="owner.bio" label="About the owner" rows={5} />
+      <FormRow label="Owner photo" hint="Portrait photo works best (4:5)."><ImageField value={d.doc?.owner?.photo} onChange={(v) => d.set('owner.photo', v)} folder="branding" /></FormRow>
+      <h2 className="border-t border-stone-200 pt-5 font-serif text-lg">Brand story</h2>
+      <Check label="Show About section on the homepage" checked={d.doc?.about?.visible !== false} onChange={(v) => d.set('about.visible', v)} />
       <T d={d} p="about.intro" label="Brand introduction (headline)" />
       <T d={d} p="about.description" label="About description" rows={6} />
       <T d={d} p="about.story" label="Brand story" rows={6} />
       <T d={d} p="about.vision" label="Vision" rows={3} />
       <T d={d} p="about.mission" label="Mission" rows={3} />
-      <FormRow label="Image"><ImageField value={d.doc.about?.image} onChange={(v) => d.set('about.image', v)} folder="branding" /></FormRow>
+      <FormRow label="About image"><ImageField value={d.doc?.about?.image} onChange={(v) => d.set('about.image', v)} folder="branding" /></FormRow>
     </Shell>
   );
 }
@@ -100,8 +115,8 @@ export function HeaderFooter() {
     <Shell d={d} title="Header & footer" onSave={() => d.save((x) => ({ brandName: x.brandName, tagline: x.tagline, logo: x.logo || '', favicon: x.favicon || '', nav: (x.nav || []).map(({ label, path, visible }) => ({ label, path, visible })), footer: x.footer || {} }))}>
       <div className="grid gap-4 sm:grid-cols-2"><T d={d} p="brandName" label="Brand name" /><T d={d} p="tagline" label="Tagline" /></div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormRow label="Logo"><ImageField value={d.doc.logo} onChange={(v) => d.set('logo', v)} folder="branding" label="logo" /></FormRow>
-        <FormRow label="Favicon"><ImageField value={d.doc.favicon} onChange={(v) => d.set('favicon', v)} folder="branding" label="favicon" /></FormRow>
+        <FormRow label="Logo"><ImageField value={d.doc?.logo} onChange={(v) => d.set('logo', v)} folder="branding" label="logo" /></FormRow>
+        <FormRow label="Favicon"><ImageField value={d.doc?.favicon} onChange={(v) => d.set('favicon', v)} folder="branding" label="favicon" /></FormRow>
       </div>
       <div>
         <p className="mb-2 text-sm font-medium text-stone-700">Navigation</p>
@@ -133,7 +148,7 @@ export function SeoAdmin() {
     <Shell d={d} title="SEO settings" sub="Plain text only. Scripts are not allowed." onSave={() => d.save((x) => ({ seo: x.seo || {} }))}>
       <h2 className="font-serif text-lg">Homepage</h2>
       <T d={d} p="seo.home.title" label="Title" /><T d={d} p="seo.home.description" label="Meta description" rows={2} />
-      <FormRow label="Social sharing image"><ImageField value={d.doc.seo?.home?.ogImage} onChange={(v) => d.set('seo.home.ogImage', v)} folder="branding" /></FormRow>
+      <FormRow label="Social sharing image"><ImageField value={d.doc?.seo?.home?.ogImage} onChange={(v) => d.set('seo.home.ogImage', v)} folder="branding" /></FormRow>
       <T d={d} p="seo.canonicalBase" label="Canonical site URL" hint="e.g. https://www.yourdomain.com" />
       {PAGES.map(([k, l]) => (
         <div key={k} className="space-y-3 border-t border-stone-200 pt-4"><h3 className="font-serif text-lg">{l}</h3>
@@ -144,7 +159,7 @@ export function SeoAdmin() {
 }
 
 /* ---------- Homepage ---------- */
-const SECTION_KEYS = [['segments', 'Three segments'], ['featuredProducts', 'Featured products'], ['featuredProjects', 'Featured projects'], ['handlooms', 'Handlooms & handicrafts'], ['about', 'About'], ['gallery', 'Gallery preview'], ['faq', 'FAQ preview'], ['cta', 'Contact call-to-action']];
+const SECTION_KEYS = [['segments', 'Three segments'], ['featuredProducts', 'Featured products'], ['featuredProjects', 'Featured projects'], ['handlooms', 'Handlooms & handicrafts'], ['about', 'About'], ['owner', 'Owner profile'], ['process', 'How it works'], ['services', 'Interior services'], ['gallery', 'Gallery preview'], ['faq', 'FAQ preview'], ['visit', 'Visit us (map)']];
 
 export function HomepageAdmin() {
   const d = useDoc('/homepage', 'homepage');
@@ -190,9 +205,9 @@ export function HomepageAdmin() {
       <h2 className="pt-4 font-serif text-lg">Sections</h2>
       {SECTION_KEYS.map(([k, l]) => (
         <div key={k} className="grid gap-2 border-t border-stone-100 pt-3 sm:grid-cols-4 sm:items-center">
-          <Check label={l} checked={d.doc.sections?.[k]?.visible !== false} onChange={(v) => d.set(`sections.${k}.visible`, v)} />
-          <input className="a-input" placeholder="Custom title" value={d.doc.sections?.[k]?.title || ''} onChange={(e) => d.set(`sections.${k}.title`, e.target.value)} />
-          <input className="a-input sm:col-span-2" placeholder="Custom description" value={d.doc.sections?.[k]?.description || ''} onChange={(e) => d.set(`sections.${k}.description`, e.target.value)} />
+          <Check label={l} checked={d.doc?.sections?.[k]?.visible !== false} onChange={(v) => d.set(`sections.${k}.visible`, v)} />
+          <input className="a-input" placeholder="Custom title" value={d.doc?.sections?.[k]?.title || ''} onChange={(e) => d.set(`sections.${k}.title`, e.target.value)} />
+          <input className="a-input sm:col-span-2" placeholder="Custom description" value={d.doc?.sections?.[k]?.description || ''} onChange={(e) => d.set(`sections.${k}.description`, e.target.value)} />
         </div>
       ))}
 

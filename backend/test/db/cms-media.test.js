@@ -22,9 +22,9 @@ test('site settings: admin edit is visible on the public API, bad map embed reje
   const again = await t.call('/api/settings/public', { token: null });
   assert.equal(again.json.settings.contact.phone, '+91 99999 00000', 'partial update does not wipe sibling fields');
   assert.equal(again.json.settings.contact.email, 'a@b.co');
-  const bad = await t.call('/api/admin/settings', { method: 'PUT', body: { contact: { mapEmbedUrl: 'https://evil.example/x' } } });
+  const bad = await t.call('/api/admin/settings', { method: 'PUT', body: { contact: { mapsEmbedUrl: 'https://evil.example/x' } } });
   assert.equal(bad.status, 400);
-  const good = await t.call('/api/admin/settings', { method: 'PUT', body: { contact: { mapEmbedUrl: 'https://www.google.com/maps/embed?pb=1' } } });
+  const good = await t.call('/api/admin/settings', { method: 'PUT', body: { contact: { mapsEmbedUrl: 'https://www.google.com/maps/embed?pb=1' } } });
   assert.equal(good.status, 200);
 });
 
