@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   LayoutDashboard, Home, Info, Package, Tags, Layers, FolderKanban, Images, FolderOpen, Inbox, Mail, HelpCircle, Phone, PanelTop, Search, UserCog, Menu, X, LogOut, ExternalLink, ShieldCheck,
@@ -6,6 +6,7 @@ import {
 import { useAuth, useToast, useSettings } from '../../context';
 import { api, request } from '../../services/api';
 import { Spinner } from '../../components/ui';
+import ErrorBoundary from '../../components/ErrorBoundary';
 import { FormRow, PasswordInput } from './kit';
 
 const NAV = [
@@ -21,6 +22,8 @@ export function AdminLayout() {
   const { admin, ready, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const loc = useLocation();
+  // warm the other admin chunks so menu clicks open instantly
+  useEffect(() => { const t = setTimeout(() => { import('./Ops.jsx'); import('./Resources.jsx'); import('./Content.jsx'); }, 300); return () => clearTimeout(t); }, []);
   useEffect(() => { setOpen(false); document.title = 'Admin | MasterShubhamVerma'; }, [loc.pathname]);
   if (!ready) return <div className="grid min-h-screen place-items-center bg-stone-50"><Spinner /></div>;
   if (!admin) return <Navigate to="/admin/login" replace state={{ from: loc.pathname }} />;
@@ -56,7 +59,11 @@ export function AdminLayout() {
             <button className="a-btn-ghost" onClick={logout}><LogOut size={16} /><span className="hidden sm:inline">Sign out</span></button>
           </div>
         </header>
-        <main className="mx-auto max-w-6xl p-4 md:p-8"><Outlet /></main>
+        <main className="mx-auto max-w-6xl p-4 md:p-8">
+          <ErrorBoundary resetKey={loc.pathname}>
+            <Suspense fallback={<div className="grid place-items-center py-24"><Spinner /></div>}><Outlet /></Suspense>
+          </ErrorBoundary>
+        </main>
       </div>
     </div>
   );
