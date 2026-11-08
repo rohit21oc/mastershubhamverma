@@ -7,6 +7,7 @@ import { useSettings } from '../context';
 import { useFetch, cx } from '../utils';
 import { Seo, SectionHead, ProductCard, Img, Skeleton, ErrorState } from '../components/ui';
 import { FaqList } from './Misc';
+import { OwnerSection, Process, ServiceList, MapEmbed } from '../components/Sections';
 
 const DEFAULT_SLIDE = {
   heading: 'Art That Transforms Spaces',
@@ -24,7 +25,7 @@ function Hero({ slides, tagline }) {
   }, [list.length]);
   const s = list[i % list.length];
   return (
-    <section className="relative flex min-h-[78vh] items-center overflow-hidden bg-charcoal text-white" aria-roledescription="carousel">
+    <section className="relative flex min-h-[88vh] items-center overflow-hidden bg-charcoal text-white" aria-roledescription="carousel">
       <AnimatePresence mode="popLayout">
         <motion.div key={i} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
           <img src={s.image || '/img/hero.svg'} alt="" className="h-full w-full object-cover" fetchPriority={i === 0 ? 'high' : 'auto'} />
@@ -71,6 +72,7 @@ export default function Home() {
   const handlooms = useFetch(() => api.get('/products?category=handlooms-handicrafts&limit=4'), []);
   const gallery = useFetch(() => api.get('/gallery'), []);
   const cats = useFetch(() => api.get('/categories'), []);
+  const services = useFetch(() => api.get('/services'), []);
   const catBySlug = Object.fromEntries((cats.data?.items || []).map((c) => [c.slug, c]));
   const faqs = useFetch(() => api.get('/faqs'), []);
   const d = home.data;
@@ -95,7 +97,7 @@ export default function Home() {
                   <motion.div key={sg.key} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: n * 0.08, duration: 0.4 }}>
                     <Link to={sg.to} className="group relative block aspect-[4/5] overflow-hidden bg-charcoal text-white">
                       <img src={cat.image || sg.img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/30 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-charcoal/95 via-charcoal/60 to-charcoal/10" />
                       <div className="absolute inset-x-0 bottom-0 p-6 md:p-7">
                         <span className="font-serif text-2xl text-gold">0{n + 1}</span>
                         <h3 className="mt-1 text-2xl">{sg.title}</h3>
@@ -118,6 +120,19 @@ export default function Home() {
             {home.loading ? <Skeleton className="h-72" /> : (
               <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">{d.featuredProducts.map((p) => <ProductCard key={p._id} p={p} />)}</div>
             )}
+          </div>
+        </section>
+      )}
+
+      {show(sec, 'owner') && <OwnerSection owner={settings.owner} brand={settings.brandName || 'MasterShubhamVerma'} />}
+
+      {show(sec, 'process') && <Process {...head(sec, 'process', { title: 'How it works', text: 'From first idea to finished piece in four simple steps.' })} />}
+
+      {show(sec, 'services') && services.data?.items?.length > 0 && (
+        <section className="section bg-white">
+          <div className="container-x">
+            <SectionHead {...head(sec, 'services', { title: 'Interiors & decor services', text: 'Spaces designed around the way you live and work.' })} eyebrow="Interiors" action={<Link to="/interiors-decor" className="btn-outline">All services</Link>} />
+            <ServiceList items={services.data.items.slice(0, 6)} />
           </div>
         </section>
       )}
@@ -183,12 +198,20 @@ export default function Home() {
         </section>
       )}
 
-      {show(sec, 'cta') && (
-        <section className="bg-charcoal py-16 text-center text-white md:py-24">
-          <div className="container-x">
-            <h2 className="text-3xl md:text-4xl">{sec?.cta?.title || 'Let’s create something together'}</h2>
-            <p className="mx-auto mt-4 max-w-xl text-white/75">{sec?.cta?.description || 'Tell us about the piece or space you have in mind.'}</p>
-            <Link to="/contact" className="btn-gold mt-8">Get in Touch</Link>
+      {show(sec, 'visit') && (settings.contact?.mapsEmbedUrl || settings.contact?.address || settings.contact?.openingHours) && (
+        <section className="section">
+          <div className="container-x grid items-stretch gap-8 md:grid-cols-[1fr_1.4fr]">
+            <div className="flex flex-col justify-center">
+              <p className="eyebrow mb-3">visit us</p>
+              <h2 className="text-3xl md:text-4xl">Come see it in person</h2>
+              {settings.contact?.address && <p className="mt-5 whitespace-pre-line text-charcoal/80">{settings.contact.address}</p>}
+              {settings.contact?.openingHours && <p className="mt-3 whitespace-pre-line text-sm text-charcoal/65">{settings.contact.openingHours}</p>}
+              <div className="mt-7 flex flex-wrap gap-3">
+                {settings.contact?.mapsUrl && <a href={settings.contact.mapsUrl} target="_blank" rel="noreferrer" className="btn-dark">Get directions</a>}
+                <Link to="/contact" className="btn-outline">Contact</Link>
+              </div>
+            </div>
+            <MapEmbed url={settings.contact?.mapsEmbedUrl} className="h-72 md:h-full md:min-h-[340px]" />
           </div>
         </section>
       )}

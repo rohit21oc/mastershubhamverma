@@ -17,6 +17,12 @@ Pre-merge audit (local, **not pushed, awaiting owner approval**):
 - Login redesigned (responsive, show/hide password); default SVG artwork in frontend/public/img; Categories have a cover image.
 - Not verified against the live Render site.
 
+## Update (landing redesign + admin fixes)
+- Admin About/Contact/SEO crashed on first render (children read `d.doc.x` before data loaded); now null-safe, errors shown before spinner. Smoke-tested all 16 admin + 7 public routes with a mocked API: no crashes.
+- Landing redesigned in an editorial style: info bar, bigger hero, 3 image-led segment cards, owner profile ("meet the maker"), process timeline, services list, visit-us map, richer footer (CTA band, collections, studio, find-us + map).
+- Owner profile (settings.owner) editable in Admin > About us & owner; Google Maps field accepts a pasted <iframe> snippet. Starter text/images are placeholders (public/img/*.svg, OWNER_DEFAULT, process steps in components/Sections.jsx) to be edited by the owner.
+- Fixed DB test typo (mapEmbedUrl -> mapsEmbedUrl). DB tests still unrun.
+
 ## Decisions
 - Single-document `site_settings` and `homepage_sections` for CMS.
 - Refresh token in httpOnly cookie, rotated; access token Bearer.
