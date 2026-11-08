@@ -23,6 +23,10 @@ Pre-merge audit (local, **not pushed, awaiting owner approval**):
 - Owner profile (settings.owner) editable in Admin > About us & owner; Google Maps field accepts a pasted <iframe> snippet. Starter text/images are placeholders (public/img/*.svg, OWNER_DEFAULT, process steps in components/Sections.jsx) to be edited by the owner.
 - Fixed DB test typo (mapEmbedUrl -> mapsEmbedUrl). DB tests still unrun.
 
+## Update (nav fit + admin flicker)
+- Header: nav shows from 1280px, "Enquire now" only from 1536px (no overlap/wrapping); hamburger below 1280px. Measured at 1920/1536/1366/1280/1100.
+- Admin/public menu clicks no longer blank the page: the route ErrorBoundary used `key={pathname}` which remounted the whole layout; it now resets via `resetKey`, and each layout wraps only its content in Suspense. Admin chunks are preloaded after the layout mounts. Sidebar stayed visible in 6 test navigations (mocked API).
+
 ## Decisions
 - Single-document `site_settings` and `homepage_sections` for CMS.
 - Refresh token in httpOnly cookie, rotated; access token Bearer.

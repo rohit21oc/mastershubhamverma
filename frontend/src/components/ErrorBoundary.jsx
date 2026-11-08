@@ -1,12 +1,16 @@
 import { Component } from 'react';
 
-/** Stops a crash in one page from blanking the whole site; resets when the route changes (via `key`). */
+/** Stops a crash in one page from blanking the whole site; clears itself when `resetKey` (the route) changes. */
 export default class ErrorBoundary extends Component {
   state = { failed: false };
 
   static getDerivedStateFromError() { return { failed: true }; }
 
   componentDidCatch(err) { console.error('[page error]', err); }
+
+  componentDidUpdate(prev) {
+    if (this.state.failed && prev.resetKey !== this.props.resetKey) this.setState({ failed: false });
+  }
 
   render() {
     if (!this.state.failed) return this.props.children;

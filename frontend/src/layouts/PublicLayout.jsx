@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Menu, X, MessageCircle, Phone, Mail, MapPin, Clock, ArrowUp } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useSettings } from '../context';
 import { waLink, cx } from '../utils';
 import { InfoBar, MapEmbed } from '../components/Sections';
+import ErrorBoundary from '../components/ErrorBoundary';
+import { Spinner } from '../components/ui';
 
 const FALLBACK_NAV = [
   { label: 'Home', path: '/', visible: true },
@@ -20,7 +22,7 @@ function Brand({ settings, light }) {
   return (
     <Link to="/" className="flex items-center gap-3">
       {settings.logo && <img src={settings.logo} alt="" className="h-9 w-auto" />}
-      <span className={cx('font-serif text-xl tracking-wide md:text-2xl', light ? 'text-white' : 'text-charcoal')}>{settings.brandName || 'MasterShubhamVerma'}</span>
+      <span className={cx('whitespace-nowrap font-serif text-xl tracking-wide md:text-2xl', light ? 'text-white' : 'text-charcoal')}>{settings.brandName || 'MasterShubhamVerma'}</span>
     </Link>
   );
 }
@@ -49,26 +51,26 @@ export default function PublicLayout() {
     }
   }, [settings.favicon]);
 
-  const linkCls = ({ isActive }) => cx('text-sm tracking-wide transition-colors hover:text-gold', isActive ? 'text-gold' : 'text-charcoal');
+  const linkCls = ({ isActive }) => cx('whitespace-nowrap text-sm tracking-wide transition-colors hover:text-gold', isActive ? 'text-gold' : 'text-charcoal');
 
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[100] focus:bg-white focus:p-3">Skip to content</a>
       <InfoBar contact={c} />
       <header className={cx('sticky top-0 z-50 transition-all', scrolled ? 'border-b border-charcoal/10 bg-canvas/90 backdrop-blur' : 'bg-canvas')}>
-        <div className="container-x flex h-16 items-center justify-between md:h-20">
+        <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center justify-between gap-6 px-5 sm:px-8 md:h-20">
           <Brand settings={settings} />
-          <nav className="hidden items-center gap-6 lg:flex" aria-label="Main">
+          <nav className="hidden items-center gap-6 xl:flex" aria-label="Main">
             {nav.map((n) => <NavLink key={n.path} to={n.path} end={n.path === '/'} className={linkCls}>{n.label}</NavLink>)}
           </nav>
-          <Link to="/contact" className="btn-dark hidden !min-h-[40px] !px-5 lg:inline-flex">Enquire now</Link>
-          <button className="grid h-11 w-11 place-items-center lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></button>
+          <Link to="/contact" className="btn-dark hidden shrink-0 whitespace-nowrap !min-h-[40px] !px-5 2xl:inline-flex">Enquire now</Link>
+          <button className="grid h-11 w-11 shrink-0 place-items-center xl:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></button>
         </div>
       </header>
 
       <AnimatePresence>
         {open && (
-          <motion.div className="fixed inset-0 z-[70] bg-charcoal/60 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}>
+          <motion.div className="fixed inset-0 z-[70] bg-charcoal/60 xl:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}>
             <motion.aside initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
               className="ml-auto flex h-full w-[min(86vw,360px)] flex-col bg-canvas p-6" onClick={(e) => e.stopPropagation()} aria-label="Menu">
               <button className="mb-6 grid h-11 w-11 place-items-center self-end" onClick={() => setOpen(false)} aria-label="Close menu"><X /></button>
@@ -77,12 +79,17 @@ export default function PublicLayout() {
                   <NavLink key={n.path} to={n.path} end={n.path === '/'} className={({ isActive }) => cx('border-b border-charcoal/10 py-4 font-serif text-xl', isActive && 'text-gold')}>{n.label}</NavLink>
                 ))}
               </nav>
+              <Link to="/contact" className="btn-dark mt-8">Enquire now</Link>
             </motion.aside>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <main id="main" className="flex-1"><Outlet /></main>
+      <main id="main" className="flex-1">
+        <ErrorBoundary resetKey={pathname}>
+          <Suspense fallback={<div className="grid min-h-[60vh] place-items-center"><Spinner /></div>}><Outlet /></Suspense>
+        </ErrorBoundary>
+      </main>
 
       <footer className="bg-charcoal text-white/80">
         {/* call-to-action band */}
