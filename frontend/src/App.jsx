@@ -1,0 +1,107 @@
+import { lazy, Suspense } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
+import { SettingsProvider, ToastProvider, AuthProvider } from './context';
+import PublicLayout from './layouts/PublicLayout';
+import { Spinner } from './components/ui';
+import Home from './pages/Home';
+
+// public pages are split from the admin bundle so visitors never download the CMS
+const Catalogue = lazy(() => import('./pages/Catalogue'));
+const ProductDetail = lazy(() => import('./pages/ProductDetail'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+const Interiors = lazy(() => import('./pages/Interiors').then((m) => ({ default: m.Interiors })));
+const ServiceDetail = lazy(() => import('./pages/Interiors').then((m) => ({ default: m.ServiceDetail })));
+const Projects = lazy(() => import('./pages/Interiors').then((m) => ({ default: m.Projects })));
+const ProjectDetail = lazy(() => import('./pages/Interiors').then((m) => ({ default: m.ProjectDetail })));
+const About = lazy(() => import('./pages/Misc').then((m) => ({ default: m.About })));
+const Faq = lazy(() => import('./pages/Misc').then((m) => ({ default: m.Faq })));
+const Gallery = lazy(() => import('./pages/Misc').then((m) => ({ default: m.Gallery })));
+const Contact = lazy(() => import('./pages/Misc').then((m) => ({ default: m.Contact })));
+const Privacy = lazy(() => import('./pages/Misc').then((m) => ({ default: m.Privacy })));
+
+const loaders = {
+  Shell: () => import('./pages/admin/Shell.jsx'),
+  Ops: () => import('./pages/admin/Ops.jsx'),
+  Resources: () => import('./pages/admin/Resources.jsx'),
+  Content: () => import('./pages/admin/Content.jsx'),
+};
+const lz = (file, exp) => lazy(() => loaders[file]().then((m) => ({ default: m[exp] })));
+const AdminLayout = lz('Shell', 'AdminLayout');
+const Login = lz('Shell', 'Login');
+const ForgotPassword = lz('Shell', 'ForgotPassword');
+const ResetPassword = lz('Shell', 'ResetPassword');
+const Dashboard = lz('Ops', 'Dashboard');
+const Enquiries = lz('Ops', 'Enquiries');
+const Messages = lz('Ops', 'Messages');
+const Media = lz('Ops', 'Media');
+const Products = lz('Resources', 'Products');
+const Categories = lz('Resources', 'Categories');
+const Services = lz('Resources', 'Services');
+const AdminProjects = lz('Resources', 'Projects');
+const GalleryAdmin = lz('Resources', 'GalleryAdmin');
+const Faqs = lz('Resources', 'Faqs');
+const HomepageAdmin = lz('Content', 'HomepageAdmin');
+const AboutAdmin = lz('Content', 'AboutAdmin');
+const ContactInfo = lz('Content', 'ContactInfo');
+const HeaderFooter = lz('Content', 'HeaderFooter');
+const SeoAdmin = lz('Content', 'SeoAdmin');
+const Account = lz('Content', 'Account');
+
+const Fallback = () => <div className="grid min-h-[50vh] place-items-center"><Spinner /></div>;
+
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <ToastProvider>
+        <SettingsProvider>
+          <AuthProvider>
+            <Suspense fallback={<Fallback />}>
+              <Routes>
+                <Route element={<PublicLayout />}>
+                  <Route index element={<Home />} />
+                  <Route path="about" element={<About />} />
+                  <Route path="shattered-glass-art" element={<Catalogue slug="shattered-glass-art" pageKey="shattered-glass-art" path="/shattered-glass-art" title="Shattered Glass Art" intro="Original artworks created from shattered glass." />} />
+                  <Route path="handlooms-handicrafts" element={<Catalogue slug="handlooms-handicrafts" pageKey="handlooms-handicrafts" path="/handlooms-handicrafts" title="Handlooms & Handicrafts" intro="Handcrafted textiles and objects with a story." />} />
+                  <Route path="interiors-decor" element={<Interiors />} />
+                  <Route path="products/:slug" element={<ProductDetail />} />
+                  <Route path="services/:slug" element={<ServiceDetail />} />
+                  <Route path="projects" element={<Projects />} />
+                  <Route path="projects/:slug" element={<ProjectDetail />} />
+                  <Route path="gallery" element={<Gallery />} />
+                  <Route path="contact" element={<Contact />} />
+                  <Route path="faq" element={<Faq />} />
+                  <Route path="privacy-policy" element={<Privacy />} />
+                  <Route path="*" element={<NotFound />} />
+                </Route>
+
+                <Route path="/admin/login" element={<Login />} />
+                <Route path="/admin/forgot-password" element={<ForgotPassword />} />
+                <Route path="/admin/reset-password" element={<ResetPassword />} />
+                <Route path="/admin" element={<AdminLayout />}>
+                  <Route index element={<Navigate to="dashboard" replace />} />
+                  <Route path="dashboard" element={<Dashboard />} />
+                  <Route path="homepage" element={<HomepageAdmin />} />
+                  <Route path="about" element={<AboutAdmin />} />
+                  <Route path="products" element={<Products />} />
+                  <Route path="categories" element={<Categories />} />
+                  <Route path="services" element={<Services />} />
+                  <Route path="projects" element={<AdminProjects />} />
+                  <Route path="gallery" element={<GalleryAdmin />} />
+                  <Route path="media" element={<Media />} />
+                  <Route path="enquiries" element={<Enquiries />} />
+                  <Route path="messages" element={<Messages />} />
+                  <Route path="faq" element={<Faqs />} />
+                  <Route path="contact-info" element={<ContactInfo />} />
+                  <Route path="header-footer" element={<HeaderFooter />} />
+                  <Route path="seo" element={<SeoAdmin />} />
+                  <Route path="account" element={<Account />} />
+                </Route>
+              </Routes>
+            </Suspense>
+          </AuthProvider>
+        </SettingsProvider>
+      </ToastProvider>
+    </MotionConfig>
+  );
+}

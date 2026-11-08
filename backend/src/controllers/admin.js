@@ -1,0 +1,375 @@
+import { z } from 'zod';
+import {
+  Product, Category, Service, Project, GalleryItem, Enquiry, ContactMessage, Faq, SiteSettings,
+  HomepageSection, MediaAsset, ActivityLog, ENQUIRY_STATUSES, GALLERY_CATEGORIES,
+} from '../models/index.js';
+import { asyncHandler, HttpError, pageParams, escapeRegex, uniqueSlug, audit } from '../utils/helpers.js';
+import { saveFile, deleteFile, ALLOWED_MIME } from '../config/storage.js';
+
+/* ---------- generic CRUD factory ---------- */
+function crud({ Model, name, nameField, slugged, soft, searchFields = [], sort = { createdAt: -1 }, populate, beforeSave }) {
+  const baseFilter = soft ? { deletedAt: null } : {};
+  return {
+    list: asyncHandler(async (req, res) => {
+      const { page, limit, skip } = pageParams(req.query);
+      const q = { ...baseFilter };
+      if (req.query.search && searchFields.length) {
+        const rx = new RegExp(escapeRegex(req.query.search), 'i');
+        q.$or = searchFields.map((f) => ({ [f]: rx }));
+      }
+      for (const f of ['category', 'isActive', 'isFeatured']) {
+        if (req.query[f] !== undefined && req.query[f] !== '') q[f] = req.query[f] === 'true' ? true : req.query[f] === 'false' ? false : req.query[f];
+      }
+      let cur = Model.find(q).sort(sort).skip(skip).limit(limit);
+      if (populate) cur = cur.populate(populate);
+      const [items, total] = await Promise.all([cur.lean(), Model.countDocuments(q)]);
+      res.json({ items, total, page, pages: Math.ceil(total / limit) });
+    }),
+    get: asyncHandler(async (req, res) => {
+      let cur = Model.findOne({ _id: req.params.id, ...baseFilter });
+      if (populate) cur = cur.populate(populate);
+      const item = await cur.lean();
+      if (!item) throw new HttpError(404, `${name} not found`);
+      res.json({ item });
+    }),
+    create: asyncHandler(async (req, res) => {
+      const data = { ...req.body };
+      if (beforeSave) await beforeSave(data);
+      if (slugged) data.slug = await uniqueSlug(Model, data.slug || data[nameField]);
+      const item = await Model.create(data);
+      await audit(req, 'CREATE', name, item._id, item[nameField]);
+      res.status(201).json({ item });
+    }),
+    update: asyncHandler(async (req, res) => {
+      const existing = await Model.findOne({ _id: req.params.id, ...baseFilter });
+      if (!existing) throw new HttpError(404, `${name} not found`);
+      const data = { ...req.body };
+      if (beforeSave) await beforeSave(data);
+      if (slugged && data.slug && data.slug !== existing.slug) data.slug = await uniqueSlug(Model, data.slug, existing._id);
+      else delete data.slug;
+      existing.set(data);
+      await existing.save();
+      await audit(req, 'UPDATE', name, existing._id, existing[nameField]);
+      res.json({ item: existing });
+    }),
+    remove: asyncHandler(async (req, res) => {
+      const existing = await Model.findOne({ _id: req.params.id, ...baseFilter });
+      if (!existing) throw new HttpError(404, `${name} not found`);
+      if (soft) {
+        existing.deletedAt = new Date();
+        existing.isActive = false;
+        await existing.save();
+      } else {
+        await existing.deleteOne();
+      }
+      await audit(req, 'DELETE', name, existing._id, existing[nameField]);
+      res.json({ ok: true });
+    }),
+  };
+}
+
+/* ---------- schemas ---------- */
+const img = z.object({ url: z.string().min(1), alt: z.string().optional(), mediaId: z.string().optional() });
+const seoS = z.object({ title: z.string().optional(), description: z.string().optional(), ogImage: z.string().optional() }).optional();
+const str = z.string().trim();
+
+export const productSchema = z.object({
+  name: str.min(2).max(150),
+  slug: str.optional(),
+  category: z.string().length(24),
+  shortDescription: str.max(300).optional(),
+  description: str.max(10000).optional(),
+  images: z.array(img).max(20).optional(),
+  material: str.optional(),
+  dimensions: str.optional(),
+  colours: z.array(str).optional(),
+  specifications: z.array(z.object({ label: str, value: str })).optional(),
+  variations: z.array(z.object({ name: str, options: z.array(str) })).optional(),
+  price: z.coerce.number().min(0).nullable().optional(),
+  showPrice: z.boolean().optional(),
+  availability: z.enum(['IN_STOCK', 'MADE_TO_ORDER', 'OUT_OF_STOCK']).optional(),
+  isFeatured: z.boolean().optional(),
+  isActive: z.boolean().optional(),
+  seo: seoS,
+});
+export const categorySchema = z.object({
+  name: str.min(2).max(100), slug: str.optional(), description: str.optional(), image: str.optional(),
+  order: z.coerce.number().optional(), isActive: z.boolean().optional(),
+});
+export const serviceSchema = z.object({
+  title: str.min(2).max(150), slug: str.optional(), shortDescription: str.max(300).optional(), description: str.optional(),
+  features: z.array(str).optional(), images: z.array(img).optional(), order: z.coerce.number().optional(),
+  isActive: z.boolean().optional(), seo: seoS,
+});
+export const projectSchema = z.object({
+  title: str.min(2).max(150), slug: str.optional(), category: str.optional(), location: str.optional(), description: str.optional(),
+  images: z.array(img).optional(), isFeatured: z.boolean().optional(), isActive: z.boolean().optional(), seo: seoS,
+});
+export const galleryItemSchema = z.object({
+  type: z.enum(['image', 'video']).optional(), url: str.min(1), title: str.optional(), description: str.optional(), alt: str.optional(),
+  category: z.enum(GALLERY_CATEGORIES).optional(), order: z.coerce.number().optional(), isActive: z.boolean().optional(),
+});
+export const faqSchema = z.object({
+  question: str.min(3), answer: str.min(2), order: z.coerce.number().optional(), isActive: z.boolean().optional(),
+});
+
+export const products = crud({
+  Model: Product, name: 'Product', nameField: 'name', slugged: true, soft: true,
+  searchFields: ['name', 'shortDescription'], populate: { path: 'category', select: 'name slug' },
+  beforeSave: (d) => { if (d.price === null) d.price = undefined; },
+});
+export const categories = crud({ Model: Category, name: 'Category', nameField: 'name', slugged: true, sort: { order: 1, name: 1 } });
+export const services = crud({ Model: Service, name: 'Service', nameField: 'title', slugged: true, soft: true, sort: { order: 1 } });
+export const projects = crud({ Model: Project, name: 'Project', nameField: 'title', slugged: true, soft: true, searchFields: ['title', 'location'] });
+export const gallery = crud({ Model: GalleryItem, name: 'GalleryItem', nameField: 'title', sort: { order: 1, createdAt: -1 } });
+export const faqs = crud({ Model: Faq, name: 'FAQ', nameField: 'question', sort: { order: 1 } });
+
+// category cannot be deleted while products use it
+const origCatRemove = categories.remove;
+categories.remove = asyncHandler(async (req, res, next) => {
+  if (await Product.exists({ category: req.params.id, deletedAt: null })) throw new HttpError(409, 'Category has products. Move or delete them first.');
+  return origCatRemove(req, res, next);
+});
+
+export const reorder = (Model) =>
+  asyncHandler(async (req, res) => {
+    const ids = z.object({ ids: z.array(z.string().length(24)) }).parse(req.body).ids;
+    await Model.bulkWrite(ids.map((id, i) => ({ updateOne: { filter: { _id: id }, update: { order: i } } })));
+    await audit(req, 'REORDER', Model.modelName, '', `${ids.length} items`);
+    res.json({ ok: true });
+  });
+
+/* ---------- enquiries ---------- */
+export const enquiryPatchSchema = z.object({
+  status: z.enum(ENQUIRY_STATUSES).optional(),
+  note: str.max(2000).optional(),
+});
+
+export const listEnquiries = asyncHandler(async (req, res) => {
+  const { page, limit, skip } = pageParams(req.query);
+  const q = enquiryFilter(req.query);
+  const [items, total] = await Promise.all([
+    Enquiry.find(q).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    Enquiry.countDocuments(q),
+  ]);
+  res.json({ items, total, page, pages: Math.ceil(total / limit) });
+});
+
+function enquiryFilter(query) {
+  const q = {};
+  if (query.status) q.status = String(query.status);
+  if (query.type) q.type = String(query.type);
+  if (query.search) {
+    const rx = new RegExp(escapeRegex(query.search), 'i');
+    q.$or = [{ name: rx }, { phone: rx }, { reference: rx }];
+  }
+  if (query.from || query.to) {
+    q.createdAt = {};
+    if (query.from) q.createdAt.$gte = new Date(query.from);
+    if (query.to) q.createdAt.$lte = new Date(`${query.to}T23:59:59.999Z`);
+  }
+  return q;
+}
+
+export const getEnquiry = asyncHandler(async (req, res) => {
+  const item = await Enquiry.findById(req.params.id).lean();
+  if (!item) throw new HttpError(404, 'Enquiry not found');
+  res.json({ item });
+});
+
+export const patchEnquiry = asyncHandler(async (req, res) => {
+  const e = await Enquiry.findById(req.params.id);
+  if (!e) throw new HttpError(404, 'Enquiry not found');
+  const { status, note } = req.body;
+  if (status && status !== e.status) {
+    await audit(req, 'STATUS', 'Enquiry', e._id, `${e.status} → ${status}`);
+    e.status = status;
+  }
+  if (note) e.notes.push({ text: note, by: req.admin.email });
+  await e.save();
+  res.json({ item: e });
+});
+
+export const deleteEnquiry = asyncHandler(async (req, res) => {
+  const e = await Enquiry.findByIdAndDelete(req.params.id);
+  if (!e) throw new HttpError(404, 'Enquiry not found');
+  await audit(req, 'DELETE', 'Enquiry', e._id, e.reference);
+  res.json({ ok: true });
+});
+
+const csvCell = (v) => {
+  let s = v == null ? '' : String(v);
+  if (/^[=+\-@]/.test(s)) s = `'${s}`; // CSV injection guard
+  return `"${s.replace(/"/g, '""')}"`;
+};
+
+export const exportEnquiries = asyncHandler(async (req, res) => {
+  const items = await Enquiry.find(enquiryFilter(req.query)).sort({ createdAt: -1 }).limit(5000).lean();
+  const cols = ['reference', 'type', 'status', 'name', 'phone', 'email', 'itemName', 'quantity', 'serviceType', 'propertyLocation', 'propertyType', 'area', 'budget', 'message', 'createdAt'];
+  const csv = [cols.join(','), ...items.map((i) => cols.map((c) => csvCell(i[c] instanceof Date ? i[c].toISOString() : i[c])).join(','))].join('\n');
+  res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="enquiries.csv"' }).send(csv);
+});
+
+/* ---------- contact messages ---------- */
+export const listMessages = asyncHandler(async (req, res) => {
+  const { page, limit, skip } = pageParams(req.query);
+  const q = { isArchived: req.query.archived === 'true' };
+  if (req.query.search) {
+    const rx = new RegExp(escapeRegex(req.query.search), 'i');
+    q.$or = [{ name: rx }, { email: rx }, { message: rx }];
+  }
+  const [items, total] = await Promise.all([
+    ContactMessage.find(q).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    ContactMessage.countDocuments(q),
+  ]);
+  res.json({ items, total, page, pages: Math.ceil(total / limit) });
+});
+export const messagePatchSchema = z.object({ isRead: z.boolean().optional(), isArchived: z.boolean().optional() });
+export const patchMessage = asyncHandler(async (req, res) => {
+  const m = await ContactMessage.findByIdAndUpdate(req.params.id, req.body, { new: true });
+  if (!m) throw new HttpError(404, 'Message not found');
+  res.json({ item: m });
+});
+export const deleteMessage = asyncHandler(async (req, res) => {
+  const m = await ContactMessage.findByIdAndDelete(req.params.id);
+  if (!m) throw new HttpError(404, 'Message not found');
+  await audit(req, 'DELETE', 'ContactMessage', m._id);
+  res.json({ ok: true });
+});
+
+/* ---------- settings & homepage ---------- */
+export const settingsSchema = z.object({
+  brandName: str.optional(), tagline: str.optional(), logo: str.optional(), favicon: str.optional(),
+  contact: z.object({
+    phones: z.array(str).optional(), whatsapp: str.optional(), email: z.union([z.literal(''), z.string().email()]).optional(),
+    address: str.optional(), mapsUrl: str.optional(), mapsEmbedUrl: str.optional(), openingHours: str.optional(),
+  }).optional(),
+  social: z.object({ instagram: str.optional(), facebook: str.optional(), youtube: str.optional(), pinterest: str.optional() }).optional(),
+  nav: z.array(z.object({ label: str, path: str, visible: z.boolean() })).optional(),
+  footer: z.object({ description: str.optional(), copyright: str.optional() }).optional(),
+  about: z.object({
+    intro: str.optional(), description: str.optional(), vision: str.optional(), mission: str.optional(),
+    story: str.optional(), image: str.optional(), visible: z.boolean().optional(),
+  }).optional(),
+  seo: z.object({
+    home: seoS, canonicalBase: str.optional(),
+    pages: z.record(z.object({ title: str.optional(), description: str.optional() })).optional(),
+  }).optional(),
+});
+
+export const getSettings = asyncHandler(async (_req, res) => {
+  res.json({ settings: (await SiteSettings.findOne({ key: 'main' }).lean()) || {} });
+});
+export const putSettings = asyncHandler(async (req, res) => {
+  // rejects embed URLs that are not Google Maps, so no arbitrary iframes/scripts reach the public site
+  const embed = req.body.contact?.mapsEmbedUrl;
+  if (embed && !/^https:\/\/www\.google\.com\/maps\/embed/.test(embed)) throw new HttpError(400, 'Maps embed URL must start with https://www.google.com/maps/embed');
+  const flat = {};
+  const walk = (obj, prefix = '') => {
+    for (const [k, v] of Object.entries(obj)) {
+      if (v && typeof v === 'object' && !Array.isArray(v)) walk(v, `${prefix}${k}.`);
+      else flat[`${prefix}${k}`] = v;
+    }
+  };
+  walk(req.body);
+  const s = await SiteSettings.findOneAndUpdate({ key: 'main' }, { $set: flat, $setOnInsert: { key: 'main' } }, { upsert: true, new: true });
+  await audit(req, 'UPDATE', 'SiteSettings', s._id, Object.keys(req.body).join(','));
+  res.json({ settings: s });
+});
+
+export const homepageSchema = z.object({
+  slides: z.array(z.object({
+    image: str.optional(), heading: str.optional(), description: str.optional(), ctaText: str.optional(), ctaLink: str.optional(),
+    cta2Text: str.optional(), cta2Link: str.optional(), isActive: z.boolean().optional(),
+  })).optional(),
+  sections: z.record(z.object({ visible: z.boolean().optional(), title: str.optional(), description: str.optional() })).optional(),
+  featuredProducts: z.array(z.string().length(24)).optional(),
+  featuredProjects: z.array(z.string().length(24)).optional(),
+});
+export const getHomepage = asyncHandler(async (_req, res) => {
+  res.json({ homepage: (await HomepageSection.findOne({ key: 'main' }).lean()) || { slides: [], sections: {}, featuredProducts: [], featuredProjects: [] } });
+});
+export const putHomepage = asyncHandler(async (req, res) => {
+  const h = await HomepageSection.findOneAndUpdate({ key: 'main' }, { $set: req.body }, { upsert: true, new: true, setDefaultsOnInsert: true });
+  await audit(req, 'UPDATE', 'Homepage', h._id);
+  res.json({ homepage: h });
+});
+
+/* ---------- media ---------- */
+export const uploadMedia = asyncHandler(async (req, res) => {
+  const files = req.files || [];
+  if (!files.length) throw new HttpError(400, 'No files uploaded');
+  const folder = req.body.folder || 'gallery';
+  const out = [];
+  for (const f of files) {
+    if (!ALLOWED_MIME.includes(f.mimetype)) throw new HttpError(400, `Unsupported file type: ${f.mimetype}`);
+    if (!magicOk(f)) throw new HttpError(400, `File content does not match type: ${f.originalname}`);
+    const { key, url } = await saveFile({ buffer: f.buffer, mimeType: f.mimetype, folder });
+    out.push(await MediaAsset.create({ key, url, filename: f.originalname, mimeType: f.mimetype, size: f.size, folder }));
+  }
+  await audit(req, 'UPLOAD', 'Media', '', `${out.length} file(s)`);
+  res.status(201).json({ items: out });
+});
+
+function magicOk({ buffer: b, mimetype }) {
+  const hex = b.subarray(0, 12).toString('hex');
+  if (mimetype === 'image/jpeg') return hex.startsWith('ffd8ff');
+  if (mimetype === 'image/png') return hex.startsWith('89504e47');
+  if (mimetype === 'image/gif') return hex.startsWith('47494638');
+  if (mimetype === 'image/webp') return b.subarray(0, 4).toString() === 'RIFF' && b.subarray(8, 12).toString() === 'WEBP';
+  if (mimetype === 'video/mp4') return b.subarray(4, 8).toString() === 'ftyp';
+  if (mimetype === 'video/webm') return hex.startsWith('1a45dfa3');
+  return false;
+}
+
+export const listMedia = asyncHandler(async (req, res) => {
+  const { page, limit, skip } = pageParams(req.query, 24);
+  const q = {};
+  if (req.query.folder) q.folder = String(req.query.folder);
+  if (req.query.search) q.filename = new RegExp(escapeRegex(req.query.search), 'i');
+  const [items, total] = await Promise.all([MediaAsset.find(q).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(), MediaAsset.countDocuments(q)]);
+  res.json({ items, total, page, pages: Math.ceil(total / limit) });
+});
+
+async function mediaInUse(url) {
+  const rx = new RegExp(escapeRegex(url));
+  const checks = await Promise.all([
+    Product.exists({ 'images.url': url }), Service.exists({ 'images.url': url }), Project.exists({ 'images.url': url }),
+    GalleryItem.exists({ url }), HomepageSection.exists({ 'slides.image': url }),
+    SiteSettings.exists({ $or: [{ logo: url }, { favicon: url }, { 'about.image': url }] }), Category.exists({ image: url }),
+  ]);
+  void rx;
+  return checks.some(Boolean);
+}
+
+export const deleteMedia = asyncHandler(async (req, res) => {
+  const m = await MediaAsset.findById(req.params.id);
+  if (!m) throw new HttpError(404, 'Media not found');
+  if (await mediaInUse(m.url)) throw new HttpError(409, 'This file is in use. Remove it from its content first.');
+  await deleteFile(m.key);
+  await m.deleteOne();
+  await audit(req, 'DELETE', 'Media', m._id, m.filename);
+  res.json({ ok: true });
+});
+
+/* ---------- dashboard ---------- */
+export const dashboard = asyncHandler(async (_req, res) => {
+  const [totalProducts, activeProducts, totalServices, totalProjects, totalGallery, newEnquiries, pendingEnquiries, totalMessages, recentEnquiries, recentProducts, recentActivity] =
+    await Promise.all([
+      Product.countDocuments({ deletedAt: null }),
+      Product.countDocuments({ deletedAt: null, isActive: true }),
+      Service.countDocuments({ deletedAt: null }),
+      Project.countDocuments({ deletedAt: null }),
+      GalleryItem.countDocuments(),
+      Enquiry.countDocuments({ status: 'NEW' }),
+      Enquiry.countDocuments({ status: { $in: ['NEW', 'CONTACTED', 'IN_DISCUSSION'] } }),
+      ContactMessage.countDocuments(),
+      Enquiry.find().sort({ createdAt: -1 }).limit(5).lean(),
+      Product.find({ deletedAt: null }).sort({ createdAt: -1 }).limit(5).select('name slug images isActive createdAt').lean(),
+      ActivityLog.find().sort({ createdAt: -1 }).limit(8).lean(),
+    ]);
+  res.json({
+    counts: { totalProducts, activeProducts, totalServices, totalProjects, totalGallery, newEnquiries, pendingEnquiries, totalMessages },
+    recentEnquiries, recentProducts, recentActivity,
+  });
+});

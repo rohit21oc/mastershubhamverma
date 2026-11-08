@@ -1,0 +1,240 @@
+import { useEffect, useState } from 'react';
+import { Trash2, Plus, ArrowUp, ArrowDown, ExternalLink } from 'lucide-react';
+import { admin } from '../../services/api';
+import { useToast, useAuth } from '../../context';
+import { Spinner } from '../../components/ui';
+import { useFetch } from '../../utils';
+import { PageTitle, FormRow, Check, ImageField, TagsField } from './kit';
+
+const get = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+const setIn = (o, path, v) => {
+  const keys = path.split('.');
+  const out = { ...o };
+  let cur = out;
+  keys.forEach((k, i) => {
+    if (i === keys.length - 1) cur[k] = v;
+    else { cur[k] = { ...(cur[k] || {}) }; cur = cur[k]; }
+  });
+  return out;
+};
+
+/** Loads a settings document, edits it with local state, saves with PUT. */
+function useDoc(path, key) {
+  const toast = useToast();
+  const { data, loading, error, reload } = useFetch(() => admin.get(path), []);
+  const [doc, setDoc] = useState(null);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => { if (data) setDoc(data[key] || {}); }, [data, key]);
+  const set = (p, v) => setDoc((d) => setIn(d, p, v));
+  const save = async (pick) => {
+    setSaving(true);
+    try { const body = pick(doc); const r = await admin.put(path, body); setDoc(r[key]); toast('Saved. The website is updated.'); } catch (e) { toast(e.message, 'error'); }
+    setSaving(false);
+  };
+  return { doc, loading, error, reload, set, save, saving, setDoc };
+}
+
+function Shell({ d, title, sub, children, onSave }) {
+  if (d.loading || !d.doc) return <div className="grid place-items-center py-20"><Spinner /></div>;
+  if (d.error) return <div className="a-card p-8 text-center text-sm"><p className="text-red-700">{d.error.message}</p><button className="a-btn-ghost mt-3" onClick={d.reload}>Retry</button></div>;
+  return (
+    <>
+      <PageTitle title={title} sub={sub}>
+        <a href="/" target="_blank" rel="noreferrer" className="a-btn-ghost"><ExternalLink size={16} /> Preview site</a>
+        <button className="a-btn-primary" disabled={d.saving} onClick={onSave}>{d.saving ? 'Saving…' : 'Save changes'}</button>
+      </PageTitle>
+      <div className="a-card space-y-5 p-5">{children}</div>
+    </>
+  );
+}
+
+const T = ({ d, p, label, rows, hint, type }) => (
+  <FormRow label={label} hint={hint}>
+    {rows ? <textarea className="a-input" rows={rows} value={get(d.doc, p) || ''} onChange={(e) => d.set(p, e.target.value)} />
+      : <input className="a-input" type={type || 'text'} value={get(d.doc, p) || ''} onChange={(e) => d.set(p, e.target.value)} />}
+  </FormRow>
+);
+
+/* ---------- Contact info ---------- */
+export function ContactInfo() {
+  const d = useDoc('/settings', 'settings');
+  return (
+    <Shell d={d} title="Contact information" sub="Shown on the Contact page, footer and WhatsApp button." onSave={() => d.save((x) => ({ contact: x.contact || {}, social: x.social || {} }))}>
+      <FormRow label="Phone numbers"><TagsField value={d.doc.contact?.phones || []} onChange={(v) => d.set('contact.phones', v)} placeholder="Add a number and press Enter" /></FormRow>
+      <T d={d} p="contact.whatsapp" label="WhatsApp number" hint="With country code, e.g. 919876543210" />
+      <T d={d} p="contact.email" label="Email" type="email" />
+      <T d={d} p="contact.address" label="Address" rows={3} />
+      <T d={d} p="contact.openingHours" label="Opening hours" rows={2} />
+      <T d={d} p="contact.mapsUrl" label="Google Maps link" hint="The “Share → Copy link” URL from Google Maps." />
+      <T d={d} p="contact.mapsEmbedUrl" label="Google Maps embed URL (optional)" hint="Must start with https://www.google.com/maps/embed" />
+      <h2 className="pt-2 font-serif text-lg">Social media</h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {['instagram', 'facebook', 'youtube', 'pinterest'].map((s) => <T key={s} d={d} p={`social.${s}`} label={s[0].toUpperCase() + s.slice(1)} />)}
+      </div>
+    </Shell>
+  );
+}
+
+/* ---------- About ---------- */
+export function AboutAdmin() {
+  const d = useDoc('/settings', 'settings');
+  return (
+    <Shell d={d} title="About us" onSave={() => d.save((x) => ({ about: x.about || {} }))}>
+      <Check label="Show About section on the website" checked={d.doc.about?.visible !== false} onChange={(v) => d.set('about.visible', v)} />
+      <T d={d} p="about.intro" label="Brand introduction (headline)" />
+      <T d={d} p="about.description" label="About description" rows={6} />
+      <T d={d} p="about.story" label="Brand story" rows={6} />
+      <T d={d} p="about.vision" label="Vision" rows={3} />
+      <T d={d} p="about.mission" label="Mission" rows={3} />
+      <FormRow label="Image"><ImageField value={d.doc.about?.image} onChange={(v) => d.set('about.image', v)} folder="branding" /></FormRow>
+    </Shell>
+  );
+}
+
+/* ---------- Header & footer ---------- */
+export function HeaderFooter() {
+  const d = useDoc('/settings', 'settings');
+  const nav = d.doc?.nav || [];
+  const move = (i, dir) => { const n = [...nav]; const j = i + dir; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; d.set('nav', n); };
+  return (
+    <Shell d={d} title="Header & footer" onSave={() => d.save((x) => ({ brandName: x.brandName, tagline: x.tagline, logo: x.logo || '', favicon: x.favicon || '', nav: (x.nav || []).map(({ label, path, visible }) => ({ label, path, visible })), footer: x.footer || {} }))}>
+      <div className="grid gap-4 sm:grid-cols-2"><T d={d} p="brandName" label="Brand name" /><T d={d} p="tagline" label="Tagline" /></div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormRow label="Logo"><ImageField value={d.doc.logo} onChange={(v) => d.set('logo', v)} folder="branding" label="logo" /></FormRow>
+        <FormRow label="Favicon"><ImageField value={d.doc.favicon} onChange={(v) => d.set('favicon', v)} folder="branding" label="favicon" /></FormRow>
+      </div>
+      <div>
+        <p className="mb-2 text-sm font-medium text-stone-700">Navigation</p>
+        <div className="space-y-2">
+          {nav.map((n, i) => (
+            <div key={i} className="flex flex-wrap items-center gap-2">
+              <input className="a-input !w-44" aria-label="Label" value={n.label} onChange={(e) => d.set('nav', nav.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)))} />
+              <input className="a-input !w-44" aria-label="Path" value={n.path} onChange={(e) => d.set('nav', nav.map((x, k) => (k === i ? { ...x, path: e.target.value } : x)))} />
+              <Check label="Show" checked={n.visible} onChange={(v) => d.set('nav', nav.map((x, k) => (k === i ? { ...x, visible: v } : x)))} />
+              <button className="grid h-9 w-9 place-items-center rounded hover:bg-stone-100" aria-label="Move up" onClick={() => move(i, -1)}><ArrowUp size={16} /></button>
+              <button className="grid h-9 w-9 place-items-center rounded hover:bg-stone-100" aria-label="Move down" onClick={() => move(i, 1)}><ArrowDown size={16} /></button>
+              <button className="grid h-9 w-9 place-items-center rounded text-red-700 hover:bg-red-50" aria-label="Remove" onClick={() => d.set('nav', nav.filter((_, k) => k !== i))}><Trash2 size={16} /></button>
+            </div>
+          ))}
+        </div>
+        <button className="a-btn-ghost mt-2" onClick={() => d.set('nav', [...nav, { label: 'New link', path: '/', visible: true }])}><Plus size={16} /> Add link</button>
+      </div>
+      <T d={d} p="footer.description" label="Footer description" rows={3} />
+      <T d={d} p="footer.copyright" label="Copyright text" hint="The year is added automatically." />
+    </Shell>
+  );
+}
+
+/* ---------- SEO ---------- */
+const PAGES = [['about', 'About'], ['shattered-glass-art', 'Shattered Glass Art'], ['handlooms-handicrafts', 'Handlooms & Handicrafts'], ['interiors', 'Interiors & Decor'], ['contact', 'Contact']];
+export function SeoAdmin() {
+  const d = useDoc('/settings', 'settings');
+  return (
+    <Shell d={d} title="SEO settings" sub="Plain text only. Scripts are not allowed." onSave={() => d.save((x) => ({ seo: x.seo || {} }))}>
+      <h2 className="font-serif text-lg">Homepage</h2>
+      <T d={d} p="seo.home.title" label="Title" /><T d={d} p="seo.home.description" label="Meta description" rows={2} />
+      <FormRow label="Social sharing image"><ImageField value={d.doc.seo?.home?.ogImage} onChange={(v) => d.set('seo.home.ogImage', v)} folder="branding" /></FormRow>
+      <T d={d} p="seo.canonicalBase" label="Canonical site URL" hint="e.g. https://www.yourdomain.com" />
+      {PAGES.map(([k, l]) => (
+        <div key={k} className="space-y-3 border-t border-stone-200 pt-4"><h3 className="font-serif text-lg">{l}</h3>
+          <T d={d} p={`seo.pages.${k}.title`} label="Title" /><T d={d} p={`seo.pages.${k}.description`} label="Meta description" rows={2} /></div>
+      ))}
+    </Shell>
+  );
+}
+
+/* ---------- Homepage ---------- */
+const SECTION_KEYS = [['segments', 'Three segments'], ['featuredProducts', 'Featured products'], ['featuredProjects', 'Featured projects'], ['handlooms', 'Handlooms & handicrafts'], ['about', 'About'], ['gallery', 'Gallery preview'], ['faq', 'FAQ preview'], ['cta', 'Contact call-to-action']];
+
+export function HomepageAdmin() {
+  const d = useDoc('/homepage', 'homepage');
+  const prods = useFetch(() => admin.get('/products?limit=100'), []);
+  const projs = useFetch(() => admin.get('/projects?limit=100'), []);
+  const slides = d.doc?.slides || [];
+  const upd = (i, k, v) => d.set('slides', slides.map((s, n) => (n === i ? { ...s, [k]: v } : s)));
+  const move = (i, dir) => { const n = [...slides]; const j = i + dir; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; d.set('slides', n); };
+  const toggleId = (field, id) => { const cur = (d.doc[field] || []).map(String); d.set(field, cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]); };
+  const sel = (f) => (d.doc?.[f] || []).map(String);
+
+  return (
+    <Shell d={d} title="Homepage" sub="Hero slides, sections and featured items."
+      onSave={() => d.save((x) => ({
+        slides: (x.slides || []).map(({ image, heading, description, ctaText, ctaLink, cta2Text, cta2Link, isActive }) => ({ image, heading, description, ctaText, ctaLink, cta2Text, cta2Link, isActive: isActive !== false })),
+        sections: x.sections || {}, featuredProducts: sel('featuredProducts'), featuredProjects: sel('featuredProjects'),
+      }))}>
+      <h2 className="font-serif text-lg">Hero slides</h2>
+      {slides.map((s, i) => (
+        <div key={i} className="space-y-3 rounded-lg border border-stone-200 p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium">Slide {i + 1}</span>
+            <span className="flex items-center gap-1">
+              <Check label="Active" checked={s.isActive !== false} onChange={(v) => upd(i, 'isActive', v)} />
+              <button className="grid h-9 w-9 place-items-center rounded hover:bg-stone-100" aria-label="Move up" onClick={() => move(i, -1)}><ArrowUp size={16} /></button>
+              <button className="grid h-9 w-9 place-items-center rounded hover:bg-stone-100" aria-label="Move down" onClick={() => move(i, 1)}><ArrowDown size={16} /></button>
+              <button className="grid h-9 w-9 place-items-center rounded text-red-700 hover:bg-red-50" aria-label="Delete slide" onClick={() => d.set('slides', slides.filter((_, k) => k !== i))}><Trash2 size={16} /></button>
+            </span>
+          </div>
+          <ImageField value={s.image} onChange={(v) => upd(i, 'image', v)} folder="branding" />
+          <input className="a-input" placeholder="Heading" value={s.heading || ''} onChange={(e) => upd(i, 'heading', e.target.value)} />
+          <textarea className="a-input" rows={2} placeholder="Description" value={s.description || ''} onChange={(e) => upd(i, 'description', e.target.value)} />
+          <div className="grid gap-2 sm:grid-cols-2">
+            <input className="a-input" placeholder="Button 1 text" value={s.ctaText || ''} onChange={(e) => upd(i, 'ctaText', e.target.value)} />
+            <input className="a-input" placeholder="Button 1 link (/contact)" value={s.ctaLink || ''} onChange={(e) => upd(i, 'ctaLink', e.target.value)} />
+            <input className="a-input" placeholder="Button 2 text" value={s.cta2Text || ''} onChange={(e) => upd(i, 'cta2Text', e.target.value)} />
+            <input className="a-input" placeholder="Button 2 link" value={s.cta2Link || ''} onChange={(e) => upd(i, 'cta2Link', e.target.value)} />
+          </div>
+        </div>
+      ))}
+      <button className="a-btn-ghost" onClick={() => d.set('slides', [...slides, { isActive: true, heading: '', description: '' }])}><Plus size={16} /> Add slide</button>
+
+      <h2 className="pt-4 font-serif text-lg">Sections</h2>
+      {SECTION_KEYS.map(([k, l]) => (
+        <div key={k} className="grid gap-2 border-t border-stone-100 pt-3 sm:grid-cols-4 sm:items-center">
+          <Check label={l} checked={d.doc.sections?.[k]?.visible !== false} onChange={(v) => d.set(`sections.${k}.visible`, v)} />
+          <input className="a-input" placeholder="Custom title" value={d.doc.sections?.[k]?.title || ''} onChange={(e) => d.set(`sections.${k}.title`, e.target.value)} />
+          <input className="a-input sm:col-span-2" placeholder="Custom description" value={d.doc.sections?.[k]?.description || ''} onChange={(e) => d.set(`sections.${k}.description`, e.target.value)} />
+        </div>
+      ))}
+
+      <h2 className="pt-4 font-serif text-lg">Featured products</h2>
+      <p className="text-sm text-stone-500">Pick products to show on the homepage. If none are picked, products marked “featured” are used.</p>
+      <div className="grid max-h-64 gap-1 overflow-y-auto rounded-lg border border-stone-200 p-2 sm:grid-cols-2">
+        {(prods.data?.items || []).map((p) => <Check key={p._id} label={p.name} checked={sel('featuredProducts').includes(p._id)} onChange={() => toggleId('featuredProducts', p._id)} />)}
+        {!prods.data?.items?.length && <p className="p-2 text-sm text-stone-500">No products yet.</p>}
+      </div>
+      <h2 className="pt-4 font-serif text-lg">Featured projects</h2>
+      <div className="grid max-h-64 gap-1 overflow-y-auto rounded-lg border border-stone-200 p-2 sm:grid-cols-2">
+        {(projs.data?.items || []).map((p) => <Check key={p._id} label={p.title} checked={sel('featuredProjects').includes(p._id)} onChange={() => toggleId('featuredProjects', p._id)} />)}
+        {!projs.data?.items?.length && <p className="p-2 text-sm text-stone-500">No projects yet.</p>}
+      </div>
+    </Shell>
+  );
+}
+
+/* ---------- Account ---------- */
+export function Account() {
+  const toast = useToast();
+  const { admin: me, logout } = useAuth();
+  const [f, setF] = useState({ currentPassword: '', newPassword: '', confirm: '' });
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault();
+    if (f.newPassword.length < 8) return toast('New password must be at least 8 characters', 'error');
+    if (f.newPassword !== f.confirm) return toast('Passwords do not match', 'error');
+    setBusy(true);
+    try { await admin.post('/auth/change-password', { currentPassword: f.currentPassword, newPassword: f.newPassword }); toast('Password changed. Please sign in again.'); await logout(); } catch (er) { toast(er.message, 'error'); }
+    setBusy(false);
+  };
+  return (
+    <>
+      <PageTitle title="Account settings" sub={`${me?.name} · ${me?.email}`} />
+      <form onSubmit={submit} className="a-card max-w-lg space-y-4 p-5">
+        <h2 className="font-serif text-lg">Change password</h2>
+        {[['currentPassword', 'Current password', 'current-password'], ['newPassword', 'New password', 'new-password'], ['confirm', 'Confirm new password', 'new-password']].map(([k, l, ac]) => (
+          <FormRow key={k} label={l}><input className="a-input" type="password" autoComplete={ac} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></FormRow>
+        ))}
+        <button className="a-btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Change password'}</button>
+      </form>
+    </>
+  );
+}
