@@ -1,9 +1,10 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { SettingsProvider, ToastProvider, AuthProvider } from './context';
 import PublicLayout from './layouts/PublicLayout';
 import { Spinner } from './components/ui';
+import ErrorBoundary from './components/ErrorBoundary';
 import Home from './pages/Home';
 
 // public pages are split from the admin bundle so visitors never download the CMS
@@ -51,11 +52,13 @@ const Account = lz('Content', 'Account');
 const Fallback = () => <div className="grid min-h-[50vh] place-items-center"><Spinner /></div>;
 
 export default function App() {
+  const { pathname } = useLocation();
   return (
     <MotionConfig reducedMotion="user">
       <ToastProvider>
         <SettingsProvider>
           <AuthProvider>
+            <ErrorBoundary key={pathname}>
             <Suspense fallback={<Fallback />}>
               <Routes>
                 <Route element={<PublicLayout />}>
@@ -99,6 +102,7 @@ export default function App() {
                 </Route>
               </Routes>
             </Suspense>
+            </ErrorBoundary>
           </AuthProvider>
         </SettingsProvider>
       </ToastProvider>

@@ -8,10 +8,19 @@ async function raw(path, { method = 'GET', body, form, auth, signal } = {}) {
   const headers = {};
   if (!form && body) headers['Content-Type'] = 'application/json';
   if (auth && accessToken) headers.Authorization = `Bearer ${accessToken}`;
-  const res = await fetch(`${BASE}/api${path}`, {
-    method, headers, credentials: 'include', signal,
-    body: form || (body ? JSON.stringify(body) : undefined),
-  });
+  let res;
+  try {
+    res = await fetch(`${BASE}/api${path}`, {
+      method, headers, credentials: 'include', signal,
+      body: form || (body ? JSON.stringify(body) : undefined),
+    });
+  } catch {
+    const e = new Error(BASE || !import.meta.env.PROD
+      ? 'Cannot reach the server. Check your internet, or try again in a minute (the server may be waking up).'
+      : 'The website is not connected to its server (VITE_API_URL is missing).');
+    e.status = 0;
+    throw e;
+  }
   return res;
 }
 
@@ -36,6 +45,12 @@ export async function request(path, opts = {}) {
     const ok = await tryRefresh();
     if (ok) res = await raw(path, opts);
     else window.dispatchEvent(new Event('msv:logout'));
+  }
+  // A 200 that is not JSON means the request hit the static site (HTML), i.e. VITE_API_URL is wrong or missing.
+  if (res.ok && !(res.headers.get('content-type') || '').includes('json') && !path.includes('export.csv')) {
+    const e = new Error('The website is not connected to its server (check VITE_API_URL and redeploy).');
+    e.status = 0;
+    throw e;
   }
   if (!res.ok) {
     let msg = 'Something went wrong';

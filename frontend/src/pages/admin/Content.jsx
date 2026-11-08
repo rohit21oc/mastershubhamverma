@@ -4,7 +4,7 @@ import { admin } from '../../services/api';
 import { useToast, useAuth } from '../../context';
 import { Spinner } from '../../components/ui';
 import { useFetch } from '../../utils';
-import { PageTitle, FormRow, Check, ImageField, TagsField } from './kit';
+import { PageTitle, FormRow, Check, ImageField, TagsField, PasswordInput } from './kit';
 
 const get = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 const setIn = (o, path, v) => {
@@ -231,7 +231,7 @@ export function Account() {
       <form onSubmit={submit} className="a-card max-w-lg space-y-4 p-5">
         <h2 className="font-serif text-lg">Change password</h2>
         {[['currentPassword', 'Current password', 'current-password'], ['newPassword', 'New password', 'new-password'], ['confirm', 'Confirm new password', 'new-password']].map(([k, l, ac]) => (
-          <FormRow key={k} label={l}><input className="a-input" type="password" autoComplete={ac} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></FormRow>
+          <FormRow key={k} label={l}><PasswordInput autoComplete={ac} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></FormRow>
         ))}
         <button className="a-btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Change password'}</button>
       </form>

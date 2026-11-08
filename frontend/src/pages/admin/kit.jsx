@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowUp, ArrowDown, Trash2, Upload, Plus, X } from 'lucide-react';
+import { ArrowUp, ArrowDown, Trash2, Upload, Plus, X, Eye, EyeOff } from 'lucide-react';
 import { admin } from '../../services/api';
 import { useToast } from '../../context';
 import { Modal, Spinner } from '../../components/ui';
@@ -54,6 +54,21 @@ export function FormRow({ label, hint, children }) {
       <label className="mb-1 block text-sm font-medium text-stone-700">{label}</label>
       {children}
       {hint && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
+    </div>
+  );
+}
+
+/** Password field with a show/hide toggle (works with the keyboard and screen readers). */
+export function PasswordInput({ value, onChange, autoComplete = 'current-password', required, id, placeholder }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <input id={id} className="a-input pr-11" type={show ? 'text' : 'password'} autoComplete={autoComplete} required={required}
+        placeholder={placeholder} value={value} onChange={onChange} />
+      <button type="button" onClick={() => setShow((s) => !s)} aria-pressed={show} aria-label={show ? 'Hide password' : 'Show password'}
+        className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-lg text-stone-500 hover:text-charcoal">
+        {show ? <EyeOff size={18} /> : <Eye size={18} />}
+      </button>
     </div>
   );
 }

@@ -16,8 +16,10 @@ export function createApp() {
   app.set('trust proxy', 1);
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
-  const allowed = env.frontendUrl.split(',').map((s) => s.trim());
-  app.use(cors({ origin: (o, cb) => (!o || allowed.includes(o) ? cb(null, true) : cb(null, false)), credentials: true }));
+  // FRONTEND_URL may hold several origins; ignore trailing slashes and case (a common dashboard typo that breaks CORS)
+  const norm = (s) => s.trim().replace(/\/+$/, '').toLowerCase();
+  const allowed = env.frontendUrl.split(',').map(norm).filter(Boolean);
+  app.use(cors({ origin: (o, cb) => (!o || allowed.includes(norm(o)) ? cb(null, true) : cb(null, false)), credentials: true }));
 
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
