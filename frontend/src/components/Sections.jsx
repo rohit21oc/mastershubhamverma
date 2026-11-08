@@ -48,11 +48,11 @@ export function OwnerSection({ owner, brand, about, cta = true, dark = true }) {
           <span className="absolute -bottom-3 -right-3 -z-10 h-full w-full border border-antique/70" aria-hidden="true" />
         </div>
         <div>
-          <p className={`eyebrow mb-4 ${dark ? 'on-dark' : ''}`}>our story</p>
-          <h2 className="text-[clamp(2rem,5vw,4rem)]">{about?.intro || name}</h2>
+          <p className={`eyebrow reveal-side mb-4 ${dark ? 'on-dark' : ''}`}>our story</p>
+          <h2 className="title-reveal text-[clamp(2rem,5vw,4rem)]">{about?.intro || name}</h2>
           <p className={`mt-3 text-xs font-extrabold uppercase tracking-[0.2em] ${dark ? 'text-canvas/60' : 'text-choc/60'}`}>{name} · {o.role || OWNER_DEFAULT.role}</p>
-          <p className={`script mt-6 flex gap-3 text-2xl md:text-3xl ${dark ? 'text-antique' : 'text-terra'}`}>{o.quote || OWNER_DEFAULT.quote}</p>
-          <p className={`mt-6 max-w-xl whitespace-pre-line ${dark ? 'text-canvas/80' : 'text-choc/75'}`}>{o.bio || OWNER_DEFAULT.bio}</p>
+          <p className={`script reveal-side mt-6 flex gap-3 text-2xl md:text-3xl ${dark ? 'text-antique' : 'text-terra'}`}>{o.quote || OWNER_DEFAULT.quote}</p>
+          <p className={`reveal mt-6 max-w-xl whitespace-pre-line ${dark ? 'text-canvas/80' : 'text-choc/75'}`}>{o.bio || OWNER_DEFAULT.bio}</p>
           {story && <p className={`mt-4 max-w-xl whitespace-pre-line line-clamp-6 ${dark ? 'text-canvas/70' : 'text-choc/65'}`}>{story}</p>}
           {cta && <Link to="/our-story" className={`${dark ? 'btn-light' : 'btn-outline'} mt-8`}>Read our story <ArrowRight size={16} /></Link>}
         </div>
@@ -75,15 +75,15 @@ export function Process({ title = 'How it works', text = 'From first idea to fin
       <div className="container-x grid gap-12 md:grid-cols-[1fr_1.4fr] md:gap-20">
         <div className="md:sticky md:top-28 md:self-start">
           <p className="eyebrow mb-4">the process</p>
-          <h2 className="text-[clamp(2rem,5vw,4rem)]">{title}</h2>
-          <p className="script mt-3 text-2xl text-terra md:text-3xl">step by step</p>
+          <h2 className="title-reveal text-[clamp(2rem,5vw,4rem)]">{title}</h2>
+          <p className="script reveal-side mt-3 text-2xl text-terra md:text-3xl">step by step</p>
           <p className="mt-4 max-w-sm text-charcoal/70">{text}</p>
           <Link to="/contact" className="btn-dark mt-8">Start an enquiry</Link>
         </div>
         <ol className="divide-y divide-charcoal/15 border-y border-charcoal/15">
-          {STEPS.map(([n, t, d]) => (
-            <li key={n} className="flex gap-6 py-7 md:gap-10 md:py-9">
-              <span className="font-display text-3xl text-terra md:text-4xl">{n}</span>
+          {STEPS.map(([n, t, d], k) => (
+            <li key={n} style={{ '--i': k }} className="stagger flex gap-6 py-7 md:gap-10 md:py-9">
+              <span className="pop font-display text-3xl text-terra md:text-4xl">{n}</span>
               <div><h3 className="text-xl md:text-2xl">{t}</h3><p className="mt-2 text-charcoal/70">{d}</p></div>
             </li>
           ))}

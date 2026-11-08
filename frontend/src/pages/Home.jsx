@@ -29,12 +29,12 @@ function Hero({ slides, tagline }) {
   return (
     <section className="sec-dark relative overflow-hidden" aria-roledescription="carousel">
       <div className="container-x grid min-h-[min(92vh,860px)] items-center gap-10 py-14 md:grid-cols-12 md:gap-6 md:py-20">
-        <div className="relative z-10 md:col-span-7">
-          <p className="eyebrow on-dark mb-6">{tagline || 'Art. Craft. Living.'}</p>
-          <h1 key={`h${i}`} className="reveal text-[clamp(2.2rem,5.4vw,5.2rem)] leading-[0.98]">{s.heading}</h1>
-          <p className="script mt-5 text-2xl text-antique sm:text-3xl md:text-4xl md:-rotate-1">made by hand, with care</p>
-          <p className="mt-8 max-w-lg text-canvas/80">{s.description}</p>
-          <div className="mt-9 flex flex-wrap gap-3">
+        <div className="hero-exit relative z-10 md:col-span-7">
+          <p style={{ '--d': 1 }} className="eyebrow on-dark load-up mb-6">{tagline || 'Art. Craft. Living.'}</p>
+          <h1 key={`h${i}`} style={{ '--d': 2 }} className="load-up text-[clamp(2.2rem,5.4vw,5.2rem)] leading-[0.98]">{s.heading}</h1>
+          <p style={{ '--d': 4 }} className="script load-up mt-5 text-2xl text-antique sm:text-3xl md:text-4xl md:-rotate-1">made by hand, with care</p>
+          <p style={{ '--d': 5 }} className="load-up mt-8 max-w-lg text-canvas/80">{s.description}</p>
+          <div style={{ '--d': 6 }} className="load-up mt-9 flex flex-wrap gap-3">
             {s.ctaText && <Link to={s.ctaLink || '/'} className="btn-gold">{s.ctaText}</Link>}
             {s.cta2Text && <Link to={s.cta2Link || '/contact'} className="btn-light">{s.cta2Text}</Link>}
           </div>
@@ -47,10 +47,10 @@ function Hero({ slides, tagline }) {
           )}
         </div>
         <div className="relative md:col-span-5">
-          <div className="parallax img-reveal aspect-[4/5] w-full max-w-md md:max-w-none">
+          <div className="parallax load-clip aspect-[4/5] w-full max-w-md md:max-w-none">
             <img key={`i${i}`} src={s.image || '/img/hero.svg'} alt="" fetchPriority="high" className="h-full w-full object-cover" />
           </div>
-          <span aria-hidden="true" className="absolute -bottom-4 -left-4 hidden h-2/3 w-2/3 border border-antique/60 md:block" />
+          <span aria-hidden="true" style={{ '--d': 7 }} className="load-up absolute -bottom-4 -left-4 hidden h-2/3 w-2/3 border border-antique/60 md:block" />
         </div>
       </div>
     </section>
@@ -158,7 +158,7 @@ export default function Home() {
           <div className="container-x">
             <Heading label="Featured" {...head(sec, 'featuredProducts', { title: 'Featured pieces', text: '' })} />
             {home.loading ? <Skeleton className="h-72" /> : (
-              <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">{d.featuredProducts.map((p) => <ProductCard key={p._id} p={p} />)}</div>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">{d.featuredProducts.map((p, n) => <div key={p._id} style={{ '--i': n % 4 }} className="stagger"><ProductCard p={p} /></div>)}</div>
             )}
           </div>
         </section>
@@ -177,7 +177,7 @@ export default function Home() {
               {(pics.length ? pics.map((g) => ({ k: g._id, src: g.url, alt: g.alt || g.title })) : [
                 { k: 'a', src: '/img/glass.svg' }, { k: 'b', src: '/img/interiors.svg' }, { k: 'c', src: '/img/handloom.svg' }, { k: 'd', src: '/img/hero.svg' },
               ]).map((g, n) => (
-                <div key={g.k} className={cx('parallax img-reveal overflow-hidden bg-sand', n === 0 ? 'col-span-2 aspect-[4/3] md:col-span-7 md:row-span-2 md:aspect-auto md:min-h-[460px]' : n % 3 === 1 ? 'aspect-square md:col-span-5' : 'aspect-[4/5] md:col-span-4 md:aspect-square')}>
+                <div key={g.k} style={{ '--i': n % 4 }} className={cx('parallax img-reveal overflow-hidden bg-sand', n === 0 ? 'col-span-2 aspect-[4/3] md:col-span-7 md:row-span-2 md:aspect-auto md:min-h-[460px]' : n % 3 === 1 ? 'aspect-square md:col-span-5' : 'aspect-[4/5] md:col-span-4 md:aspect-square')}>
                   <img src={g.src} alt={g.alt || ''} loading="lazy" className="h-full w-full object-cover" />
                 </div>
               ))}
@@ -223,10 +223,10 @@ export default function Home() {
           <div className="container-x grid items-center gap-8 md:grid-cols-[1.3fr_1fr] md:gap-16">
             <div>
               <p className="eyebrow !text-white/80 mb-4">Custom orders</p>
-              <h2 className="text-[clamp(2rem,5vw,4rem)] !text-white">{sec?.custom?.title || 'Commission something made for you'}</h2>
-              <p className="script mt-3 text-2xl text-white/90 md:text-3xl">one piece, one space, one story</p>
+              <h2 className="title-reveal text-[clamp(2rem,5vw,4rem)] !text-white">{sec?.custom?.title || 'Commission something made for you'}</h2>
+              <p className="script reveal-side mt-3 text-2xl text-white/90 md:text-3xl">one piece, one space, one story</p>
             </div>
-            <div>
+            <div className="reveal-right">
               <p className="text-white/90">{sec?.custom?.description || 'A custom glass artwork, a handloom piece, or a plan for your interiors. Tell us your idea, size and budget and we will come back with a clear proposal.'}</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <a href="#contact" className="btn bg-choc text-white hover:bg-white hover:text-choc">Book a consultation</a>
