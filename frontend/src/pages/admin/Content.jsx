@@ -161,12 +161,46 @@ export function SeoAdmin() {
 /* ---------- Homepage ---------- */
 const SECTION_KEYS = [['glass', 'Shattered Glass Art'], ['services', 'Interiors & Decor'], ['handlooms', 'Handlooms & Handicrafts'], ['featuredProducts', 'Featured collections'], ['owner', 'Our story / owner'], ['gallery', 'Our work (gallery)'], ['featuredProjects', 'Featured projects'], ['artisans', 'Artisans'], ['process', 'Creative process'], ['custom', 'Custom orders'], ['testimonials', 'Letters / testimonials'], ['faq', 'FAQ'], ['contact', 'Contact form']];
 
+/* Pages the hero buttons can point to. Picking one fills the button text (still editable). */
+const PAGE_LINKS = [
+  ['/', 'Home'], ['/shattered-glass-art', 'Shattered Glass Art'], ['/interiors-decor', 'Interiors & Decor'], ['/handlooms-handicrafts', 'Handlooms & Handicrafts'],
+  ['/our-story', 'Our Story'], ['/gallery', 'Gallery'], ['/projects', 'Projects'], ['/contact', 'Contact / Book a consultation'], ['/faq', 'FAQ'],
+];
+const DEFAULT_TEXT = { '/shattered-glass-art': 'Explore glass art', '/interiors-decor': 'See our services', '/handlooms-handicrafts': 'Shop handlooms', '/our-story': 'Read our story', '/gallery': 'View gallery', '/projects': 'See our projects', '/contact': 'Book a consultation', '/faq': 'Read the FAQ', '/': 'Home' };
+
+function ButtonPicker({ n, text, link, onChange, collections, services }) {
+  const known = new Set([...PAGE_LINKS.map(([v]) => v), ...collections.map((c) => `/collections/${c.slug}`), ...services.map((x) => `/services/${x.slug}`)]);
+  const kT = n === 1 ? 'ctaText' : 'cta2Text';
+  const kL = n === 1 ? 'ctaLink' : 'cta2Link';
+  const pick = (v) => {
+    if (!v) return onChange({ [kL]: '', [kT]: '' });
+    const label = DEFAULT_TEXT[v] || collections.find((c) => `/collections/${c.slug}` === v)?.name || services.find((x) => `/services/${x.slug}` === v)?.title || '';
+    onChange({ [kL]: v, ...(text ? {} : { [kT]: label }) });
+  };
+  return (
+    <div className="grid gap-2">
+      <select className="a-input" aria-label={`Button ${n} goes to`} value={link || ''} onChange={(e) => pick(e.target.value)}>
+        <option value="">Button {n}: none</option>
+        <optgroup label="Pages">{PAGE_LINKS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</optgroup>
+        {collections.length > 0 && <optgroup label="Collections">{collections.map((c) => <option key={c._id} value={`/collections/${c.slug}`}>{c.name}</option>)}</optgroup>}
+        {services.length > 0 && <optgroup label="Interior services">{services.map((x) => <option key={x._id} value={`/services/${x.slug}`}>{x.title}</option>)}</optgroup>}
+        {link && !known.has(link) && <option value={link}>Custom: {link}</option>}
+      </select>
+      <input className="a-input" placeholder={`Button ${n} text`} value={text || ''} onChange={(e) => onChange({ [kT]: e.target.value })} />
+    </div>
+  );
+}
+
 export function HomepageAdmin() {
   const d = useDoc('/homepage', 'homepage');
   const prods = useFetch(() => admin.get('/products?limit=100'), []);
   const projs = useFetch(() => admin.get('/projects?limit=100'), []);
+  const cats = useFetch(() => admin.get('/categories?limit=100'), []);
+  const svcs = useFetch(() => admin.get('/services?limit=100'), []);
+  const collections = (cats.data?.items || []).filter((c) => c.parent);
+  const services = svcs.data?.items || [];
   const slides = d.doc?.slides || [];
-  const upd = (i, k, v) => d.set('slides', slides.map((s, n) => (n === i ? { ...s, [k]: v } : s)));
+  const upd = (i, k, v) => d.set('slides', slides.map((s, n) => (n === i ? { ...s, ...(typeof k === 'object' ? k : { [k]: v }) } : s)));
   const move = (i, dir) => { const n = [...slides]; const j = i + dir; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; d.set('slides', n); };
   const toggleId = (field, id) => { const cur = (d.doc[field] || []).map(String); d.set(field, cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]); };
   const sel = (f) => (d.doc?.[f] || []).map(String);
@@ -192,11 +226,9 @@ export function HomepageAdmin() {
           <ImageField value={s.image} onChange={(v) => upd(i, 'image', v)} folder="branding" />
           <input className="a-input" placeholder="Heading" value={s.heading || ''} onChange={(e) => upd(i, 'heading', e.target.value)} />
           <textarea className="a-input" rows={2} placeholder="Description" value={s.description || ''} onChange={(e) => upd(i, 'description', e.target.value)} />
-          <div className="grid gap-2 sm:grid-cols-2">
-            <input className="a-input" placeholder="Button 1 text" value={s.ctaText || ''} onChange={(e) => upd(i, 'ctaText', e.target.value)} />
-            <input className="a-input" placeholder="Button 1 link (/contact)" value={s.ctaLink || ''} onChange={(e) => upd(i, 'ctaLink', e.target.value)} />
-            <input className="a-input" placeholder="Button 2 text" value={s.cta2Text || ''} onChange={(e) => upd(i, 'cta2Text', e.target.value)} />
-            <input className="a-input" placeholder="Button 2 link" value={s.cta2Link || ''} onChange={(e) => upd(i, 'cta2Link', e.target.value)} />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <ButtonPicker n={1} text={s.ctaText} link={s.ctaLink} onChange={(patch) => upd(i, patch)} collections={collections} services={services} />
+            <ButtonPicker n={2} text={s.cta2Text} link={s.cta2Link} onChange={(patch) => upd(i, patch)} collections={collections} services={services} />
           </div>
         </div>
       ))}
