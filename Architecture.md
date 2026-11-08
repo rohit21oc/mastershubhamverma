@@ -25,3 +25,6 @@ Helmet, CORS allowlist, rate limits, mongo-sanitize, zod validation, audit log o
 
 ## Deployment
 Pages (build `npm run build`, dir `dist`), backend on Node host with env vars, R2 bucket with public domain.
+
+## Deployment (Render)
+`render.yaml`: `msv-api` (Node web service, `/api/health` returns 503 when MongoDB is down, SIGTERM graceful shutdown) + `msv-web` (static Vite build, SPA rewrite). Uploads go to Cloudflare R2 only in production (local disk disabled: 503). Auth cookie `SameSite` is configurable via `COOKIE_SAMESITE` (`none` cross-site default in production, `lax` for custom domains on one parent). Error handling: Zod/Multer/Cast errors -> 400, duplicate key -> 409, unknown -> 500 without stack/secrets.

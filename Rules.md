@@ -9,4 +9,6 @@
 7. **Never push to GitHub without explicit permission** (owner has approved push + PR for this initial build).
 8. Test before declaring complete; do not claim integrations (R2, email, Turnstile) work unless tested with real credentials.
 9. Do not invent contact info, prices, reviews or statistics. Placeholders are clearly labelled.
+11. Tests must never touch production data; DB tests refuse database names without "test".
+12. Production never relies on local-disk uploads; R2 is required there.
 10. Update Memory.md and Phases.md after each significant change.

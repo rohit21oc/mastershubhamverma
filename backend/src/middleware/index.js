@@ -46,7 +46,8 @@ export function notFound(_req, _res, next) {
 export function errorHandler(err, _req, res, _next) {
   let status = err.status || 500;
   let message = err.message || 'Server error';
-  if (err.name === 'ValidationError') status = 400;
+  if (err.name === 'ValidationError' || err.name === 'ZodError' || err.name === 'MulterError') status = 400;
+  if (err.name === 'ZodError') message = 'Invalid input';
   if (err.name === 'CastError') {
     status = 400;
     message = 'Invalid id';
@@ -57,7 +58,7 @@ export function errorHandler(err, _req, res, _next) {
   }
   if (err.code === 'LIMIT_FILE_SIZE') {
     status = 413;
-    message = 'File too large';
+    message = 'File too large (max 25 MB)';
   }
   if (status >= 500) {
     console.error('[error]', err.message);

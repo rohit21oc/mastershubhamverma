@@ -5,6 +5,7 @@ import {
 } from '../models/index.js';
 import { asyncHandler, HttpError, pageParams, escapeRegex, uniqueSlug, audit } from '../utils/helpers.js';
 import { saveFile, deleteFile, ALLOWED_MIME } from '../config/storage.js';
+import { uploadsEnabled } from '../config/env.js';
 
 /* ---------- generic CRUD factory ---------- */
 function crud({ Model, name, nameField, slugged, soft, searchFields = [], sort = { createdAt: -1 }, populate, beforeSave }) {
@@ -272,7 +273,7 @@ export const putSettings = asyncHandler(async (req, res) => {
     }
   };
   walk(req.body);
-  const s = await SiteSettings.findOneAndUpdate({ key: 'main' }, { $set: flat, $setOnInsert: { key: 'main' } }, { upsert: true, new: true });
+  const s = await SiteSettings.findOneAndUpdate({ key: 'main' }, { $set: flat }, { upsert: true, new: true });
   await audit(req, 'UPDATE', 'SiteSettings', s._id, Object.keys(req.body).join(','));
   res.json({ settings: s });
 });
@@ -297,6 +298,7 @@ export const putHomepage = asyncHandler(async (req, res) => {
 
 /* ---------- media ---------- */
 export const uploadMedia = asyncHandler(async (req, res) => {
+  if (!uploadsEnabled) throw new HttpError(503, 'File storage is not configured. Set the R2_* environment variables.');
   const files = req.files || [];
   if (!files.length) throw new HttpError(400, 'No files uploaded');
   const folder = req.body.folder || 'gallery';
@@ -332,13 +334,11 @@ export const listMedia = asyncHandler(async (req, res) => {
 });
 
 async function mediaInUse(url) {
-  const rx = new RegExp(escapeRegex(url));
   const checks = await Promise.all([
     Product.exists({ 'images.url': url }), Service.exists({ 'images.url': url }), Project.exists({ 'images.url': url }),
     GalleryItem.exists({ url }), HomepageSection.exists({ 'slides.image': url }),
     SiteSettings.exists({ $or: [{ logo: url }, { favicon: url }, { 'about.image': url }] }), Category.exists({ image: url }),
   ]);
-  void rx;
   return checks.some(Boolean);
 }
 

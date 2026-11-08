@@ -30,3 +30,5 @@ Framer Motion fade/slide ≤ 600ms; respect `prefers-reduced-motion`.
 
 ## Accessibility
 Semantic landmarks, alt text, focus rings, AA contrast, keyboard-closable modals/lightbox.
+
+Admin table headers use stone-600 on light backgrounds for contrast (no design change in the audit).

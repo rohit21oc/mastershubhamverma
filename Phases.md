@@ -10,5 +10,5 @@
 | 6 | Product, service, gallery, content management | Done |
 | 7 | Enquiry management | Done |
 | 8 | Cloudflare integration | Code ready (R2 + Turnstile); needs real credentials to verify |
-| 9 | Testing, security, optimization | Frontend build + no-DB API checks done; DB-backed tests written but not yet run; Lighthouse/responsive pending |
-| 10 | Production deployment | Pending (see README) |
+| 9 | Testing, security, optimization | Frontend build + 20 no-DB tests pass; DB integration tests written but **not yet run** (needs Atlas test DB); R2 untested; Lighthouse/responsive pending |
+| 10 | Production deployment | Render Blueprint (`render.yaml`) ready; deploy pending approval, DB tests and R2 verification |

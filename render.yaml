@@ -1,0 +1,75 @@
+# Render Blueprint: New + > Blueprint > pick this repo. Fill the "sync: false" values in the dashboard.
+services:
+  # ---------- API ----------
+  - type: web
+    name: msv-api
+    runtime: node
+    rootDir: backend
+    plan: free              # free instances sleep after 15 min idle; use "starter" for production
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI          # Atlas connection string (dedicated user, DB name e.g. mastershubhamverma)
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: FRONTEND_URL         # exact frontend origin, e.g. https://msv-web.onrender.com (comma separate several)
+        sync: false
+      - key: PUBLIC_API_URL       # this service's URL, e.g. https://msv-api.onrender.com
+        sync: false
+      - key: COOKIE_SAMESITE      # none = different domains (default); lax = www.x.com + api.x.com
+        value: none
+      # Cloudflare R2: REQUIRED for image uploads in production (Render's disk is wiped on every deploy)
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET_NAME
+        sync: false
+      - key: R2_PUBLIC_URL
+        sync: false
+      # Optional
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: NOTIFY_EMAIL
+        sync: false
+
+  # ---------- Website ----------
+  - type: web
+    name: msv-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: VITE_API_URL         # the API URL above, no trailing slash
+        sync: false
+      - key: VITE_SITE_URL        # this site's public URL
+        sync: false
+      - key: VITE_TURNSTILE_SITE_KEY
+        sync: false
+    routes:
+      - type: rewrite             # single-page app: every path serves index.html
+        source: /*
+        destination: /index.html

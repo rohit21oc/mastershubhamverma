@@ -30,14 +30,13 @@ for (const [i, c] of [
   { name: 'Shattered Glass Art', slug: 'shattered-glass-art' },
   { name: 'Handlooms & Handicrafts', slug: 'handlooms-handicrafts' },
 ].entries()) {
-  await Category.updateOne({ slug: c.slug }, { $setOnInsert: { ...c, order: i } }, { upsert: true });
+  await Category.updateOne({ slug: c.slug }, { $setOnInsert: { name: c.name, order: i, isActive: true } }, { upsert: true });
 }
 
 await SiteSettings.updateOne(
   { key: 'main' },
   {
     $setOnInsert: {
-      key: 'main',
       brandName: 'MasterShubhamVerma',
       tagline: 'Art. Craft. Living.',
       nav: [
@@ -59,7 +58,6 @@ await HomepageSection.updateOne(
   { key: 'main' },
   {
     $setOnInsert: {
-      key: 'main',
       slides: [
         {
           heading: 'Art That Transforms Spaces',
