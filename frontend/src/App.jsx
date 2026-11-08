@@ -16,6 +16,7 @@ const ServiceDetail = lazy(() => import('./pages/Interiors').then((m) => ({ defa
 const Projects = lazy(() => import('./pages/Interiors').then((m) => ({ default: m.Projects })));
 const ProjectDetail = lazy(() => import('./pages/Interiors').then((m) => ({ default: m.ProjectDetail })));
 const About = lazy(() => import('./pages/Misc').then((m) => ({ default: m.About })));
+const Collection = lazy(() => import('./pages/Catalogue').then((m) => ({ default: m.CollectionRoute })));
 const Faq = lazy(() => import('./pages/Misc').then((m) => ({ default: m.Faq })));
 const Gallery = lazy(() => import('./pages/Misc').then((m) => ({ default: m.Gallery })));
 const Contact = lazy(() => import('./pages/Misc').then((m) => ({ default: m.Contact })));
@@ -42,6 +43,8 @@ const Services = lz('Resources', 'Services');
 const AdminProjects = lz('Resources', 'Projects');
 const GalleryAdmin = lz('Resources', 'GalleryAdmin');
 const Faqs = lz('Resources', 'Faqs');
+const Artisans = lz('Resources', 'Artisans');
+const Testimonials = lz('Resources', 'Testimonials');
 const HomepageAdmin = lz('Content', 'HomepageAdmin');
 const AboutAdmin = lz('Content', 'AboutAdmin');
 const ContactInfo = lz('Content', 'ContactInfo');
@@ -62,7 +65,9 @@ export default function App() {
               <Routes>
                 <Route element={<PublicLayout />}>
                   <Route index element={<Home />} />
-                  <Route path="about" element={<About />} />
+                  <Route path="about" element={<Navigate to="/our-story" replace />} />
+                  <Route path="our-story" element={<About />} />
+                  <Route path="collections/:slug" element={<Collection />} />
                   <Route path="shattered-glass-art" element={<Catalogue slug="shattered-glass-art" pageKey="shattered-glass-art" path="/shattered-glass-art" title="Shattered Glass Art" intro="Original artworks created from shattered glass." />} />
                   <Route path="handlooms-handicrafts" element={<Catalogue slug="handlooms-handicrafts" pageKey="handlooms-handicrafts" path="/handlooms-handicrafts" title="Handlooms & Handicrafts" intro="Handcrafted textiles and objects with a story." />} />
                   <Route path="interiors-decor" element={<Interiors />} />
@@ -94,6 +99,8 @@ export default function App() {
                   <Route path="enquiries" element={<Enquiries />} />
                   <Route path="messages" element={<Messages />} />
                   <Route path="faq" element={<Faqs />} />
+                  <Route path="artisans" element={<Artisans />} />
+                  <Route path="testimonials" element={<Testimonials />} />
                   <Route path="contact-info" element={<ContactInfo />} />
                   <Route path="header-footer" element={<HeaderFooter />} />
                   <Route path="seo" element={<SeoAdmin />} />

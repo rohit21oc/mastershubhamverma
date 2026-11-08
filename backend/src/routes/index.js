@@ -6,7 +6,7 @@ import { turnstileGuard } from '../utils/external.js';
 import * as auth from '../controllers/auth.js';
 import * as pub from '../controllers/public.js';
 import * as adm from '../controllers/admin.js';
-import { Faq, Service, Category, GalleryItem } from '../models/index.js';
+import { Faq, Service, Category, GalleryItem, Artisan, Testimonial } from '../models/index.js';
 import { env } from '../config/env.js';
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 * 1024 * 1024, files: 10 } });
@@ -24,6 +24,8 @@ publicRouter.get('/projects', pub.listProjects);
 publicRouter.get('/projects/:slug', pub.getProject);
 publicRouter.get('/gallery', pub.listGallery);
 publicRouter.get('/faqs', pub.listFaqs);
+publicRouter.get('/artisans', pub.listArtisans);
+publicRouter.get('/testimonials', pub.listTestimonials);
 publicRouter.get('/settings/public', pub.publicSettings);
 publicRouter.get('/homepage', pub.publicHomepage);
 publicRouter.post('/enquiries', formLimiter, validate(pub.enquirySchema), turnstileGuard, pub.createEnquiry);
@@ -60,6 +62,8 @@ mount('/services', adm.services, adm.serviceSchema, Service);
 mount('/projects', adm.projects, adm.projectSchema);
 mount('/gallery', adm.gallery, adm.galleryItemSchema, GalleryItem);
 mount('/faqs', adm.faqs, adm.faqSchema, Faq);
+mount('/artisans', adm.artisans, adm.artisanSchema, Artisan);
+mount('/testimonials', adm.testimonials, adm.testimonialSchema, Testimonial);
 
 adminRouter.get('/enquiries', adm.listEnquiries);
 adminRouter.get('/enquiries/export.csv', adm.exportEnquiries);

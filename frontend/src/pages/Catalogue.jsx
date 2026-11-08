@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { api } from '../services/api';
 import { qs, useFetch, useDebounced } from '../utils';
 import { Seo, PageHero, ProductCard, ProductGridSkeleton, Empty, ErrorState } from '../components/ui';
 import { useSettings } from '../context';
+import NotFound from './NotFound';
 
 export default function Catalogue({ slug, title, intro, pageKey, path }) {
   const { settings } = useSettings();
@@ -11,6 +13,11 @@ export default function Catalogue({ slug, title, intro, pageKey, path }) {
   const [featured, setFeatured] = useState(false);
   const [page, setPage] = useState(1);
   const q = useDebounced(search);
+  const cats = useFetch(() => api.get('/categories'), []);
+  const all = cats.data?.items || [];
+  const me = all.find((c) => c.slug === slug);
+  const kids = me ? all.filter((c) => c.parent && String(c.parent) === String(me._id)) : [];
+  const parent = me?.parent ? all.find((c) => String(c._id) === String(me.parent)) : null;
   const { data, loading, error, reload } = useFetch(
     () => api.get(`/products${qs({ category: slug, search: q, featured: featured ? 'true' : '', page, limit: 12 })}`),
     [slug, q, featured, page]
@@ -19,7 +26,17 @@ export default function Catalogue({ slug, title, intro, pageKey, path }) {
   return (
     <>
       <Seo title={seo.title || title} description={seo.description || intro} path={path} />
-      <PageHero eyebrow="Collection" title={title} text={intro} />
+      <PageHero eyebrow={parent ? parent.name : 'Collection'} title={title} text={intro} />
+      {(kids.length > 0 || parent) && (
+        <nav aria-label="Sub-collections" className="border-b border-choc/15 bg-canvas">
+          <div className="container-x flex flex-wrap gap-2 py-4">
+            <Link to={parent ? `/collections/${parent.slug}` : `/collections/${slug}`} className={`inline-flex min-h-[44px] items-center border px-4 text-xs font-extrabold uppercase tracking-[0.16em] ${!parent ? 'border-choc bg-choc text-canvas' : 'border-choc/30 hover:bg-choc hover:text-canvas'}`}>All</Link>
+            {(parent ? all.filter((c) => String(c.parent) === String(parent._id)) : kids).map((c) => (
+              <Link key={c._id} to={`/collections/${c.slug}`} aria-current={c.slug === slug ? 'page' : undefined} className={`inline-flex min-h-[44px] items-center border px-4 text-xs font-extrabold uppercase tracking-[0.16em] ${c.slug === slug ? 'border-choc bg-choc text-canvas' : 'border-choc/30 hover:bg-choc hover:text-canvas'}`}>{c.name}</Link>
+            ))}
+          </div>
+        </nav>
+      )}
       <section className="section">
         <div className="container-x">
           <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -53,4 +70,15 @@ export default function Catalogue({ slug, title, intro, pageKey, path }) {
       </section>
     </>
   );
+}
+
+/** /collections/:slug : any category or sub-collection of the two product segments. */
+export function CollectionRoute() {
+  const { slug } = useParams();
+  const { data, loading, error, reload } = useFetch(() => api.get('/categories'), []);
+  if (loading) return <div className="container-x py-16"><ProductGridSkeleton /></div>;
+  if (error) return <ErrorState error={error} onRetry={reload} />;
+  const c = data.items.find((x) => x.slug === slug);
+  if (!c) return <NotFound />;
+  return <Catalogue key={slug} slug={slug} title={c.name} intro={c.description || ''} pageKey={slug} path={`/collections/${slug}`} />;
 }

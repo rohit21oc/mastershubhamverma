@@ -32,6 +32,7 @@ export const Category = model(
       slug: { type: String, required: true, unique: true },
       description: String,
       image: String,
+      parent: { type: Schema.Types.ObjectId, ref: 'Category', default: null, index: true }, // null = top-level segment
       order: { type: Number, default: 0 },
       isActive: { type: Boolean, default: true },
     },
@@ -54,6 +55,9 @@ export const Product = model(
       images: [imageSub],
       material: String,
       dimensions: String,
+      artisan: String, // maker / artisan name (handlooms & handicrafts)
+      origin: String,
+      technique: String,
       colours: [String],
       specifications: [{ label: String, value: String, _id: false }],
       variations: [{ name: String, options: [String], _id: false }],
@@ -79,6 +83,7 @@ export const Service = model(
       shortDescription: String,
       description: String,
       features: [String],
+      approach: String, // design approach
       images: [imageSub],
       order: { type: Number, default: 0 },
       isActive: { type: Boolean, default: true },
@@ -99,6 +104,7 @@ export const Project = model(
       category: { type: String, default: 'Residential' },
       location: String,
       description: String,
+      approach: String,
       images: [imageSub],
       isFeatured: { type: Boolean, default: false },
       isActive: { type: Boolean, default: true },
@@ -187,6 +193,38 @@ export const Faq = model(
     opts
   ),
   'faqs'
+);
+
+export const Artisan = model(
+  'Artisan',
+  new Schema(
+    {
+      name: { type: String, required: true, trim: true },
+      craft: String,
+      origin: String,
+      bio: String,
+      photo: String,
+      order: { type: Number, default: 0 },
+      isActive: { type: Boolean, default: true },
+    },
+    opts
+  ),
+  'artisans'
+);
+
+export const Testimonial = model(
+  'Testimonial',
+  new Schema(
+    {
+      name: { type: String, required: true, trim: true },
+      location: String,
+      text: { type: String, required: true },
+      order: { type: Number, default: 0 },
+      isActive: { type: Boolean, default: true },
+    },
+    opts
+  ),
+  'testimonials'
 );
 
 export const SiteSettings = model(

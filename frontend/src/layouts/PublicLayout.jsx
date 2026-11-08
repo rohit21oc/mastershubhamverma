@@ -10,19 +10,21 @@ import { Spinner } from '../components/ui';
 
 const FALLBACK_NAV = [
   { label: 'Home', path: '/', visible: true },
-  { label: 'About', path: '/about', visible: true },
   { label: 'Shattered Glass Art', path: '/shattered-glass-art', visible: true },
-  { label: 'Handlooms & Handicrafts', path: '/handlooms-handicrafts', visible: true },
   { label: 'Interiors & Decor', path: '/interiors-decor', visible: true },
+  { label: 'Handlooms & Handicrafts', path: '/handlooms-handicrafts', visible: true },
+  { label: 'Our Story', path: '/our-story', visible: true },
   { label: 'Gallery', path: '/gallery', visible: true },
   { label: 'Contact', path: '/contact', visible: true },
 ];
+// the menu first seeded in the database; owners who never edited it get the new menu automatically
+const LEGACY_NAV = ['/', '/about', '/shattered-glass-art', '/handlooms-handicrafts', '/interiors-decor', '/gallery', '/contact'].join('|');
 
 function Brand({ settings, light }) {
   return (
     <Link to="/" className="flex items-center gap-3">
       {settings.logo && <img src={settings.logo} alt="" className="h-9 w-auto" />}
-      <span className={cx('whitespace-nowrap font-serif text-xl tracking-wide md:text-2xl', light ? 'text-white' : 'text-charcoal')}>{settings.brandName || 'MasterShubhamVerma'}</span>
+      <span className={cx('wordmark whitespace-nowrap text-[13px] sm:text-sm md:text-[15px]', light ? 'text-white' : 'text-charcoal')}>{settings.brandName || 'MasterShubhamVerma'}</span>
     </Link>
   );
 }
@@ -32,7 +34,8 @@ export default function PublicLayout() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
-  const nav = (settings.nav?.length ? settings.nav : FALLBACK_NAV).filter((n) => n.visible);
+  const stored = settings.nav?.length && settings.nav.map((n) => n.path).join('|') !== LEGACY_NAV ? settings.nav : FALLBACK_NAV;
+  const nav = stored.filter((n) => n.visible);
   const c = settings.contact || {};
   const wa = waLink(c.whatsapp, 'Hello, I found you on your website.');
 
@@ -51,10 +54,10 @@ export default function PublicLayout() {
     }
   }, [settings.favicon]);
 
-  const linkCls = ({ isActive }) => cx('whitespace-nowrap text-sm tracking-wide transition-colors hover:text-gold', isActive ? 'text-gold' : 'text-charcoal');
+  const linkCls = ({ isActive }) => cx('whitespace-nowrap text-[11px] font-extrabold uppercase tracking-[0.16em] transition-colors hover:text-terra', isActive ? 'text-terra' : 'text-charcoal');
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="site flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[100] focus:bg-white focus:p-3">Skip to content</a>
       <InfoBar contact={c} />
       <header className={cx('sticky top-0 z-50 transition-all', scrolled ? 'border-b border-charcoal/10 bg-canvas/90 backdrop-blur' : 'bg-canvas')}>
@@ -63,7 +66,7 @@ export default function PublicLayout() {
           <nav className="hidden items-center gap-6 xl:flex" aria-label="Main">
             {nav.map((n) => <NavLink key={n.path} to={n.path} end={n.path === '/'} className={linkCls}>{n.label}</NavLink>)}
           </nav>
-          <Link to="/contact" className="btn-dark hidden shrink-0 whitespace-nowrap !min-h-[40px] !px-5 2xl:inline-flex">Enquire now</Link>
+          <Link to="/contact" className="btn-dark hidden shrink-0 whitespace-nowrap !min-h-[44px] !px-5 2xl:inline-flex">Enquire now</Link>
           <button className="grid h-11 w-11 shrink-0 place-items-center xl:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></button>
         </div>
       </header>
@@ -109,7 +112,7 @@ export default function PublicLayout() {
         <div className="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
           <div>
             <Brand settings={settings} light />
-            <p className="mt-2 text-sm italic text-gold">{settings.tagline}</p>
+            <p className="script mt-3 text-xl text-antique">{settings.tagline}</p>
             <p className="mt-4 max-w-sm text-sm">{settings.footer?.description || 'Shattered glass art, interiors & decor, and handcrafted handlooms.'}</p>
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
               {[['instagram', 'Instagram'], ['facebook', 'Facebook'], ['youtube', 'YouTube'], ['pinterest', 'Pinterest']].map(([k, l]) => settings.social?.[k] && (
@@ -119,7 +122,7 @@ export default function PublicLayout() {
           </div>
           <div>
             <p className="eyebrow mb-4">Collections</p>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="text-sm">
               <li><Link className="hover:text-gold" to="/shattered-glass-art">Shattered Glass Art</Link></li>
               <li><Link className="hover:text-gold" to="/interiors-decor">Interiors &amp; Decor</Link></li>
               <li><Link className="hover:text-gold" to="/handlooms-handicrafts">Handlooms &amp; Handicrafts</Link></li>
@@ -129,8 +132,8 @@ export default function PublicLayout() {
           </div>
           <div>
             <p className="eyebrow mb-4">The studio</p>
-            <ul className="space-y-2.5 text-sm">
-              <li><Link className="hover:text-gold" to="/about">About us</Link></li>
+            <ul className="text-sm">
+              <li><Link className="hover:text-gold" to="/our-story">Our story</Link></li>
               <li><Link className="hover:text-gold" to="/contact">Contact</Link></li>
               <li><Link className="hover:text-gold" to="/faq">FAQ</Link></li>
               <li><Link className="hover:text-gold" to="/privacy-policy">Privacy Policy</Link></li>

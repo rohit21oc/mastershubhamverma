@@ -159,7 +159,7 @@ export function SeoAdmin() {
 }
 
 /* ---------- Homepage ---------- */
-const SECTION_KEYS = [['segments', 'Three segments'], ['featuredProducts', 'Featured products'], ['featuredProjects', 'Featured projects'], ['handlooms', 'Handlooms & handicrafts'], ['about', 'About'], ['owner', 'Owner profile'], ['process', 'How it works'], ['services', 'Interior services'], ['gallery', 'Gallery preview'], ['faq', 'FAQ preview'], ['visit', 'Visit us (map)']];
+const SECTION_KEYS = [['glass', 'Shattered Glass Art'], ['services', 'Interiors & Decor'], ['handlooms', 'Handlooms & Handicrafts'], ['featuredProducts', 'Featured collections'], ['owner', 'Our story / owner'], ['gallery', 'Our work (gallery)'], ['featuredProjects', 'Featured projects'], ['artisans', 'Artisans'], ['process', 'Creative process'], ['custom', 'Custom orders'], ['testimonials', 'Letters / testimonials'], ['faq', 'FAQ'], ['contact', 'Contact form']];
 
 export function HomepageAdmin() {
   const d = useDoc('/homepage', 'homepage');

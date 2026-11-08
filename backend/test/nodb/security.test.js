@@ -17,7 +17,7 @@ const req = (p, o = {}) => fetch(base + p, { ...o, headers: { 'Content-Type': 'a
 const ADMIN_ENDPOINTS = [
   ['GET', '/dashboard'], ['GET', '/products'], ['POST', '/products'], ['PUT', '/products/' + 'a'.repeat(24)], ['DELETE', '/products/' + 'a'.repeat(24)],
   ['GET', '/categories'], ['POST', '/categories'], ['GET', '/services'], ['POST', '/services'], ['GET', '/projects'], ['POST', '/projects'],
-  ['GET', '/gallery'], ['POST', '/gallery'], ['GET', '/faqs'], ['POST', '/faqs'], ['PUT', '/faqs/reorder'],
+  ['GET', '/gallery'], ['POST', '/gallery'], ['GET', '/artisans'], ['POST', '/artisans'], ['GET', '/testimonials'], ['POST', '/testimonials'], ['DELETE', '/artisans/' + 'a'.repeat(24)], ['GET', '/faqs'], ['POST', '/faqs'], ['PUT', '/faqs/reorder'],
   ['GET', '/enquiries'], ['GET', '/enquiries/export.csv'], ['GET', '/enquiries/' + 'a'.repeat(24)], ['PATCH', '/enquiries/' + 'a'.repeat(24)], ['DELETE', '/enquiries/' + 'a'.repeat(24)],
   ['GET', '/messages'], ['PATCH', '/messages/' + 'a'.repeat(24)], ['DELETE', '/messages/' + 'a'.repeat(24)],
   ['GET', '/settings'], ['PUT', '/settings'], ['GET', '/homepage'], ['PUT', '/homepage'],

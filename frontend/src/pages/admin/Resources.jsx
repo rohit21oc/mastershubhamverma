@@ -155,7 +155,11 @@ function ResourcePage({ cfg }) {
 }
 
 const thumb = (url) => url ? <img src={url} alt="" className="h-12 w-12 rounded object-cover" /> : <div className="h-12 w-12 rounded bg-stone-100" />;
-const loadCats = () => admin.get('/categories?limit=100').then((d) => d.items.map((c) => ({ value: c._id, label: c.name })));
+const loadCats = () => admin.get('/categories?limit=100').then((d) => {
+  const byId = Object.fromEntries(d.items.map((c) => [c._id, c]));
+  return d.items.map((c) => ({ value: c._id, label: c.parent && byId[c.parent] ? `${byId[c.parent].name} › ${c.name}` : c.name }));
+});
+const loadSegments = () => admin.get('/categories?limit=100').then((d) => d.items.filter((c) => !c.parent).map((c) => ({ value: c._id, label: c.name })));
 
 const PRODUCTS = {
   title: 'Products', singular: 'product', path: '/products', sub: 'Items shown in the Shattered Glass Art and Handlooms & Handicrafts catalogues.',
@@ -177,6 +181,9 @@ const PRODUCTS = {
     { name: 'images', label: 'Photographs (first is the cover)', type: 'images', folder: 'shattered-glass-art' },
     { name: 'material', label: 'Material' },
     { name: 'dimensions', label: 'Dimensions' },
+    { name: 'artisan', label: 'Artisan / maker (handlooms & handicrafts)' },
+    { name: 'origin', label: 'Origin (place of making)' },
+    { name: 'technique', label: 'Craft technique' },
     { name: 'colours', label: 'Colours', type: 'tags' },
     { name: 'variations', label: 'Variations', type: 'pairs', a: 'name', b: 'options', aLabel: 'e.g. Size', bLabel: 'Options, comma separated' },
     { name: 'specifications', label: 'Specifications', type: 'pairs', a: 'label', b: 'value', aLabel: 'Label', bLabel: 'Value' },
@@ -191,16 +198,18 @@ const PRODUCTS = {
 
 const CATEGORIES = {
   title: 'Categories', singular: 'category', path: '/categories', reorder: true, search: false,
-  sub: 'The website has two product categories. Rename them here if needed.',
+  sub: 'Two top-level segments (Shattered Glass Art, Handlooms & Handicrafts) with sub-collections under them. Pick a parent to make a sub-collection.',
   defaults: { isActive: true }, validate: (f) => (!f.name?.trim() ? 'Name is required' : null),
   columns: [
     { label: 'Image', render: (c) => thumb(c.image) },
     { label: 'Name', render: (c) => <span className="font-medium">{c.name}</span> },
+    { label: 'Level', render: (c) => (c.parent ? 'Sub-collection' : 'Segment') },
     { label: 'Slug', render: (c) => c.slug },
     { label: 'Status', render: (c) => <ActiveBadge on={c.isActive} /> },
   ],
   fields: [
-    { name: 'name', label: 'Name' }, { name: 'description', label: 'Description', type: 'textarea', rows: 3 },
+    { name: 'name', label: 'Name' }, { name: 'parent', label: 'Parent segment (leave empty for a top-level segment)', type: 'select', load: loadSegments, loadKey: 'parent' },
+    { name: 'description', label: 'Description', type: 'textarea', rows: 3 },
     { name: 'image', label: 'Cover image (shown on the homepage)', type: 'image', folder: 'categories' },
     { name: 'isActive', label: 'Visible', type: 'check' },
   ],
@@ -217,7 +226,7 @@ const SERVICES = {
   ],
   fields: [
     { name: 'title', label: 'Title' }, { name: 'shortDescription', label: 'Short description', type: 'textarea', rows: 2 },
-    { name: 'description', label: 'Description', type: 'textarea', rows: 6 }, { name: 'features', label: 'Features', type: 'tags' },
+    { name: 'description', label: 'Description', type: 'textarea', rows: 6 }, { name: 'approach', label: 'Design approach', type: 'textarea', rows: 4 }, { name: 'features', label: 'Features', type: 'tags' },
     { name: 'images', label: 'Images', type: 'images', folder: 'services' }, { name: 'isActive', label: 'Visible on website', type: 'check' },
   ],
 };
@@ -235,6 +244,7 @@ const PROJECTS = {
     { name: 'title', label: 'Title' },
     { name: 'category', label: 'Category', type: 'select', options: ['Residential', 'Commercial', 'Decor', 'Other'] },
     { name: 'location', label: 'Location (optional)' }, { name: 'description', label: 'Description', type: 'textarea', rows: 5 },
+    { name: 'approach', label: 'Design approach', type: 'textarea', rows: 4 },
     { name: 'images', label: 'Photographs', type: 'images', folder: 'interiors' },
     { name: 'isFeatured', label: 'Featured on homepage', type: 'check' }, { name: 'isActive', label: 'Visible on website', type: 'check' },
   ],
@@ -268,6 +278,39 @@ const FAQS = {
   fields: [{ name: 'question', label: 'Question' }, { name: 'answer', label: 'Answer', type: 'textarea', rows: 5 }, { name: 'isActive', label: 'Visible on website', type: 'check' }],
 };
 
+const ARTISANS = {
+  title: 'Artisans', singular: 'artisan', path: '/artisans', reorder: true, search: false,
+  sub: 'Makers and craftspeople shown in “Artisans & creative process” on the homepage.',
+  defaults: { isActive: true }, validate: (f) => (!f.name?.trim() ? 'Name is required' : null),
+  columns: [
+    { label: 'Photo', render: (a) => thumb(a.photo) },
+    { label: 'Name', render: (a) => <div><p className="font-medium">{a.name}</p><p className="text-xs text-stone-500">{[a.craft, a.origin].filter(Boolean).join(' · ')}</p></div> },
+    { label: 'Status', render: (a, { toggle }) => <button onClick={() => toggle('isActive')}><ActiveBadge on={a.isActive} /></button> },
+  ],
+  fields: [
+    { name: 'name', label: 'Name' }, { name: 'craft', label: 'Craft (e.g. Handloom weaving)' }, { name: 'origin', label: 'Origin / village' },
+    { name: 'bio', label: 'Short story', type: 'textarea', rows: 4 }, { name: 'photo', label: 'Photo', type: 'image', folder: 'artisans' },
+    { name: 'isActive', label: 'Visible on website', type: 'check' },
+  ],
+};
+
+const TESTIMONIALS = {
+  title: 'Testimonials', singular: 'testimonial', path: '/testimonials', reorder: true, search: false,
+  sub: 'Only add real words from real customers. The homepage “Letters” section stays hidden until you add one.',
+  defaults: { isActive: true }, validate: (f) => (!f.name?.trim() || !f.text?.trim() ? 'Name and text are required' : null),
+  columns: [
+    { label: 'Name', render: (t) => <div><p className="font-medium">{t.name}</p><p className="text-xs text-stone-500">{t.location}</p></div> },
+    { label: 'Text', render: (t) => <span className="line-clamp-2 text-sm">{t.text}</span> },
+    { label: 'Status', render: (t, { toggle }) => <button onClick={() => toggle('isActive')}><ActiveBadge on={t.isActive} /></button> },
+  ],
+  fields: [
+    { name: 'name', label: 'Customer name' }, { name: 'location', label: 'City (optional)' }, { name: 'text', label: 'Their words', type: 'textarea', rows: 5 },
+    { name: 'isActive', label: 'Visible on website', type: 'check' },
+  ],
+};
+
+export const Artisans = () => <ResourcePage cfg={ARTISANS} />;
+export const Testimonials = () => <ResourcePage cfg={TESTIMONIALS} />;
 export const Products = () => <ResourcePage cfg={PRODUCTS} />;
 export const Categories = () => <ResourcePage cfg={CATEGORIES} />;
 export const Services = () => <ResourcePage cfg={SERVICES} />;

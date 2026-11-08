@@ -20,7 +20,8 @@ export default function ProductDetail() {
 
   const { product: p, related } = data;
   const imgs = p.images?.length ? p.images : [];
-  const crumbCat = p.category?.slug === 'handlooms-handicrafts' ? '/handlooms-handicrafts' : '/shattered-glass-art';
+  const seg = p.category?.parent || p.category; // top-level segment
+  const crumbCat = seg?.slug === 'handlooms-handicrafts' ? '/handlooms-handicrafts' : '/shattered-glass-art';
   const priceText = p.showPrice && p.price != null ? money(p.price) : 'Price on Request';
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.shortDescription || p.description,
@@ -35,7 +36,8 @@ export default function ProductDetail() {
       <div className="container-x py-8 md:py-12">
         <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1 text-xs text-charcoal/60">
           <Link to="/" className="hover:text-gold">Home</Link><ChevronRight size={12} />
-          <Link to={crumbCat} className="hover:text-gold">{p.category?.name}</Link><ChevronRight size={12} />
+          <Link to={crumbCat} className="hover:text-gold">{seg?.name}</Link><ChevronRight size={12} />
+          {p.category?.parent && <><Link to={`/collections/${p.category.slug}`} className="hover:text-gold">{p.category.name}</Link><ChevronRight size={12} /></>}
           <span className="text-charcoal">{p.name}</span>
         </nav>
         <div className="grid gap-10 md:grid-cols-2 lg:gap-16">
@@ -57,12 +59,15 @@ export default function ProductDetail() {
           <div>
             <p className="eyebrow">{p.category?.name}</p>
             <h1 className="mt-2 text-3xl md:text-4xl">{p.name}</h1>
-            <p className="mt-4 text-xl">{priceText}</p>
+            <p className="price mt-4 text-xl">{priceText}</p>
             <p className="mt-1 text-sm text-charcoal/65">{AVAIL[p.availability]}</p>
             {p.shortDescription && <p className="mt-6 text-charcoal/80">{p.shortDescription}</p>}
             <button className="btn-gold mt-8 w-full sm:w-auto" onClick={() => setAsk(true)} disabled={p.availability === 'OUT_OF_STOCK'}>Request to Purchase</button>
 
             <dl className="mt-10 divide-y divide-charcoal/10 border-y border-charcoal/10 text-sm">
+              {p.artisan && <Row k="Artisan / maker" v={p.artisan} />}
+              {p.origin && <Row k="Origin" v={p.origin} />}
+              {p.technique && <Row k="Craft technique" v={p.technique} />}
               {p.material && <Row k="Material" v={p.material} />}
               {p.dimensions && <Row k="Dimensions" v={p.dimensions} />}
               {p.colours?.length > 0 && <Row k="Colours" v={p.colours.join(', ')} />}

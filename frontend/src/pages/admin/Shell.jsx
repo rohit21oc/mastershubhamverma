@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  LayoutDashboard, Home, Info, Package, Tags, Layers, FolderKanban, Images, FolderOpen, Inbox, Mail, HelpCircle, Phone, PanelTop, Search, UserCog, Menu, X, LogOut, ExternalLink, ShieldCheck,
+  LayoutDashboard, Home, Info, Package, Tags, Layers, FolderKanban, Images, FolderOpen, Inbox, Mail, HelpCircle, Phone, PanelTop, Search, UserCog, Menu, X, LogOut, ExternalLink, ShieldCheck, Hammer, MessageSquareQuote,
 } from 'lucide-react';
 import { useAuth, useToast, useSettings } from '../../context';
 import { api, request } from '../../services/api';
@@ -13,6 +13,7 @@ const NAV = [
   ['/admin/dashboard', 'Dashboard', LayoutDashboard], ['/admin/homepage', 'Homepage', Home], ['/admin/about', 'About Us', Info],
   ['/admin/products', 'Products', Package], ['/admin/categories', 'Categories', Tags], ['/admin/services', 'Services', Layers],
   ['/admin/projects', 'Projects', FolderKanban], ['/admin/gallery', 'Gallery', Images], ['/admin/media', 'Media Library', FolderOpen],
+  ['/admin/artisans', 'Artisans', Hammer], ['/admin/testimonials', 'Testimonials', MessageSquareQuote],
   ['/admin/enquiries', 'Enquiries', Inbox], ['/admin/messages', 'Contact Messages', Mail], ['/admin/faq', 'FAQ', HelpCircle],
   ['/admin/contact-info', 'Contact Information', Phone], ['/admin/header-footer', 'Header & Footer', PanelTop], ['/admin/seo', 'SEO Settings', Search],
   ['/admin/account', 'Account Settings', UserCog],
