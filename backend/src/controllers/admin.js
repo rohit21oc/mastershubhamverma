@@ -321,13 +321,17 @@ export const uploadMedia = asyncHandler(async (req, res) => {
   const files = req.files || [];
   if (!files.length) throw new HttpError(400, 'No files uploaded');
   const folder = req.body.folder || 'gallery';
-  const out = [];
   for (const f of files) {
     if (!ALLOWED_MIME.includes(f.mimetype)) throw new HttpError(400, `Unsupported file type: ${f.mimetype}`);
     if (!magicOk(f)) throw new HttpError(400, `File content does not match type: ${f.originalname}`);
-    const { key, url } = await saveFile({ buffer: f.buffer, mimeType: f.mimetype, folder });
-    out.push(await MediaAsset.create({ key, url, filename: f.originalname, mimeType: f.mimetype, size: f.size, folder }));
   }
+  // validate everything first, then upload to storage in parallel
+  const out = await Promise.all(
+    files.map(async (f) => {
+      const { key, url } = await saveFile({ buffer: f.buffer, mimeType: f.mimetype, folder });
+      return MediaAsset.create({ key, url, filename: f.originalname, mimeType: f.mimetype, size: f.size, folder });
+    })
+  );
   await audit(req, 'UPLOAD', 'Media', '', `${out.length} file(s)`);
   res.status(201).json({ items: out });
 });

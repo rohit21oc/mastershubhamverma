@@ -68,15 +68,34 @@ export const api = {
   post: (p, body, o) => request(p, { method: 'POST', body, ...o }),
 };
 
+/* Phone/HD photos are often 5-15 MB. Resize to max 2000px and re-encode as WebP in the browser
+   so the upload is ~10x smaller. Falls back to the original file if anything fails. */
+async function shrinkImage(file, max = 2000) {
+  try {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 400 * 1024) return file;
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * scale);
+    c.height = Math.round(bmp.height * scale);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    bmp.close?.();
+    const blob = await new Promise((r) => c.toBlob(r, 'image/webp', 0.86));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
+  } catch { return file; }
+}
+
 export const admin = {
   get: (p) => request(`/admin${p}`, { auth: true }),
   post: (p, body) => request(`/admin${p}`, { method: 'POST', body, auth: true }),
   put: (p, body) => request(`/admin${p}`, { method: 'PUT', body, auth: true }),
   patch: (p, body) => request(`/admin${p}`, { method: 'PATCH', body, auth: true }),
   del: (p) => request(`/admin${p}`, { method: 'DELETE', auth: true }),
-  upload: (files, folder) => {
+  upload: async (files, folder) => {
     const form = new FormData();
-    [...files].forEach((f) => form.append('files', f));
+    const small = await Promise.all([...files].map(shrinkImage));
+    small.forEach((f) => form.append('files', f));
     form.append('folder', folder || 'gallery');
     return request('/admin/media/upload', { method: 'POST', form, auth: true });
   },
