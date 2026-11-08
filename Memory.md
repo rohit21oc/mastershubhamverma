@@ -65,3 +65,7 @@ Run `npm run test:db` against an Atlas TEST cluster, fix any failures, real R2 u
 - Re-run `npm run seed` in backend to add new sub-collections and interior service titles (idempotent, `$setOnInsert`).
 - Placeholders in code: OWNER_DEFAULT, process steps, section script phrases, default SVG art. Testimonials/artisans sections stay hidden until real data is added.
 - Unverified: DB integration tests (need TEST_MONGODB_URI), R2 upload, Turnstile/SMTP, live Render, font rendering.
+
+## Homepage animation system (CSS-only)
+- Classes in `styles/index.css`: `title-reveal`, `reveal`, `reveal-side`, `reveal-right`, `stagger` (uses `--i`), `zoom-in`, `line-grow`, `pop`, `hero-exit`, `parallax`, `img-reveal`; hero plays `load-up`/`load-clip` once on load.
+- All gated by `@supports (animation-timeline: view())` and `prefers-reduced-motion: no-preference`; unsupported browsers or reduced-motion users see the final static state.
