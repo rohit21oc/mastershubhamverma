@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  Product, Category, Service, Project, GalleryItem, Faq, SiteSettings, HomepageSection, Enquiry, ContactMessage,
+  Product, Category, Service, Project, GalleryItem, Faq, SiteSettings, HomepageSection, Enquiry, ContactMessage, Artisan, Testimonial,
 } from '../models/index.js';
 import { asyncHandler, HttpError, pageParams, escapeRegex, referenceNumber } from '../utils/helpers.js';
 import { sendMail } from '../utils/external.js';
@@ -8,14 +8,19 @@ import { env } from '../config/env.js';
 
 const live = { isActive: true, deletedAt: null };
 
-const productCard = 'name slug category shortDescription images material price showPrice availability isFeatured';
+const productCard = 'name slug category shortDescription images material price showPrice availability isFeatured artisan origin';
 
 export const listProducts = asyncHandler(async (req, res) => {
   const { page, limit, skip } = pageParams(req.query, 12);
   const q = { ...live };
   if (req.query.category) {
+    // a top-level category (segment) also includes the products of its sub-collections
     const cat = await Category.findOne({ slug: String(req.query.category), isActive: true });
-    q.category = cat ? cat._id : null;
+    if (!cat) q.category = null;
+    else {
+      const kids = await Category.find({ parent: cat._id, isActive: true }).select('_id').lean();
+      q.category = kids.length ? { $in: [cat._id, ...kids.map((k) => k._id)] } : cat._id;
+    }
   }
   if (req.query.featured === 'true') q.isFeatured = true;
   if (req.query.search) q.name = new RegExp(escapeRegex(req.query.search), 'i');
@@ -29,7 +34,8 @@ export const listProducts = asyncHandler(async (req, res) => {
 const maskPrice = (p) => (p.showPrice && p.price != null ? p : { ...p, price: null });
 
 export const getProduct = asyncHandler(async (req, res) => {
-  const p = await Product.findOne({ slug: req.params.slug, ...live }).populate('category', 'name slug').lean();
+  const p = await Product.findOne({ slug: req.params.slug, ...live })
+    .populate({ path: 'category', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } }).lean();
   if (!p) throw new HttpError(404, 'Product not found');
   const related = await Product.find({ ...live, category: p.category._id, _id: { $ne: p._id } })
     .select(productCard).populate('category', 'name slug').limit(4).lean();
@@ -64,6 +70,13 @@ export const listGallery = asyncHandler(async (req, res) => {
   const q = { isActive: true };
   if (req.query.category) q.category = String(req.query.category);
   res.json({ items: await GalleryItem.find(q).sort({ order: 1, createdAt: -1 }).lean() });
+});
+
+export const listArtisans = asyncHandler(async (_req, res) => {
+  res.json({ items: await Artisan.find({ isActive: true }).sort({ order: 1, createdAt: 1 }).lean() });
+});
+export const listTestimonials = asyncHandler(async (_req, res) => {
+  res.json({ items: await Testimonial.find({ isActive: true }).sort({ order: 1, createdAt: -1 }).lean() });
 });
 
 export const listFaqs = asyncHandler(async (_req, res) => {

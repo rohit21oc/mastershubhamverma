@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { StickyShowcase } from '../components/Editorial';
 import { Link, useParams } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { api } from '../services/api';
@@ -23,18 +24,7 @@ export function Interiors() {
           {services.loading ? <Skeleton className="h-64" /> : services.error ? <ErrorState error={services.error} onRetry={services.reload} /> : !list.length ? (
             <Empty title="Services will be listed soon" text="Please use the enquiry form below to tell us what you need." />
           ) : (
-            <div className="grid gap-8 md:grid-cols-2">
-              {list.map((s) => (
-                <Link key={s._id} to={`/services/${s.slug}`} className="group grid gap-5 border border-charcoal/15 bg-white p-5 transition-colors hover:border-gold sm:grid-cols-5">
-                  <div className="overflow-hidden sm:col-span-2"><Img src={s.images?.[0]?.url} alt={s.title} ratio="aspect-[4/3]" className="transition-transform duration-500 group-hover:scale-105" /></div>
-                  <div className="sm:col-span-3">
-                    <h2 className="text-xl">{s.title}</h2>
-                    <p className="mt-2 line-clamp-3 text-sm text-charcoal/70">{s.shortDescription}</p>
-                    <span className="mt-4 inline-block text-sm font-medium group-hover:text-gold">Learn more →</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
+            <StickyShowcase items={list.map((s) => ({ key: s._id, to: `/services/${s.slug}`, title: s.title, meta: s.shortDescription, image: s.images?.[0]?.url, fallback: '/img/interiors.svg' }))} frameLabel="Services" />
           )}
         </div>
       </section>
@@ -73,6 +63,7 @@ export function ServiceDetail() {
         <div className="container-x grid gap-12 md:grid-cols-5">
           <div className="md:col-span-3">
             {s.description && <p className="whitespace-pre-line text-charcoal/80">{s.description}</p>}
+            {s.approach && <div className="mt-10 border-t border-choc/20 pt-6"><h2 className="text-2xl">Design approach</h2><p className="mt-3 whitespace-pre-line text-charcoal/80">{s.approach}</p></div>}
             {s.features?.length > 0 && (
               <ul className="mt-8 space-y-3">{s.features.map((f) => <li key={f} className="flex gap-3"><Check size={18} className="mt-1 shrink-0 text-gold" />{f}</li>)}</ul>
             )}
@@ -146,6 +137,7 @@ export function ProjectDetail() {
       <section className="section">
         <div className="container-x">
           {p.description && <p className="mb-10 max-w-3xl whitespace-pre-line text-charcoal/80">{p.description}</p>}
+          {p.approach && <div className="mb-10 max-w-3xl border-t border-choc/20 pt-6"><h2 className="text-2xl">Design approach</h2><p className="mt-3 whitespace-pre-line text-charcoal/80">{p.approach}</p></div>}
           <div className="columns-1 gap-3 sm:columns-2 lg:columns-3 [&>*]:mb-3">
             {p.images?.map((im, i) => <button key={im._id || i} className="block w-full" onClick={() => setLight(i)} aria-label={`View image ${i + 1}`}><img src={im.url} alt={im.alt || p.title} loading="lazy" className="w-full" /></button>)}
           </div>

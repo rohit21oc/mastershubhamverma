@@ -4,7 +4,7 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { env } from '../config/env.js';
-import { Admin, Category, SiteSettings, HomepageSection } from '../models/index.js';
+import { Admin, Category, Service, SiteSettings, HomepageSection } from '../models/index.js';
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME } = process.env;
 if (!ADMIN_EMAIL || !ADMIN_PASSWORD || ADMIN_PASSWORD.length < 8) {
@@ -26,11 +26,25 @@ if (!(await Admin.exists({ email: ADMIN_EMAIL.toLowerCase() }))) {
   console.log('Admin already exists, skipped.');
 }
 
-for (const [i, c] of [
-  { name: 'Shattered Glass Art', slug: 'shattered-glass-art' },
-  { name: 'Handlooms & Handicrafts', slug: 'handlooms-handicrafts' },
-].entries()) {
+const slugify = (t) => t.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// Top-level segments + the sub-collections named in the business brief. Existing rows are never overwritten.
+const TREE = [
+  { name: 'Shattered Glass Art', slug: 'shattered-glass-art', kids: ['Abstract Glass Art', 'Decorative Wall Art', 'Glass Sculptures', 'Custom Glass Artwork', 'Designer Glass Panels', 'Artistic Home Accessories'] },
+  { name: 'Handlooms & Handicrafts', slug: 'handlooms-handicrafts', kids: ['Handwoven Textiles', 'Handloom Fabrics', 'Handmade Home Decor', 'Traditional Handicrafts', 'Artisan Products', 'Handmade Decorative Items', 'Sustainable Lifestyle Products'] },
+];
+for (const [i, c] of TREE.entries()) {
   await Category.updateOne({ slug: c.slug }, { $setOnInsert: { name: c.name, order: i, isActive: true } }, { upsert: true });
+  const top = await Category.findOne({ slug: c.slug });
+  for (const [k, kid] of c.kids.entries()) {
+    await Category.updateOne({ slug: slugify(kid) }, { $setOnInsert: { name: kid, parent: top._id, order: k, isActive: true } }, { upsert: true });
+  }
+}
+
+// Interior services named in the brief: titles only, the owner adds descriptions and photos in the admin.
+const SERVICES = ['Residential Interior Design', 'Commercial Interior Design', 'Living Room Design', 'Bedroom Interiors', 'Wall Decor & Styling', 'Custom Furniture & Decor', 'Space Planning', 'Turnkey Interior Solutions'];
+for (const [i, title] of SERVICES.entries()) {
+  await Service.updateOne({ slug: slugify(title) }, { $setOnInsert: { title, order: i, isActive: true } }, { upsert: true });
 }
 
 await SiteSettings.updateOne(

@@ -57,3 +57,11 @@ Built in plain JavaScript (ESM) for both apps, not TypeScript.
 
 ## Next
 Run `npm run test:db` against an Atlas TEST cluster, fix any failures, real R2 upload test, add content, deploy on Render.
+
+## Studio theme integration (Nov 2026, branch fix/nav-admin-flicker, local commit only)
+- Existing product/service architecture extended (no new parallel systems): Category `parent` (sub-collections), Product `artisan/origin/technique`, Service/Project `approach`, new `Artisan` + `Testimonial` models with admin CRUD and public GET endpoints.
+- Routes: `/collections/:slug`, `/our-story` (`/about` redirects). Segment pages unchanged.
+- Frontend: scoped `.site` theme (ivory/chocolate/terracotta/gold), fonts TikTok Sans / Brygada 1918 / Playwrite US Trad via Google Fonts (unverified in sandbox), CSS-only scroll-driven animations with prefers-reduced-motion fallback. New `components/Editorial.jsx`.
+- Re-run `npm run seed` in backend to add new sub-collections and interior service titles (idempotent, `$setOnInsert`).
+- Placeholders in code: OWNER_DEFAULT, process steps, section script phrases, default SVG art. Testimonials/artisans sections stay hidden until real data is added.
+- Unverified: DB integration tests (need TEST_MONGODB_URI), R2 upload, Turnstile/SMTP, live Render, font rendering.

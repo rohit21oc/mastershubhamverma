@@ -184,3 +184,37 @@ test('admin writes are recorded in the audit log and shown on the dashboard', as
   const actions = await t.models.ActivityLog.distinct('action');
   for (const a of ['CREATE', 'UPDATE', 'DELETE', 'REORDER']) assert.ok(actions.includes(a), a);
 });
+
+test('category tree: a segment lists the products of its sub-collections; sub-collection lists only its own', async () => {
+  const sub = (await t.call('/api/admin/categories', { method: 'POST', body: { name: 'Glass Sculptures', parent: glass._id } })).json.item;
+  assert.equal(String(sub.parent), glass._id);
+  const p = (await t.call('/api/admin/products', { method: 'POST', body: prod({ name: 'Tall Sculpture', category: sub._id }) })).json.item;
+  const seg = await t.call('/api/products?category=shattered-glass-art', { token: null });
+  assert.ok(seg.json.items.some((x) => x._id === p._id), 'segment includes child products');
+  const own = await t.call('/api/products?category=glass-sculptures', { token: null });
+  assert.deepEqual(own.json.items.map((x) => x._id), [p._id]);
+  assert.equal((await t.call(`/api/admin/categories/${glass._id}`, { method: 'DELETE' })).status, 409, 'cannot delete a category that has sub-collections');
+  const detail = await t.call('/api/products/tall-sculpture', { token: null });
+  assert.equal(detail.json.product.category.parent.slug, 'shattered-glass-art');
+});
+
+test('product artisan/origin/technique and service approach are saved and public', async () => {
+  const p = (await t.call('/api/admin/products', { method: 'POST', body: prod({ name: 'Loom Throw', category: loom._id, artisan: 'A. Maker', origin: 'Bihar', technique: 'Handwoven' }) })).json.item;
+  const pub = await t.call(`/api/products/${p.slug}`, { token: null });
+  assert.equal(pub.json.product.artisan, 'A. Maker');
+  assert.equal(pub.json.product.technique, 'Handwoven');
+  const s = (await t.call('/api/admin/services', { method: 'POST', body: { title: 'Space Planning', approach: 'We start with how you live.' } })).json.item;
+  assert.equal((await t.call(`/api/services/${s.slug}`, { token: null })).json.service.approach, 'We start with how you live.');
+});
+
+test('artisans and testimonials: admin CRUD, hidden when inactive, 401 without login', async () => {
+  const a = (await t.call('/api/admin/artisans', { method: 'POST', body: { name: 'Weaver One', craft: 'Handloom', origin: 'Bihar' } })).json.item;
+  assert.equal((await t.call('/api/artisans', { token: null })).json.items.length, 1);
+  await t.call(`/api/admin/artisans/${a._id}`, { method: 'PUT', body: { isActive: false } });
+  assert.equal((await t.call('/api/artisans', { token: null })).json.items.length, 0);
+  const x = (await t.call('/api/admin/testimonials', { method: 'POST', body: { name: 'Client', text: 'Lovely work.' } })).json.item;
+  assert.equal((await t.call('/api/testimonials', { token: null })).json.items[0].text, 'Lovely work.');
+  assert.equal((await t.call('/api/admin/testimonials', { method: 'POST', token: null, body: { name: 'x', text: 'hello there' } })).status, 401);
+  await t.call(`/api/admin/testimonials/${x._id}`, { method: 'DELETE' });
+  assert.equal((await t.call('/api/testimonials', { token: null })).json.items.length, 0);
+});

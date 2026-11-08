@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   Product, Category, Service, Project, GalleryItem, Enquiry, ContactMessage, Faq, SiteSettings,
-  HomepageSection, MediaAsset, ActivityLog, ENQUIRY_STATUSES, GALLERY_CATEGORIES,
+  HomepageSection, MediaAsset, ActivityLog, Artisan, Testimonial, ENQUIRY_STATUSES, GALLERY_CATEGORIES,
 } from '../models/index.js';
 import { asyncHandler, HttpError, pageParams, escapeRegex, uniqueSlug, audit } from '../utils/helpers.js';
 import { saveFile, deleteFile, ALLOWED_MIME } from '../config/storage.js';
@@ -83,6 +83,9 @@ export const productSchema = z.object({
   images: z.array(img).max(20).optional(),
   material: str.optional(),
   dimensions: str.optional(),
+  artisan: str.max(120).optional(),
+  origin: str.max(120).optional(),
+  technique: str.max(200).optional(),
   colours: z.array(str).optional(),
   specifications: z.array(z.object({ label: str, value: str })).optional(),
   variations: z.array(z.object({ name: str, options: z.array(str) })).optional(),
@@ -95,20 +98,29 @@ export const productSchema = z.object({
 });
 export const categorySchema = z.object({
   name: str.min(2).max(100), slug: str.optional(), description: str.optional(), image: str.optional(),
+  parent: z.union([z.literal(''), z.string().length(24)]).nullable().optional(),
   order: z.coerce.number().optional(), isActive: z.boolean().optional(),
 });
 export const serviceSchema = z.object({
   title: str.min(2).max(150), slug: str.optional(), shortDescription: str.max(300).optional(), description: str.optional(),
-  features: z.array(str).optional(), images: z.array(img).optional(), order: z.coerce.number().optional(),
+  features: z.array(str).optional(), approach: str.max(3000).optional(), images: z.array(img).optional(), order: z.coerce.number().optional(),
   isActive: z.boolean().optional(), seo: seoS,
 });
 export const projectSchema = z.object({
-  title: str.min(2).max(150), slug: str.optional(), category: str.optional(), location: str.optional(), description: str.optional(),
+  title: str.min(2).max(150), slug: str.optional(), category: str.optional(), location: str.optional(), description: str.optional(), approach: str.max(3000).optional(),
   images: z.array(img).optional(), isFeatured: z.boolean().optional(), isActive: z.boolean().optional(), seo: seoS,
 });
 export const galleryItemSchema = z.object({
   type: z.enum(['image', 'video']).optional(), url: str.min(1), title: str.optional(), description: str.optional(), alt: str.optional(),
   category: z.enum(GALLERY_CATEGORIES).optional(), order: z.coerce.number().optional(), isActive: z.boolean().optional(),
+});
+export const artisanSchema = z.object({
+  name: str.min(2).max(120), craft: str.max(120).optional(), origin: str.max(120).optional(), bio: str.max(3000).optional(),
+  photo: str.optional(), order: z.coerce.number().optional(), isActive: z.boolean().optional(),
+});
+export const testimonialSchema = z.object({
+  name: str.min(2).max(120), location: str.max(120).optional(), text: str.min(5).max(1500),
+  order: z.coerce.number().optional(), isActive: z.boolean().optional(),
 });
 export const faqSchema = z.object({
   question: str.min(3), answer: str.min(2), order: z.coerce.number().optional(), isActive: z.boolean().optional(),
@@ -119,7 +131,12 @@ export const products = crud({
   searchFields: ['name', 'shortDescription'], populate: { path: 'category', select: 'name slug' },
   beforeSave: (d) => { if (d.price === null) d.price = undefined; },
 });
-export const categories = crud({ Model: Category, name: 'Category', nameField: 'name', slugged: true, sort: { order: 1, name: 1 } });
+export const categories = crud({
+  Model: Category, name: 'Category', nameField: 'name', slugged: true, sort: { order: 1, name: 1 },
+  beforeSave: (d) => { if (d.parent === '') d.parent = null; },
+});
+export const artisans = crud({ Model: Artisan, name: 'Artisan', nameField: 'name', sort: { order: 1, createdAt: 1 } });
+export const testimonials = crud({ Model: Testimonial, name: 'Testimonial', nameField: 'name', sort: { order: 1, createdAt: -1 } });
 export const services = crud({ Model: Service, name: 'Service', nameField: 'title', slugged: true, soft: true, sort: { order: 1 } });
 export const projects = crud({ Model: Project, name: 'Project', nameField: 'title', slugged: true, soft: true, searchFields: ['title', 'location'] });
 export const gallery = crud({ Model: GalleryItem, name: 'GalleryItem', nameField: 'title', sort: { order: 1, createdAt: -1 } });
@@ -129,6 +146,7 @@ export const faqs = crud({ Model: Faq, name: 'FAQ', nameField: 'question', sort:
 const origCatRemove = categories.remove;
 categories.remove = asyncHandler(async (req, res, next) => {
   if (await Product.exists({ category: req.params.id, deletedAt: null })) throw new HttpError(409, 'Category has products. Move or delete them first.');
+  if (await Category.exists({ parent: req.params.id })) throw new HttpError(409, 'Category has sub-collections. Move or delete them first.');
   return origCatRemove(req, res, next);
 });
 

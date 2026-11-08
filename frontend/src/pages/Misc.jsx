@@ -16,8 +16,8 @@ export function About() {
   const blocks = [['Our story', a.story], ['Vision', a.vision], ['Mission', a.mission]].filter(([, t]) => t);
   return (
     <>
-      <Seo title={seo.title || 'About Us'} description={seo.description || a.intro} image={a.image} path="/about" />
-      <PageHero eyebrow="About us" title={a.intro || 'About MasterShubhamVerma'} />
+      <Seo title={seo.title || 'About Us'} description={seo.description || a.intro} image={a.image} path="/our-story" />
+      <PageHero eyebrow="Our story" title={a.intro || 'Our story'} />
       <section className="section">
         <div className="container-x grid gap-12 md:grid-cols-2">
           {a.image && <Img src={a.image} alt="About us" ratio="aspect-[4/5]" />}

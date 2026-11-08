@@ -33,6 +33,43 @@
   .a-td { @apply px-4 py-3 text-sm; }
 }
 
+/* ================= Studio theme: public site only (wrapper class .site), admin keeps its own look ================= */
+@layer components {
+  .site { font-family: 'TikTok Sans', Inter, system-ui, sans-serif; overflow-x: clip; }
+  /* 44px minimum touch targets for header and footer links */
+  :where(.site header a, .site footer a, .site .tap) { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  .site footer ul { margin: 0; }
+  .site h1, .site h2, .site h3, .site h4 { font-family: 'Brygada 1918', 'Playfair Display', Georgia, serif; text-transform: uppercase; letter-spacing: 0.02em; font-weight: 500; line-height: 1.08; }
+  .site .eyebrow { font-family: 'TikTok Sans', Inter, sans-serif; font-weight: 800; letter-spacing: 0.22em; color: #9A5A42; }
+  .site .on-dark .eyebrow, .site .eyebrow.on-dark { color: #C6A36B; }
+  .wordmark { font-family: 'TikTok Sans', Inter, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.2em; font-stretch: 125%; }
+  .script { font-family: 'Playwrite US Trad', 'Brush Script MT', cursive; font-weight: 200; text-transform: none; letter-spacing: 0; line-height: 1.25; }
+  .hair { @apply border-t border-choc/20; }
+  .on-dark .hair, .hair-dark { border-color: rgb(243 235 221 / 0.2); }
+  .sec-dark { @apply bg-choc text-canvas; }
+  .sec-dark h1, .sec-dark h2, .sec-dark h3 { color: #F3EBDD; }
+  .price { font-family: 'Brygada 1918', Georgia, serif; text-transform: uppercase; letter-spacing: 0.04em; }
+  .link-line { background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat; transition: background-size .35s ease; }
+  .link-line:hover, a:hover > .link-line, button:hover > .link-line { background-size: 100% 1px; }
+  .site .btn { border-radius: 0; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; font-size: 12px; }
+  .site .btn-gold { @apply bg-terra text-white hover:bg-choc; }
+}
+
+/* ---- scroll-driven animation: CSS only, enhancement-only (visible by default) ---- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { animation: rv-up linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    .img-reveal { animation: rv-clip linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    .parallax { overflow: hidden; }
+    .parallax > img, .parallax > .parallax-in { animation: rv-par linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; will-change: transform; }
+    .sec-fade { animation: rv-fade linear both; animation-timeline: view(); animation-range: entry 0% entry 30%; }
+    @keyframes rv-up { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: none; } }
+    @keyframes rv-clip { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes rv-par { from { transform: translateY(-7%) scale(1.12); } to { transform: translateY(7%) scale(1.12); } }
+    @keyframes rv-fade { from { opacity: 0.2; } to { opacity: 1; } }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
