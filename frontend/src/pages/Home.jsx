@@ -26,8 +26,17 @@ function Hero({ slides, tagline }) {
     return () => clearInterval(t);
   }, [list.length]);
   const s = list[i % list.length];
+  const go = (d) => setI((i + d + list.length) % list.length);
+  // Arrows sit on the left and right sides: at the section edges on desktop, over the image edges on phones.
+  const arrow = (d, side, cls) => (
+    <button key={`${d}${cls}`} onClick={() => go(d)} aria-label={d < 0 ? 'Previous slide' : 'Next slide'}
+      className={`absolute top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center border border-canvas/50 bg-choc/50 text-canvas backdrop-blur-sm transition-colors hover:bg-canvas hover:text-choc ${side} ${cls}`}>
+      {d < 0 ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+    </button>
+  );
   return (
     <section className="sec-dark relative overflow-hidden" aria-roledescription="carousel">
+      {list.length > 1 && <>{arrow(-1, 'left-3', 'hidden md:grid')}{arrow(1, 'right-3', 'hidden md:grid')}</>}
       <div className="container-x grid min-h-[min(92vh,860px)] items-center gap-10 py-14 md:grid-cols-12 md:gap-6 md:py-20">
         <div className="hero-exit relative z-10 md:col-span-7">
           <p style={{ '--d': 1 }} className="eyebrow on-dark load-up mb-6">{tagline || 'Art. Craft. Living.'}</p>
@@ -39,17 +48,14 @@ function Hero({ slides, tagline }) {
             {s.cta2Text && <Link to={s.cta2Link || '/contact'} className="btn-light">{s.cta2Text}</Link>}
           </div>
           {list.length > 1 && (
-            <div className="mt-12 flex items-center gap-3">
-              <button onClick={() => setI((i - 1 + list.length) % list.length)} aria-label="Previous slide" className="grid h-11 w-11 place-items-center border border-canvas/40 hover:bg-canvas hover:text-choc"><ChevronLeft size={20} /></button>
-              <button onClick={() => setI((i + 1) % list.length)} aria-label="Next slide" className="grid h-11 w-11 place-items-center border border-canvas/40 hover:bg-canvas hover:text-choc"><ChevronRight size={20} /></button>
-              <span className="ml-3 text-xs tracking-widest text-canvas/60">{String(i + 1).padStart(2, '0')} / {String(list.length).padStart(2, '0')}</span>
-            </div>
+            <p className="mt-12 text-xs tracking-widest text-canvas/60">{String(i + 1).padStart(2, '0')} / {String(list.length).padStart(2, '0')}</p>
           )}
         </div>
         <div className="relative md:col-span-5">
           <div className="parallax load-clip aspect-[4/5] w-full max-w-md md:max-w-none">
             <img key={`i${i}`} src={s.image || '/img/hero.svg'} alt="" fetchPriority="high" className="h-full w-full object-cover" />
           </div>
+          {list.length > 1 && <>{arrow(-1, 'left-2', 'md:hidden')}{arrow(1, 'right-2', 'md:hidden')}</>}
           <span aria-hidden="true" style={{ '--d': 7 }} className="load-up absolute -bottom-4 -left-4 hidden h-2/3 w-2/3 border border-antique/60 md:block" />
         </div>
       </div>
