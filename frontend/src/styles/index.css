@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-canvas text-charcoal font-sans antialiased; }
+  h1, h2, h3, h4 { @apply font-serif; }
+  :focus-visible { outline: 2px solid #B58A55; outline-offset: 2px; }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8; }
+  .section { @apply py-14 md:py-24; }
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 px-6 text-sm font-medium tracking-wide transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-gold { @apply btn bg-gold text-white hover:bg-charcoal; }
+  .btn-dark { @apply btn bg-charcoal text-white hover:bg-gold; }
+  .btn-outline { @apply btn border border-charcoal/40 text-charcoal hover:border-gold hover:text-gold; }
+  .btn-light { @apply btn border border-white/70 text-white hover:bg-white hover:text-charcoal; }
+  .eyebrow { @apply text-xs font-medium uppercase tracking-[0.2em] text-gold; }
+  .field { @apply w-full border-0 border-b border-charcoal/30 bg-transparent px-0 py-2.5 text-[15px] placeholder:text-charcoal/40 focus:border-gold focus:outline-none focus:ring-0; }
+  .label { @apply mb-1 block text-xs font-medium text-charcoal/70; }
+  .err { @apply mt-1 text-xs text-red-700; }
+
+  /* admin */
+  .a-card { @apply rounded-xl border border-stone-200 bg-white; }
+  .a-input { @apply min-h-[40px] w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold; }
+  .a-btn { @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors disabled:opacity-50; }
+  .a-btn-primary { @apply a-btn bg-charcoal text-white hover:bg-gold; }
+  .a-btn-ghost { @apply a-btn border border-stone-300 bg-white text-charcoal hover:bg-stone-50; }
+  .a-btn-danger { @apply a-btn bg-red-700 text-white hover:bg-red-800; }
+  .a-th { @apply px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-stone-600; }
+  .a-td { @apply px-4 py-3 text-sm; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
