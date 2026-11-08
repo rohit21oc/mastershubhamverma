@@ -6,12 +6,13 @@ import { turnstileGuard } from '../utils/external.js';
 import * as auth from '../controllers/auth.js';
 import * as pub from '../controllers/public.js';
 import * as adm from '../controllers/admin.js';
-import { Faq, Service, Category } from '../models/index.js';
+import { Faq, Service, Category, GalleryItem } from '../models/index.js';
+import { env } from '../config/env.js';
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 * 1024 * 1024, files: 10 } });
 
-const formLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false });
-const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false });
+const formLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: env.limits.forms, standardHeaders: true, legacyHeaders: false });
+const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: env.limits.login, standardHeaders: true, legacyHeaders: false });
 
 export const publicRouter = Router();
 publicRouter.get('/products', pub.listProducts);
@@ -57,7 +58,7 @@ mount('/products', adm.products, adm.productSchema);
 mount('/categories', adm.categories, adm.categorySchema, Category);
 mount('/services', adm.services, adm.serviceSchema, Service);
 mount('/projects', adm.projects, adm.projectSchema);
-mount('/gallery', adm.gallery, adm.galleryItemSchema);
+mount('/gallery', adm.gallery, adm.galleryItemSchema, GalleryItem);
 mount('/faqs', adm.faqs, adm.faqSchema, Faq);
 
 adminRouter.get('/enquiries', adm.listEnquiries);

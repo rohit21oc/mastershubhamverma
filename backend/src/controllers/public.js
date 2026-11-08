@@ -102,7 +102,7 @@ export const enquirySchema = z.discriminatedUnion('type', [
     name: z.string().trim().min(2).max(100),
     phone,
     email: optEmail,
-    productId: z.string().length(24),
+    productId: z.string().regex(/^[a-f0-9]{24}$/i, 'Invalid product'),
     quantity: z.coerce.number().int().min(1).max(10000).default(1),
     message: z.string().trim().max(2000).optional(),
     turnstileToken: z.string().optional(),
@@ -132,7 +132,23 @@ export const createEnquiry = asyncHandler(async (req, res) => {
     data.itemName = data.serviceType;
   }
   if (!data.email) delete data.email;
-  const enquiry = await Enquiry.create({ ...data, reference: referenceNumber('ENQ'), status: 'NEW' });
+
+  // Same person re-sending the same request within 10 minutes (double click / refresh): return the original reference.
+  const dup = await Enquiry.findOne({
+    phone: data.phone, type: data.type, itemName: data.itemName, message: data.message || undefined,
+    createdAt: { $gt: new Date(Date.now() - 10 * 60 * 1000) },
+  }).select('reference');
+  if (dup) return res.status(200).json({ reference: dup.reference, duplicate: true, message: 'We already have this request.' });
+
+  let enquiry;
+  for (let attempt = 0; attempt < 3 && !enquiry; attempt += 1) {
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      enquiry = await Enquiry.create({ ...data, reference: referenceNumber('ENQ'), status: 'NEW' });
+    } catch (e) {
+      if (e.code !== 11000 || attempt === 2) throw e; // reference collision: try a new one
+    }
+  }
   sendMail({
     to: env.smtp.notifyTo,
     subject: `New ${enquiry.type.toLowerCase()} enquiry ${enquiry.reference}`,

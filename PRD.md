@@ -30,3 +30,6 @@ bcrypt, JWT access + rotating refresh (httpOnly cookie), server-side authz, vali
 
 ## Hosting
 Frontend: Cloudflare Pages. Backend: Render/Railway/VPS. DB: MongoDB Atlas. Media: Cloudflare R2 (local disk fallback in dev).
+
+## Non-functional (added in audit)
+Hosting target: Render (API + static site), MongoDB Atlas, Cloudflare R2 (required for production uploads). Public APIs never expose enquiries, admin data, or hidden prices.

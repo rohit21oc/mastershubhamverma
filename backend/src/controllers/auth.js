@@ -12,14 +12,15 @@ export const changePwSchema = z.object({ currentPassword: z.string().min(1), new
 export const forgotSchema = z.object({ email: z.string().email() });
 export const resetSchema = z.object({ token: z.string().min(10), newPassword: z.string().min(8).max(100) });
 
+const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 12);
 const MAX_FAILS = 5;
 const LOCK_MS = 15 * 60 * 1000;
 const COOKIE = 'msv_refresh';
 
 const cookieOpts = {
   httpOnly: true,
-  secure: env.isProd,
-  sameSite: env.isProd ? 'none' : 'lax',
+  secure: env.isProd || env.cookieSameSite === 'none',
+  sameSite: env.cookieSameSite,
   path: '/api/admin/auth',
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
@@ -39,7 +40,10 @@ async function issueTokens(admin, res) {
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
   const admin = await Admin.findOne({ email: email.toLowerCase() }).select('+passwordHash +failedLogins +lockUntil');
-  if (!admin || !admin.isActive) throw new HttpError(401, 'Invalid email or password');
+  if (!admin || !admin.isActive) {
+    await bcrypt.compare(password, DUMMY_HASH); // keep timing similar for unknown accounts
+    throw new HttpError(401, 'Invalid email or password');
+  }
   if (admin.lockUntil && admin.lockUntil > new Date()) throw new HttpError(429, 'Too many attempts. Try again later.');
   const ok = await bcrypt.compare(password, admin.passwordHash);
   if (!ok) {

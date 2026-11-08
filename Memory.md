@@ -1,7 +1,15 @@
 # Memory
 
 ## Status
-Initial full build on branch `feature/full-website-cms`: backend (Express/Mongoose), frontend (React/Vite/Tailwind), admin CMS.
+Initial full build on branch `feature/full-website-cms` (PR #1): backend (Express/Mongoose), frontend (React/Vite/Tailwind), admin CMS.
+
+Pre-merge audit (local, **not pushed, awaiting owner approval**):
+- Verified by running: `npm run test:nodb` 20/20 pass; frontend `npm run build` passes.
+- Written but NOT executed (no MongoDB available in the build sandbox): `backend/test/db/*` (models, CRUD, enquiries, auth, CMS/uploads, production mode). MongoDB integration is therefore UNVERIFIED.
+- R2: UNTESTED (no credentials). Not production-ready until a real upload round-trip passes.
+- Turnstile real token flow, SMTP, browser/Lighthouse/E2E: not run.
+- Bugs fixed in audit: Zod/Multer errors returned 500; CORS rejection threw 500; no duplicate-enquiry guard; reference collision unhandled; productId accepted any 24-char string; production could write uploads to ephemeral disk; weak/missing prod secrets not validated; health check ignored DB; no graceful shutdown; gallery reorder route missing.
+- Render: `render.yaml` added.
 
 ## Decisions
 - Single-document `site_settings` and `homepage_sections` for CMS.
@@ -22,10 +30,14 @@ See `backend/.env.example`, `frontend/.env.example`.
 Built in plain JavaScript (ESM) for both apps, not TypeScript.
 
 ## Known gaps
+- `requireRole` exists but no route restricts by role: every active admin has full rights.
+- Rate limiting uses `trust proxy = 1`; behind Cloudflare + Render verify the client IP is correct.
+- Media removed from a product stays in the media library until deleted there.
+- Privacy page is a template, needs legal review.
 - R2, email, Turnstile untested without real credentials.
 - Backend tests are written (backend/test) but could not be run where this was built (MongoDB binary download blocked). Only no-database checks (401/400/404, NoSQL-operator rejection) and the frontend production build were verified.
 - No Lighthouse or browser/responsive run yet.
 - No real client images/content: add via admin.
 
 ## Next
-Add client content, configure R2/Cloudflare, deploy, add tests.
+Run `npm run test:db` against an Atlas TEST cluster, fix any failures, real R2 upload test, add content, deploy on Render.

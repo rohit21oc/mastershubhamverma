@@ -8,7 +8,9 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "seed": "node src/scripts/seed.js",
-    "test": "node --test"
+    "test": "node --test \"test/nodb/*.test.js\" \"test/db/*.test.js\"",
+    "test:nodb": "node --test \"test/nodb/*.test.js\"",
+    "test:db": "node --test \"test/db/*.test.js\""
   },
   "engines": {
     "node": ">=18"
