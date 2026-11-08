@@ -93,6 +93,17 @@ export function AboutAdmin() {
       </div>
       <T d={d} p="owner.quote" label="Favourite line (short quote)" />
       <T d={d} p="owner.bio" label="About the owner" rows={5} />
+      <h3 className="pt-2 font-serif text-base">Recognition / award (optional)</h3>
+      <p className="-mt-2 text-sm text-stone-500">Shown under the owner bio. Leave the title empty to hide it. Only enter what you can show proof of.</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <T d={d} p="owner.recognition.title" label="Title" hint='e.g. Titled "Grand Master" by the Asia Book of Records' />
+        <T d={d} p="owner.recognition.date" label="Date" hint="e.g. Confirmed 24 August 2026" />
+      </div>
+      <T d={d} p="owner.recognition.detail" label="Details" rows={3} hint="What it was awarded for." />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <T d={d} p="owner.recognition.linkText" label="Link text" hint="e.g. Read the record listing" />
+        <T d={d} p="owner.recognition.link" label="Link (https://…)" type="url" />
+      </div>
       <FormRow label="Owner photo" hint="Portrait photo works best (4:5)."><ImageField value={d.doc?.owner?.photo} onChange={(v) => d.set('owner.photo', v)} folder="branding" /></FormRow>
       <h2 className="border-t border-stone-200 pt-5 font-serif text-lg">Brand story</h2>
       <Check label="Show About section on the homepage" checked={d.doc?.about?.visible !== false} onChange={(v) => d.set('about.visible', v)} />

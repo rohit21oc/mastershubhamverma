@@ -54,6 +54,16 @@ export function OwnerSection({ owner, brand, about, cta = true, dark = true }) {
           <p className={`script reveal-side mt-6 flex gap-3 text-2xl md:text-3xl ${dark ? 'text-antique' : 'text-terra'}`}>{o.quote || OWNER_DEFAULT.quote}</p>
           <p className={`reveal mt-6 max-w-xl whitespace-pre-line ${dark ? 'text-canvas/80' : 'text-choc/75'}`}>{o.bio || OWNER_DEFAULT.bio}</p>
           {story && <p className={`mt-4 max-w-xl whitespace-pre-line line-clamp-6 ${dark ? 'text-canvas/70' : 'text-choc/65'}`}>{story}</p>}
+          {o.recognition?.title && (
+            <aside className={`reveal mt-8 max-w-xl border-l-2 pl-5 ${dark ? 'border-antique' : 'border-terra'}`} aria-label="Recognition">
+              <p className={`text-[11px] font-extrabold uppercase tracking-[0.2em] ${dark ? 'text-antique' : 'text-terra'}`}>Recognition{o.recognition.date ? ` · ${o.recognition.date}` : ''}</p>
+              <p className="mt-2 font-display text-lg leading-snug">{o.recognition.title}</p>
+              {o.recognition.detail && <p className={`mt-2 text-sm ${dark ? 'text-canvas/70' : 'text-choc/70'}`}>{o.recognition.detail}</p>}
+              {/^https?:\/\//i.test(o.recognition.link || '') && (
+                <a href={o.recognition.link} target="_blank" rel="noopener noreferrer" className="link-line tap mt-3 gap-2 text-xs font-extrabold uppercase tracking-[0.16em]">{o.recognition.linkText || 'Read more'} <ArrowRight size={14} /></a>
+              )}
+            </aside>
+          )}
           {cta && <Link to="/our-story" className={`${dark ? 'btn-light' : 'btn-outline'} mt-8`}>Read our story <ArrowRight size={16} /></Link>}
         </div>
       </div>
