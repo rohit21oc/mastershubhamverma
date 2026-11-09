@@ -6,6 +6,8 @@ import {
 import { asyncHandler, HttpError, pageParams, escapeRegex, uniqueSlug, audit } from '../utils/helpers.js';
 import { saveFile, deleteFile, ALLOWED_MIME } from '../config/storage.js';
 import { uploadsEnabled } from '../config/env.js';
+import { normalizeSiteUrl } from '../utils/site.js';
+import { sendReply, resendConfirmation } from '../services/notify.js';
 
 /* ---------- generic CRUD factory ---------- */
 function crud({ Model, name, nameField, slugged, soft, searchFields = [], sort = { createdAt: -1 }, populate, beforeSave }) {
@@ -180,7 +182,7 @@ function enquiryFilter(query) {
   if (query.type) q.type = String(query.type);
   if (query.search) {
     const rx = new RegExp(escapeRegex(query.search), 'i');
-    q.$or = [{ name: rx }, { phone: rx }, { reference: rx }];
+    q.$or = [{ name: rx }, { phone: rx }, { email: rx }, { reference: rx }];
   }
   if (query.from || query.to) {
     q.createdAt = {};
@@ -235,7 +237,7 @@ export const listMessages = asyncHandler(async (req, res) => {
   const q = { isArchived: req.query.archived === 'true' };
   if (req.query.search) {
     const rx = new RegExp(escapeRegex(req.query.search), 'i');
-    q.$or = [{ name: rx }, { email: rx }, { message: rx }];
+    q.$or = [{ name: rx }, { email: rx }, { phone: rx }, { reference: rx }, { message: rx }];
   }
   const [items, total] = await Promise.all([
     ContactMessage.find(q).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
@@ -243,11 +245,67 @@ export const listMessages = asyncHandler(async (req, res) => {
   ]);
   res.json({ items, total, page, pages: Math.ceil(total / limit) });
 });
-export const messagePatchSchema = z.object({ isRead: z.boolean().optional(), isArchived: z.boolean().optional() });
+export const messagePatchSchema = z.object({ isRead: z.boolean().optional(), isArchived: z.boolean().optional(), status: z.enum(ENQUIRY_STATUSES).optional(), note: str.max(2000).optional() });
 export const patchMessage = asyncHandler(async (req, res) => {
-  const m = await ContactMessage.findByIdAndUpdate(req.params.id, req.body, { new: true });
+  const { note, ...rest } = req.body;
+  const upd = { ...rest };
+  if (note) upd.$push = { notes: { text: note, by: req.admin.email, at: new Date() } };
+  const m = await ContactMessage.findByIdAndUpdate(req.params.id, upd, { new: true });
   if (!m) throw new HttpError(404, 'Message not found');
   res.json({ item: m });
+});
+
+/* ---------- email: reply to a customer / resend confirmation ---------- */
+export const replySchema = z.object({ subject: str.max(150).optional(), body: z.string().trim().min(2).max(5000) });
+const emailKinds = { enquiries: ['enquiry', Enquiry], messages: ['message', ContactMessage] };
+export const replyTo = (collection) => asyncHandler(async (req, res) => {
+  const [kind, Model] = emailKinds[collection];
+  const doc = await Model.findById(req.params.id);
+  if (!doc) throw new HttpError(404, 'Not found');
+  const r = await sendReply(kind, doc, req.body, req.admin.email);
+  if (!r.ok) throw new HttpError(502, `Email was not sent: ${r.error}`);
+  if (kind === 'message') await ContactMessage.updateOne({ _id: doc._id }, { isRead: true, ...(doc.status === 'NEW' ? { status: 'CONTACTED' } : {}) });
+  else if (doc.status === 'NEW') await Enquiry.updateOne({ _id: doc._id }, { status: 'CONTACTED' });
+  await audit(req, 'EMAIL_REPLY', kind === 'message' ? 'ContactMessage' : 'Enquiry', doc._id, doc.reference);
+  res.json({ item: await Model.findById(doc._id).lean() });
+});
+export const resendTo = (collection) => asyncHandler(async (req, res) => {
+  const [kind, Model] = emailKinds[collection];
+  const doc = await Model.findById(req.params.id);
+  if (!doc) throw new HttpError(404, 'Not found');
+  const r = await resendConfirmation(kind, doc);
+  if (!r.ok) throw new HttpError(502, `Email was not sent: ${r.error}`);
+  res.json({ item: await Model.findById(doc._id).lean() });
+});
+
+/* ---------- customers: everyone who has enquired or written, grouped by email/phone ---------- */
+const digits = (p) => String(p || '').replace(/\D/g, '').slice(-10);
+export const buildCustomers = (enquiries, messages) => {
+  const map = new Map();
+  const add = (kind, d) => {
+    const key = d.email ? `e:${String(d.email).toLowerCase()}` : d.phone ? `p:${digits(d.phone)}` : `i:${d._id}`;
+    let c = map.get(key);
+    if (!c) { c = { key, name: d.name, email: d.email || '', phone: d.phone || '', enquiries: 0, messages: 0, lastAt: d.createdAt, items: [] }; map.set(key, c); }
+    if (!c.email && d.email) c.email = d.email;
+    if (!c.phone && d.phone) c.phone = d.phone;
+    c[kind === 'enquiry' ? 'enquiries' : 'messages'] += 1;
+    if (d.createdAt > c.lastAt) { c.lastAt = d.createdAt; c.name = d.name; }
+    c.items.push({ kind, id: String(d._id), reference: d.reference, label: kind === 'enquiry' ? d.itemName : d.subject || 'Message', status: d.status, createdAt: d.createdAt });
+  };
+  enquiries.forEach((d) => add('enquiry', d));
+  messages.forEach((d) => add('message', d));
+  return [...map.values()].map((c) => ({ ...c, items: c.items.sort((a, b) => b.createdAt - a.createdAt) })).sort((a, b) => b.lastAt - a.lastAt);
+};
+export const listCustomers = asyncHandler(async (req, res) => {
+  const { page, limit, skip } = pageParams(req.query);
+  const sel = 'name email phone reference status createdAt itemName subject';
+  const [enq, msg] = await Promise.all([Enquiry.find().select(sel).limit(5000).lean(), ContactMessage.find().select(sel).limit(5000).lean()]);
+  let all = buildCustomers(enq, msg);
+  if (req.query.search) {
+    const rx = new RegExp(escapeRegex(req.query.search), 'i');
+    all = all.filter((c) => rx.test(c.name) || rx.test(c.email) || rx.test(c.phone));
+  }
+  res.json({ items: all.slice(skip, skip + limit), total: all.length, page, pages: Math.ceil(all.length / limit) });
 });
 export const deleteMessage = asyncHandler(async (req, res) => {
   const m = await ContactMessage.findByIdAndDelete(req.params.id);
@@ -267,13 +325,15 @@ export const settingsSchema = z.object({
   owner: z.object({ name: str.max(120).optional(), role: str.max(120).optional(), bio: str.max(4000).optional(), quote: str.max(300).optional(), photo: str.optional(), visible: z.boolean().optional(),
     recognition: z.object({ title: str.max(160).optional(), detail: str.max(600).optional(), date: str.max(60).optional(), linkText: str.max(80).optional(), link: z.union([z.literal(''), z.string().max(500).regex(/^https?:\/\//i, 'Link must start with http:// or https://')]).optional() }).optional() }).optional(),
   nav: z.array(z.object({ label: str, path: str, visible: z.boolean() })).optional(),
+  policies: z.object({ privacy: z.string().max(40000).optional(), cookies: z.string().max(40000).optional() }).optional(),
+  notifications: z.object({ autoReply: z.boolean().optional(), signature: str.max(300).optional() }).optional(),
   footer: z.object({ description: str.optional(), copyright: str.optional() }).optional(),
   about: z.object({
     intro: str.optional(), description: str.optional(), vision: str.optional(), mission: str.optional(),
     story: str.optional(), image: str.optional(), visible: z.boolean().optional(),
   }).optional(),
   seo: z.object({
-    home: seoS, canonicalBase: str.optional(),
+    home: seoS, canonicalBase: str.max(200).optional(),
     pages: z.record(z.object({ title: str.optional(), description: str.optional() })).optional(),
   }).optional(),
 });
@@ -285,6 +345,14 @@ export const putSettings = asyncHandler(async (req, res) => {
   // rejects embed URLs that are not Google Maps, so no arbitrary iframes/scripts reach the public site
   const embed = req.body.contact?.mapsEmbedUrl;
   if (embed && !/^https:\/\/www\.google\.com\/maps\/embed/.test(embed)) throw new HttpError(400, 'Maps embed URL must start with https://www.google.com/maps/embed');
+  // the website address is stored as a clean https origin; it drives the sitemap, canonical links and email links
+  if (typeof req.body.seo?.canonicalBase === 'string') {
+    const raw = req.body.seo.canonicalBase.trim();
+    const clean = normalizeSiteUrl(raw);
+    if (raw && !clean) throw new HttpError(400, 'Enter a valid website address, e.g. https://www.yourdomain.com');
+    req.body.seo.canonicalBase = clean;
+  }
+  if (req.body.policies) req.body.policies.updatedAt = new Date();
   const flat = {};
   const walk = (obj, prefix = '') => {
     for (const [k, v] of Object.entries(obj)) {

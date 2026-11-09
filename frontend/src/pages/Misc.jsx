@@ -133,27 +133,9 @@ export function Contact() {
         </div>
         <div className="bg-white p-6 sm:p-10 md:col-span-3"><ContactForm /></div>
       </div>
-      {c.mapsEmbedUrl && <div className="container-x mt-12"><MapEmbed url={c.mapsEmbedUrl} /></div>}
+      {c.mapsEmbedUrl && <div className="container-x mt-12"><MapEmbed url={c.mapsEmbedUrl} openUrl={c.mapsUrl} /></div>}
       </section>
     </>
   );
 }
 
-/* ---------- Privacy ---------- */
-export function Privacy() {
-  const { settings } = useSettings();
-  const email = settings.contact?.email;
-  return (
-    <>
-      <Seo title="Privacy Policy" description="How we handle your information." path="/privacy-policy" />
-      <PageHero title="Privacy Policy" />
-      <section className="section"><div className="container-x max-w-3xl space-y-6 text-charcoal/80">
-        <p>This website collects the details you submit through its enquiry and contact forms (name, phone number, email, and your message) so that we can respond to you.</p>
-        <p>We use this information only to answer your enquiry and follow up about your request. We do not sell your information. Purchase requests are enquiries, not confirmed orders; no payment is taken on this website.</p>
-        <p>This site uses cookies only where needed for the administrator login. The spam-protection service used on forms may process technical data such as your IP address.</p>
-        <p>You can ask us to correct or delete your enquiry details at any time{email ? <> by writing to <a className="text-gold underline" href={`mailto:${email}`}>{email}</a></> : ' through the contact form'}.</p>
-        <p className="text-sm text-charcoal/60">This is a general template; the business owner should review it with a legal adviser before launch.</p>
-      </div></section>
-    </>
-  );
-}

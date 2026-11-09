@@ -12,7 +12,8 @@ export const Admin = model(
       email: { type: String, required: true, unique: true, lowercase: true, trim: true },
       passwordHash: { type: String, required: true, select: false },
       role: { type: String, enum: ['SUPER_ADMIN', 'ADMIN'], default: 'ADMIN' },
-      refreshTokenHash: { type: String, select: false },
+      // one entry per signed-in browser; rotated on every refresh (see utils/sessions.js)
+      sessions: { type: [new Schema({ hash: String, prevHash: String, prevUntil: Date, expires: Date }, { _id: false })], select: false },
       resetTokenHash: { type: String, select: false },
       resetTokenExpires: { type: Date, select: false },
       failedLogins: { type: Number, default: 0, select: false },
@@ -136,6 +137,8 @@ export const GalleryItem = model(
   'gallery_items'
 );
 
+const emailLog = [{ kind: String, to: String, subject: String, status: { type: String, enum: ['SENT', 'FAILED', 'SKIPPED'] }, error: String, at: { type: Date, default: Date.now }, _id: false }];
+
 export const ENQUIRY_STATUSES = ['NEW', 'CONTACTED', 'IN_DISCUSSION', 'CONVERTED', 'CLOSED'];
 
 export const Enquiry = model(
@@ -158,6 +161,8 @@ export const Enquiry = model(
       budget: String,
       status: { type: String, enum: ENQUIRY_STATUSES, default: 'NEW', index: true },
       notes: [{ text: String, by: String, at: { type: Date, default: Date.now }, _id: false }],
+      emails: emailLog, // confirmation / owner alert / replies, with delivery result
+      consentAt: Date,
     },
     opts
   ),
@@ -175,6 +180,11 @@ export const ContactMessage = model(
       message: { type: String, required: true },
       isRead: { type: Boolean, default: false },
       isArchived: { type: Boolean, default: false },
+      reference: { type: String, index: { unique: true, sparse: true } },
+      status: { type: String, enum: ENQUIRY_STATUSES, default: 'NEW', index: true },
+      notes: [{ text: String, by: String, at: { type: Date, default: Date.now }, _id: false }],
+      emails: emailLog,
+      consentAt: Date,
     },
     opts
   ),
@@ -259,6 +269,9 @@ export const SiteSettings = model(
         image: String,
         visible: { type: Boolean, default: true },
       },
+      // Policies are plain text: blank line = new paragraph, a line starting with "## " = heading. Empty = built-in default text.
+      policies: { privacy: String, cookies: String, updatedAt: Date },
+      notifications: { autoReply: { type: Boolean, default: true }, signature: String },
       seo: {
         home: seo,
         pages: { type: Map, of: new Schema({ title: String, description: String }, { _id: false }) },

@@ -12,8 +12,8 @@ before(async () => {
 });
 after(() => t.stop());
 
-const pe = (o = {}) => ({ type: 'PRODUCT', name: 'Riya', phone: '9876543210', productId: product._id, quantity: 2, message: 'hello', ...o });
-const se = (o = {}) => ({ type: 'SERVICE', name: 'Amit', phone: '9876500000', serviceType: 'Home Decoration', propertyLocation: 'Patna', ...o });
+const pe = (o = {}) => ({ type: 'PRODUCT', name: 'Riya', phone: '9876543210', email: 'riya@example.com', consent: true, productId: product._id, quantity: 2, message: 'hello', ...o });
+const se = (o = {}) => ({ type: 'SERVICE', name: 'Amit', phone: '9876500000', email: 'amit@example.com', consent: true, serviceType: 'Home Decoration', propertyLocation: 'Patna', ...o });
 const post = (body) => t.call('/api/enquiries', { method: 'POST', body, token: null });
 
 test('valid product enquiry is saved with reference, NEW status and product association', async () => {
@@ -78,12 +78,13 @@ test('service enquiry is saved', async () => {
 });
 
 test('contact message is saved; invalid ones rejected', async () => {
-  const r = await t.call('/api/contact', { method: 'POST', token: null, body: { name: 'Sam', email: 'sam@example.com', message: 'Hi there team' } });
+  const r = await t.call('/api/contact', { method: 'POST', token: null, body: { name: 'Sam', email: 'sam@example.com', consent: true, message: 'Hi there team' } });
   assert.equal(r.status, 201);
+  assert.match(r.json.reference, /^MSG-/);
   const row = await t.models.ContactMessage.findOne({ name: 'Sam' }).lean();
   assert.equal(row.message, 'Hi there team');
   assert.equal(row.isRead, false);
-  for (const bad of [{ name: 'S', message: 'Hi there' }, { name: 'Sam', message: 'x' }, { name: 'Sam', message: 'Hi there', email: 'bad' }])
+  for (const bad of [{ name: 'S', message: 'Hi there' }, { name: 'Sam', message: 'x' }, { name: 'Sam', message: 'Hi there', email: 'bad', consent: true }, { name: 'Sam', message: 'Hi there', email: 'sam@example.com' }])
     assert.equal((await t.call('/api/contact', { method: 'POST', token: null, body: bad })).status, 400);
 });
 

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, Layers, FolderKanban, Image as ImageIcon, Inbox, Clock, Mail, CheckCircle2, Download, Phone, MessageCircle, Trash2, Search, Copy, Upload, Archive, Eye } from 'lucide-react';
+import { Send, RefreshCw, Users, Package, Layers, FolderKanban, Image as ImageIcon, Inbox, Clock, Mail, CheckCircle2, Download, Phone, MessageCircle, Trash2, Search, Copy, Upload, Archive, Eye } from 'lucide-react';
 import { admin } from '../../services/api';
 import { useToast } from '../../context';
 import { Modal, Spinner } from '../../components/ui';
@@ -9,6 +9,64 @@ import { PageTitle, ConfirmDialog, Pager, Badge, FormRow } from './kit';
 
 const STATUSES = ['NEW', 'CONTACTED', 'IN_DISCUSSION', 'CONVERTED', 'CLOSED'];
 const label = (s) => s.replace('_', ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+
+/* ---------- Email panel: delivery log, reply, resend confirmation (used for enquiries and messages) ---------- */
+const lastConfirmation = (item) => [...(item.emails || [])].reverse().find((e) => e.kind === 'CONFIRMATION');
+
+function EmailPanel({ collection, item, onUpdated }) {
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [subject, setSubject] = useState('');
+  const [body, setBody] = useState('');
+  const [busy, setBusy] = useState('');
+  const log = [...(item.emails || [])].reverse();
+  const run = async (what, fn, ok) => {
+    setBusy(what);
+    try { const d = await fn(); onUpdated(d.item); toast(ok); return true; } catch (e) { toast(e.message, 'error'); return false; } finally { setBusy(''); }
+  };
+  const reply = async () => {
+    if (await run('reply', () => admin.post(`/${collection}/${item._id}/reply`, { subject: subject || undefined, body }), 'Email sent')) { setBody(''); setSubject(''); setOpen(false); }
+  };
+  return (
+    <div className="rounded-lg border border-stone-200 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-medium text-stone-700">Emails</p>
+        {item.email ? (
+          <div className="flex flex-wrap gap-2">
+            <button className="a-btn-ghost" onClick={() => setOpen(!open)}><Send size={16} /> Reply by email</button>
+            <button className="a-btn-ghost" disabled={busy === 'resend'} onClick={() => run('resend', () => admin.post(`/${collection}/${item._id}/resend-confirmation`, {}), 'Confirmation sent again')}><RefreshCw size={16} /> {busy === 'resend' ? 'Sending…' : 'Resend confirmation'}</button>
+          </div>
+        ) : <p className="text-xs text-stone-500">No email address on this record.</p>}
+      </div>
+      {open && (
+        <div className="mt-3 space-y-2">
+          <input className="a-input" placeholder={`Subject (optional), e.g. Re: your ${collection === 'messages' ? 'message' : 'enquiry'} ${item.reference || ''}`} value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={150} />
+          <textarea className="a-input" rows={5} placeholder={`Write your reply to ${item.name}. It is sent from your business email; their answer comes back to you.`} value={body} onChange={(e) => setBody(e.target.value)} />
+          <button className="a-btn-primary" disabled={busy === 'reply' || body.trim().length < 2} onClick={reply}>{busy === 'reply' ? 'Sending…' : `Send to ${item.email}`}</button>
+        </div>
+      )}
+      {log.length ? (
+        <ul className="mt-3 space-y-1.5 text-xs">
+          {log.map((e, i) => (
+            <li key={i} className="flex flex-wrap items-center gap-2 rounded bg-stone-50 px-2.5 py-1.5">
+              <Badge kind={e.status}>{e.status === 'SENT' ? 'Sent' : e.status === 'FAILED' ? 'Failed' : 'Skipped'}</Badge>
+              <span className="font-medium">{e.kind === 'OWNER' ? 'Alert to you' : e.kind === 'CONFIRMATION' ? 'Confirmation to customer' : e.kind}</span>
+              {e.to && <span className="text-stone-500">{e.to}</span>}
+              <span className="text-stone-400">{dateFmt(e.at)}</span>
+              {e.error && <span className="w-full text-red-700">{e.error}</span>}
+            </li>
+          ))}
+        </ul>
+      ) : <p className="mt-3 text-xs text-stone-500">No emails recorded yet.</p>}
+    </div>
+  );
+}
+
+function MailBadge({ item }) {
+  const c = lastConfirmation(item);
+  if (!c) return <span className="text-xs text-stone-400">—</span>;
+  return <Badge kind={c.status}>{c.status === 'SENT' ? 'Emailed' : c.status === 'FAILED' ? 'Email failed' : 'Not emailed'}</Badge>;
+}
 
 function Loading() { return <div className="grid place-items-center py-20"><Spinner /></div>; }
 function Failed({ e, retry }) { return <div className="a-card p-8 text-center text-sm"><p className="text-red-700">{e.message}</p><button className="a-btn-ghost mt-3" onClick={retry}>Retry</button></div>; }
@@ -99,7 +157,7 @@ export function Enquiries() {
       <PageTitle title="Enquiries" sub="Purchase requests and service enquiries."><button className="a-btn-ghost" onClick={exportCsv}><Download size={16} /> Export CSV</button></PageTitle>
       <div className="a-card overflow-hidden">
         <div className="grid gap-2 border-b border-stone-200 p-3 sm:grid-cols-2 lg:grid-cols-5">
-          <div className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" /><input className="a-input pl-9" placeholder="Name, phone, reference" value={f.search} onChange={set('search')} aria-label="Search" /></div>
+          <div className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" /><input className="a-input pl-9" placeholder="Name, phone, email, reference" value={f.search} onChange={set('search')} aria-label="Search" /></div>
           <select className="a-input" value={f.status} onChange={set('status')} aria-label="Status"><option value="">All statuses</option>{STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select>
           <select className="a-input" value={f.type} onChange={set('type')} aria-label="Type"><option value="">All types</option><option value="PRODUCT">Product</option><option value="SERVICE">Service</option></select>
           <input className="a-input" type="date" value={f.from} onChange={set('from')} aria-label="From date" />
@@ -108,7 +166,7 @@ export function Enquiries() {
         {list.loading ? <Loading /> : list.error ? <Failed e={list.error} retry={list.reload} /> : !items.length ? <p className="p-12 text-center text-sm text-stone-500">No enquiries match.</p> : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px]">
-              <thead className="bg-stone-50"><tr>{['Reference', 'Customer', 'For', 'Type', 'Date', 'Status'].map((h) => <th key={h} className="a-th">{h}</th>)}</tr></thead>
+              <thead className="bg-stone-50"><tr>{['Reference', 'Customer', 'For', 'Type', 'Date', 'Status', 'Email'].map((h) => <th key={h} className="a-th">{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-stone-100">
                 {items.map((e) => (
                   <tr key={e._id} className="cursor-pointer hover:bg-stone-50" onClick={() => { setSel(e); setNote(''); }}>
@@ -116,6 +174,7 @@ export function Enquiries() {
                     <td className="a-td"><p className="font-medium">{e.name}</p><p className="text-xs text-stone-500">{e.phone}</p></td>
                     <td className="a-td">{e.itemName}</td><td className="a-td">{label(e.type)}</td><td className="a-td whitespace-nowrap">{dateFmt(e.createdAt)}</td>
                     <td className="a-td"><Badge kind={e.status}>{label(e.status)}</Badge></td>
+                    <td className="a-td"><MailBadge item={e} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -129,14 +188,16 @@ export function Enquiries() {
         {sel && (
           <div className="space-y-5 text-sm">
             <div className="grid gap-3 sm:grid-cols-2">
-              {[['Name', sel.name], ['Phone', sel.phone], ['Email', sel.email], ['For', sel.itemName], ['Quantity', sel.quantity], ['Property location', sel.propertyLocation], ['Property type', sel.propertyType], ['Area', sel.area], ['Budget', sel.budget], ['Submitted', dateFmt(sel.createdAt)]]
+              {[['Name', sel.name], ['Phone', sel.phone], ['Email', sel.email], ['For', sel.itemName], ['Quantity', sel.quantity], ['Property location', sel.propertyLocation], ['Property type', sel.propertyType], ['Area', sel.area], ['Budget', sel.budget], ['Submitted', dateFmt(sel.createdAt)], ['Privacy policy accepted', sel.consentAt ? dateFmt(sel.consentAt) : '']]
                 .filter(([, v]) => v).map(([k, v]) => <div key={k}><p className="text-xs text-stone-500">{k}</p><p>{v}</p></div>)}
             </div>
             {sel.message && <div><p className="text-xs text-stone-500">Message</p><p className="whitespace-pre-line">{sel.message}</p></div>}
             <div className="flex flex-wrap gap-2">
               <a className="a-btn-ghost" href={`tel:${sel.phone}`}><Phone size={16} /> Call</a>
+              {sel.email && <a className="a-btn-ghost" href={`mailto:${sel.email}`}><Mail size={16} /> Email</a>}
               <a className="a-btn-ghost" target="_blank" rel="noreferrer" href={waLink(sel.phone.replace(/^0+/, ''), `Hello ${sel.name}, regarding your enquiry ${sel.reference}.`)}><MessageCircle size={16} /> WhatsApp</a>
             </div>
+            <EmailPanel collection="enquiries" item={sel} onUpdated={(it) => { setSel(it); list.reload(); }} />
             <FormRow label="Status">
               <select className="a-input" value={sel.status} disabled={busy} onChange={(e) => patch({ status: e.target.value })}>{STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select>
             </FormRow>
@@ -165,29 +226,47 @@ export function Messages() {
   const list = useFetch(() => admin.get(`/messages${qs({ page, search: q, archived: archived ? 'true' : '' })}`), [page, q, archived]);
   const [open, setOpen] = useState(null);
   const [del, setDel] = useState(null);
+  const [note, setNote] = useState('');
   const act = async (m, body) => { try { await admin.patch(`/messages/${m._id}`, body); list.reload(); } catch (e) { toast(e.message, 'error'); } };
-  const view = (m) => { setOpen(m); if (!m.isRead) act(m, { isRead: true }); };
+  const update = async (m, body) => { try { const d = await admin.patch(`/messages/${m._id}`, body); setOpen(d.item); list.reload(); } catch (e) { toast(e.message, 'error'); } };
+  const view = (m) => { setOpen(m); setNote(''); if (!m.isRead) act(m, { isRead: true }); };
   const remove = async () => { try { await admin.del(`/messages/${del._id}`); toast('Deleted'); setDel(null); setOpen(null); list.reload(); } catch (e) { toast(e.message, 'error'); } };
   const items = list.data?.items || [];
   return (
     <>
       <PageTitle title="Contact messages"><button className="a-btn-ghost" onClick={() => { setArchived(!archived); setPage(1); }}><Archive size={16} /> {archived ? 'Show inbox' : 'Show archived'}</button></PageTitle>
       <div className="a-card overflow-hidden">
-        <div className="border-b border-stone-200 p-3"><input className="a-input" placeholder="Search messages" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} aria-label="Search" /></div>
+        <div className="border-b border-stone-200 p-3"><input className="a-input" placeholder="Search name, email, phone, reference" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} aria-label="Search" /></div>
         {list.loading ? <Loading /> : list.error ? <Failed e={list.error} retry={list.reload} /> : !items.length ? <p className="p-12 text-center text-sm text-stone-500">{archived ? 'No archived messages.' : 'No messages yet.'}</p> : items.map((m) => (
           <button key={m._id} onClick={() => view(m)} className="flex w-full items-start justify-between gap-3 border-b border-stone-100 p-4 text-left text-sm last:border-0 hover:bg-stone-50">
             <span className="min-w-0"><span className={m.isRead ? '' : 'font-semibold'}>{m.name}</span>{m.subject && <span className="text-stone-500"> · {m.subject}</span>}<br /><span className="line-clamp-1 text-stone-500">{m.message}</span></span>
-            <span className="flex shrink-0 flex-col items-end gap-1 text-xs text-stone-500">{dateFmt(m.createdAt)}{!m.isRead && <Badge kind="NEW">Unread</Badge>}</span>
+            <span className="flex shrink-0 flex-col items-end gap-1 text-xs text-stone-500">{dateFmt(m.createdAt)}{!m.isRead && <Badge kind="NEW">Unread</Badge>}<MailBadge item={m} /></span>
           </button>
         ))}
         <Pager data={list.data} page={page} setPage={setPage} />
       </div>
-      <Modal open={!!open} onClose={() => setOpen(null)} title={open?.subject || `Message from ${open?.name || ''}`}>
+      <Modal open={!!open} onClose={() => setOpen(null)} title={open?.subject || `Message from ${open?.name || ''}`} wide>
         {open && (
           <div className="space-y-4 text-sm">
-            <p><span className="font-medium">{open.name}</span>{open.email && <> · <a className="text-gold" href={`mailto:${open.email}`}>{open.email}</a></>}{open.phone && <> · <a className="text-gold" href={`tel:${open.phone}`}>{open.phone}</a></>}</p>
-            <p className="whitespace-pre-line">{open.message}</p>
-            <p className="text-xs text-stone-500">{dateFmt(open.createdAt)}</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[['Reference', open.reference], ['Name', open.name], ['Email', open.email], ['Phone', open.phone], ['Received', dateFmt(open.createdAt)], ['Privacy policy accepted', open.consentAt ? dateFmt(open.consentAt) : '']]
+                .filter(([, v]) => v).map(([k, v]) => <div key={k}><p className="text-xs text-stone-500">{k}</p><p className="break-all">{v}</p></div>)}
+            </div>
+            <div><p className="text-xs text-stone-500">Message</p><p className="whitespace-pre-line">{open.message}</p></div>
+            <div className="flex flex-wrap gap-2">
+              {open.phone && <a className="a-btn-ghost" href={`tel:${open.phone}`}><Phone size={16} /> Call</a>}
+              {open.phone && <a className="a-btn-ghost" target="_blank" rel="noreferrer" href={waLink(open.phone.replace(/^0+/, ''), `Hello ${open.name}, regarding your message ${open.reference || ''}.`)}><MessageCircle size={16} /> WhatsApp</a>}
+            </div>
+            <EmailPanel collection="messages" item={open} onUpdated={(it) => { setOpen(it); list.reload(); }} />
+            <FormRow label="Status">
+              <select className="a-input" value={open.status || 'NEW'} onChange={(e) => update(open, { status: e.target.value })}>{STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select>
+            </FormRow>
+            <div>
+              <p className="mb-1 font-medium text-stone-700">Private notes</p>
+              {open.notes?.length ? <ul className="mb-3 space-y-2">{open.notes.map((n, i) => <li key={i} className="rounded-lg bg-stone-50 p-3"><p className="whitespace-pre-line">{n.text}</p><p className="mt-1 text-xs text-stone-500">{n.by} · {dateFmt(n.at)}</p></li>)}</ul> : <p className="mb-3 text-stone-500">No notes yet.</p>}
+              <textarea className="a-input" rows={2} placeholder="Add an internal note (never shown to the customer)" value={note} onChange={(e) => setNote(e.target.value)} />
+              <button className="a-btn-primary mt-2" disabled={!note.trim()} onClick={() => update(open, { note }).then(() => setNote(''))}>Add note</button>
+            </div>
             <div className="flex flex-wrap gap-2 border-t border-stone-200 pt-4">
               <button className="a-btn-ghost" onClick={() => { act(open, { isRead: !open.isRead }); setOpen(null); }}><Eye size={16} /> Mark {open.isRead ? 'unread' : 'read'}</button>
               <button className="a-btn-ghost" onClick={() => { act(open, { isArchived: !open.isArchived }); setOpen(null); }}><Archive size={16} /> {open.isArchived ? 'Unarchive' : 'Archive'}</button>
@@ -197,6 +276,65 @@ export function Messages() {
         )}
       </Modal>
       <ConfirmDialog open={!!del} onClose={() => setDel(null)} onConfirm={remove} text="Delete this message permanently?" />
+    </>
+  );
+}
+
+/* ---------- Customers: everyone who has enquired or written, grouped by email / phone ---------- */
+export function Customers() {
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const q = useDebounced(search);
+  const list = useFetch(() => admin.get(`/customers${qs({ page, search: q })}`), [page, q]);
+  const [sel, setSel] = useState(null);
+  const items = list.data?.items || [];
+  return (
+    <>
+      <PageTitle title="Customers" sub="Everyone who has sent an enquiry or a message, grouped by email or phone." />
+      <div className="a-card overflow-hidden">
+        <div className="border-b border-stone-200 p-3"><input className="a-input" placeholder="Search name, email or phone" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} aria-label="Search" /></div>
+        {list.loading ? <Loading /> : list.error ? <Failed e={list.error} retry={list.reload} /> : !items.length ? <p className="p-12 text-center text-sm text-stone-500">No customers yet. They appear here after the first enquiry or message.</p> : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px]">
+              <thead className="bg-stone-50"><tr>{['Customer', 'Contact', 'Enquiries', 'Messages', 'Last activity'].map((h) => <th key={h} className="a-th">{h}</th>)}</tr></thead>
+              <tbody className="divide-y divide-stone-100">
+                {items.map((c) => (
+                  <tr key={c.key} className="cursor-pointer hover:bg-stone-50" onClick={() => setSel(c)}>
+                    <td className="a-td font-medium">{c.name}</td>
+                    <td className="a-td"><p>{c.email || '—'}</p><p className="text-xs text-stone-500">{c.phone}</p></td>
+                    <td className="a-td">{c.enquiries}</td><td className="a-td">{c.messages}</td><td className="a-td whitespace-nowrap">{dateFmt(c.lastAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <Pager data={list.data} page={page} setPage={setPage} />
+      </div>
+      <Modal open={!!sel} onClose={() => setSel(null)} title={sel?.name || ''} wide>
+        {sel && (
+          <div className="space-y-4 text-sm">
+            <div className="flex flex-wrap gap-2">
+              {sel.phone && <a className="a-btn-ghost" href={`tel:${sel.phone}`}><Phone size={16} /> Call</a>}
+              {sel.phone && <a className="a-btn-ghost" target="_blank" rel="noreferrer" href={waLink(sel.phone.replace(/^0+/, ''), `Hello ${sel.name},`)}><MessageCircle size={16} /> WhatsApp</a>}
+              {sel.email && <a className="a-btn-ghost" href={`mailto:${sel.email}`}><Mail size={16} /> Email</a>}
+            </div>
+            <p className="text-stone-500">{sel.email}{sel.email && sel.phone ? ' · ' : ''}{sel.phone}</p>
+            <p className="font-medium text-stone-700">History</p>
+            <ul className="divide-y divide-stone-100 rounded-lg border border-stone-200">
+              {sel.items.map((it) => (
+                <li key={it.id}>
+                  <Link to={it.kind === 'enquiry' ? '/admin/enquiries' : '/admin/messages'} className="flex flex-wrap items-center justify-between gap-2 p-3 hover:bg-stone-50">
+                    <span><span className="font-mono text-xs text-stone-500">{it.reference || it.kind}</span> · {it.label}</span>
+                    <span className="flex items-center gap-2 text-xs text-stone-500">{dateFmt(it.createdAt)}<Badge kind={it.status}>{label(it.status || 'NEW')}</Badge></span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-stone-500">Open Enquiries or Contact Messages and search the reference to reply or change the status.</p>
+          </div>
+        )}
+      </Modal>
     </>
   );
 }

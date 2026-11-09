@@ -37,6 +37,14 @@ export const env = {
   // Use 'lax' when both share a parent domain (www.example.com + api.example.com): Safari blocks cross-site cookies.
   cookieSameSite: ['none', 'lax', 'strict'].includes(process.env.COOKIE_SAMESITE) ? process.env.COOKIE_SAMESITE : isProd ? 'none' : 'lax',
   turnstileSecret: process.env.TURNSTILE_SECRET_KEY,
+  // Brevo (https://www.brevo.com) transactional email API. When BREVO_API_KEY is set it is used; otherwise SMTP below (if configured).
+  // EMAIL_FROM must be a sender/domain verified in Brevo.
+  brevo: { apiKey: process.env.BREVO_API_KEY },
+  mail: {
+    from: process.env.EMAIL_FROM,
+    fromName: process.env.EMAIL_FROM_NAME,
+    notifyTo: process.env.NOTIFY_EMAIL,
+  },
   smtp: {
     host: process.env.SMTP_HOST,
     port: num('SMTP_PORT', 587),

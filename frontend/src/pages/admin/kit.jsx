@@ -43,6 +43,7 @@ export function Pager({ data, page, setPage }) {
 const TONE = {
   NEW: 'bg-blue-100 text-blue-800', CONTACTED: 'bg-amber-100 text-amber-800', IN_DISCUSSION: 'bg-violet-100 text-violet-800',
   CONVERTED: 'bg-emerald-100 text-emerald-800', CLOSED: 'bg-stone-200 text-stone-700', on: 'bg-emerald-100 text-emerald-800', off: 'bg-stone-200 text-stone-700',
+  SENT: 'bg-emerald-100 text-emerald-800', FAILED: 'bg-red-100 text-red-800', SKIPPED: 'bg-stone-200 text-stone-700',
 };
 export const Badge = ({ kind, children }) => <span className={cx('inline-block rounded-full px-2.5 py-0.5 text-xs font-medium', TONE[kind])}>{children}</span>;
 

@@ -8,7 +8,7 @@ import mongoose from 'mongoose';
 import { env, r2Enabled } from './config/env.js';
 import { uploadsDir } from './config/storage.js';
 import { publicRouter, adminRouter } from './routes/index.js';
-import { sitemap } from './controllers/public.js';
+import { sitemap, robots } from './controllers/public.js';
 import { notFound, errorHandler, sanitize } from './middleware/index.js';
 
 export function createApp() {
@@ -35,6 +35,7 @@ export function createApp() {
     res.status(db || process.env.NODE_ENV === 'test' ? 200 : 503).json({ ok: db, db: db ? 'connected' : 'disconnected' });
   });
   app.get('/sitemap.xml', sitemap);
+  app.get('/robots.txt', robots);
   app.use('/api/admin', adminRouter);
   app.use('/api', publicRouter);
 
