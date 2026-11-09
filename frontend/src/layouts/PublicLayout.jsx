@@ -21,11 +21,13 @@ const FALLBACK_NAV = [
 // the menu first seeded in the database; owners who never edited it get the new menu automatically
 const LEGACY_NAV = ['/', '/about', '/shattered-glass-art', '/handlooms-handicrafts', '/interiors-decor', '/gallery', '/contact'].join('|');
 
+// Header/footer show the logo only (it already contains the brand name). Upload it in Admin > Header & footer; until then the bundled logo is used.
+// The bundled logo has a transparent background; on the dark footer it sits on a soft light badge.
 function Brand({ settings, light }) {
+  const name = settings.brandName || 'MasterShubhamVerma';
   return (
-    <Link to="/" className="flex items-center gap-3">
-      {settings.logo && <img src={settings.logo} alt="" className="h-9 w-auto" />}
-      <span className={cx('wordmark whitespace-nowrap text-[13px] sm:text-sm md:text-[15px]', light ? 'text-white' : 'text-charcoal')}>{settings.brandName || 'MasterShubhamVerma'}</span>
+    <Link to="/" aria-label={`${name} — home`} className={cx('flex items-center', light && 'w-fit rounded-md bg-canvas px-3 py-1')}>
+      <img src={settings.logo || '/logo.webp'} alt={name} width="150" height="88" className="h-16 w-auto object-contain md:h-20" />
     </Link>
   );
 }
@@ -80,7 +82,7 @@ export default function PublicLayout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[100] focus:bg-white focus:p-3">Skip to content</a>
       <InfoBar contact={c} />
       <header className={cx('sticky top-0 z-50 transition-all', scrolled ? 'border-b border-charcoal/10 bg-canvas/90 backdrop-blur' : 'bg-canvas')}>
-        <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center justify-between gap-6 px-5 sm:px-8 md:h-20">
+        <div className="mx-auto flex h-20 w-full max-w-[1400px] items-center justify-between gap-6 px-5 sm:px-8 md:h-[104px]">
           <Brand settings={settings} />
           <nav className="hidden items-center gap-6 xl:flex" aria-label="Main">
             {nav.map((n) => <NavLink key={n.path} to={n.path} end={n.path === '/'} className={linkCls}>{n.label}</NavLink>)}
