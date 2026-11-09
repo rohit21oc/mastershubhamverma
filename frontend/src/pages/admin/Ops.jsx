@@ -4,7 +4,7 @@ import { Send, RefreshCw, Users, Package, Layers, FolderKanban, Image as ImageIc
 import { admin } from '../../services/api';
 import { useToast } from '../../context';
 import { Modal, Spinner } from '../../components/ui';
-import { useFetch, useDebounced, qs, dateFmt, waLink } from '../../utils';
+import { useFetch, useDebounced, qs, dateFmt, waLink, refreshNotifications } from '../../utils';
 import { PageTitle, ConfirmDialog, Pager, Badge, FormRow } from './kit';
 
 const STATUSES = ['NEW', 'CONTACTED', 'IN_DISCUSSION', 'CONVERTED', 'CLOSED'];
@@ -144,9 +144,13 @@ export function Enquiries() {
     try { const d = await admin.patch(`/enquiries/${sel._id}`, body); setSel(d.item); setNote(''); list.reload(); toast('Updated'); } catch (e) { toast(e.message, 'error'); }
     setBusy(false);
   };
+  const openEnquiry = (e) => {
+    setSel(e); setNote('');
+    if (e.isRead === false) { admin.patch(`/enquiries/${e._id}`, { isRead: true }).then(() => { list.reload(); refreshNotifications(); }).catch(() => {}); }
+  };
   const remove = async () => {
     setBusy(true);
-    try { await admin.del(`/enquiries/${del._id}`); toast('Deleted'); setDel(null); setSel(null); list.reload(); } catch (e) { toast(e.message, 'error'); }
+    try { await admin.del(`/enquiries/${del._id}`); toast('Deleted'); setDel(null); setSel(null); list.reload(); refreshNotifications(); } catch (e) { toast(e.message, 'error'); }
     setBusy(false);
   };
   const exportCsv = async () => { try { await admin.downloadCsv(qs(query)); } catch (e) { toast(e.message, 'error'); } };
@@ -169,9 +173,9 @@ export function Enquiries() {
               <thead className="bg-stone-50"><tr>{['Reference', 'Customer', 'For', 'Type', 'Date', 'Status', 'Email'].map((h) => <th key={h} className="a-th">{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-stone-100">
                 {items.map((e) => (
-                  <tr key={e._id} className="cursor-pointer hover:bg-stone-50" onClick={() => { setSel(e); setNote(''); }}>
-                    <td className="a-td font-mono text-xs">{e.reference}</td>
-                    <td className="a-td"><p className="font-medium">{e.name}</p><p className="text-xs text-stone-500">{e.phone}</p></td>
+                  <tr key={e._id} className="cursor-pointer hover:bg-stone-50" onClick={() => openEnquiry(e)}>
+                    <td className="a-td font-mono text-xs">{e.isRead === false && <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-red-500 align-middle" title="Unread" />}{e.reference}</td>
+                    <td className="a-td"><p className={e.isRead === false ? 'font-bold' : 'font-medium'}>{e.name}</p><p className="text-xs text-stone-500">{e.phone}</p></td>
                     <td className="a-td">{e.itemName}</td><td className="a-td">{label(e.type)}</td><td className="a-td whitespace-nowrap">{dateFmt(e.createdAt)}</td>
                     <td className="a-td"><Badge kind={e.status}>{label(e.status)}</Badge></td>
                     <td className="a-td"><MailBadge item={e} /></td>
@@ -197,7 +201,7 @@ export function Enquiries() {
               {sel.email && <a className="a-btn-ghost" href={`mailto:${sel.email}`}><Mail size={16} /> Email</a>}
               <a className="a-btn-ghost" target="_blank" rel="noreferrer" href={waLink(sel.phone.replace(/^0+/, ''), `Hello ${sel.name}, regarding your enquiry ${sel.reference}.`)}><MessageCircle size={16} /> WhatsApp</a>
             </div>
-            <EmailPanel collection="enquiries" item={sel} onUpdated={(it) => { setSel(it); list.reload(); }} />
+            <EmailPanel collection="enquiries" item={sel} onUpdated={(it) => { setSel(it); list.reload(); refreshNotifications(); }} />
             <FormRow label="Status">
               <select className="a-input" value={sel.status} disabled={busy} onChange={(e) => patch({ status: e.target.value })}>{STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select>
             </FormRow>
@@ -227,8 +231,8 @@ export function Messages() {
   const [open, setOpen] = useState(null);
   const [del, setDel] = useState(null);
   const [note, setNote] = useState('');
-  const act = async (m, body) => { try { await admin.patch(`/messages/${m._id}`, body); list.reload(); } catch (e) { toast(e.message, 'error'); } };
-  const update = async (m, body) => { try { const d = await admin.patch(`/messages/${m._id}`, body); setOpen(d.item); list.reload(); } catch (e) { toast(e.message, 'error'); } };
+  const act = async (m, body) => { try { await admin.patch(`/messages/${m._id}`, body); list.reload(); refreshNotifications(); } catch (e) { toast(e.message, 'error'); } };
+  const update = async (m, body) => { try { const d = await admin.patch(`/messages/${m._id}`, body); setOpen(d.item); list.reload(); refreshNotifications(); } catch (e) { toast(e.message, 'error'); } };
   const view = (m) => { setOpen(m); setNote(''); if (!m.isRead) act(m, { isRead: true }); };
   const remove = async () => { try { await admin.del(`/messages/${del._id}`); toast('Deleted'); setDel(null); setOpen(null); list.reload(); } catch (e) { toast(e.message, 'error'); } };
   const items = list.data?.items || [];

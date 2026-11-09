@@ -137,3 +137,23 @@ test('public responses never expose enquiry data or private fields', async () =>
   const s = await t.call('/api/settings/public', { token: null });
   assert.ok(!/passwordHash|SECRET|smtp/i.test(s.text));
 });
+
+test('notifications count unread enquiries and messages; opening (marking read) removes them', async () => {
+  const before = (await t.call('/api/admin/notifications')).json;
+  const r = await post(se({ email: 'notif@example.com', name: 'Notif' }));
+  const c = await t.call('/api/contact', { method: 'POST', token: null, body: { name: 'Notif', email: 'notif@example.com', consent: true, message: 'Is this available this week?' } });
+  assert.equal(c.status, 201);
+  const mid = (await t.call('/api/admin/notifications')).json;
+  assert.equal(mid.enquiries, before.enquiries + 1);
+  assert.equal(mid.messages, before.messages + 1);
+  assert.equal(mid.total, mid.enquiries + mid.messages);
+  assert.ok(mid.latest.some((x) => x.kind === 'enquiry' && x.reference === r.json.reference));
+  const enq = await t.models.Enquiry.findOne({ reference: r.json.reference }).lean();
+  const msg = await t.models.ContactMessage.findOne({ reference: c.json.reference }).lean();
+  assert.equal((await t.call(`/api/admin/enquiries/${enq._id}`, { method: 'PATCH', body: { isRead: true } })).status, 200);
+  assert.equal((await t.call(`/api/admin/messages/${msg._id}`, { method: 'PATCH', body: { isRead: true } })).status, 200);
+  const after = (await t.call('/api/admin/notifications')).json;
+  assert.equal(after.enquiries, before.enquiries);
+  assert.equal(after.messages, before.messages);
+  assert.equal((await t.call('/api/admin/notifications', { token: null })).status, 401);
+});

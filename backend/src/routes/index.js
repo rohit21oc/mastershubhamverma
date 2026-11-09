@@ -45,6 +45,7 @@ a.post('/change-password', requireAdmin, validate(auth.changePwSchema), auth.cha
 // everything below needs a logged-in admin (checked on the server)
 adminRouter.use(requireAdmin);
 adminRouter.get('/dashboard', adm.dashboard);
+adminRouter.get('/notifications', adm.notifications);
 
 const mount = (path, c, schema, Model) => {
   const r = Router();

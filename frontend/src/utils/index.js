@@ -39,3 +39,6 @@ export function useDebounced(value, ms = 350) {
   }, [value, ms]);
   return v;
 }
+
+/** Ask the admin layout to re-fetch the unread counters (bell icon and menu badges). */
+export const refreshNotifications = () => window.dispatchEvent(new Event('admin:notifications'));

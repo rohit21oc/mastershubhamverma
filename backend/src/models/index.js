@@ -163,6 +163,7 @@ export const Enquiry = model(
       notes: [{ text: String, by: String, at: { type: Date, default: Date.now }, _id: false }],
       emails: emailLog, // confirmation / owner alert / replies, with delivery result
       consentAt: Date,
+      isRead: { type: Boolean, default: false }, // new enquiries are unread until an admin opens them (older records have no flag and are not counted)
     },
     opts
   ),
