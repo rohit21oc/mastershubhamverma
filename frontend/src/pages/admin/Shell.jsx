@@ -1,10 +1,11 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  LayoutDashboard, Home, Info, Package, Tags, Layers, FolderKanban, Images, FolderOpen, Inbox, Mail, HelpCircle, Phone, PanelTop, Search, UserCog, Menu, X, LogOut, ExternalLink, ShieldCheck, Hammer, MessageSquareQuote, Users, FileText,
+  Bell, LayoutDashboard, Home, Info, Package, Tags, Layers, FolderKanban, Images, FolderOpen, Inbox, Mail, HelpCircle, Phone, PanelTop, Search, UserCog, Menu, X, LogOut, ExternalLink, ShieldCheck, Hammer, MessageSquareQuote, Users, FileText,
 } from 'lucide-react';
 import { useAuth, useToast, useSettings } from '../../context';
-import { api, request } from '../../services/api';
+import { api, request, admin as adminApi } from '../../services/api';
+import { dateFmt } from '../../utils';
 import { Spinner } from '../../components/ui';
 import ErrorBoundary from '../../components/ErrorBoundary';
 import { FormRow, PasswordInput } from './kit';
@@ -19,13 +20,74 @@ const NAV = [
   ['/admin/account', 'Account Settings', UserCog],
 ];
 
+/** Unread enquiries + messages for the bell icon and the menu badges. Polls while the tab is visible. */
+function useNotifications(enabled, pathname) {
+  const [n, setN] = useState({ enquiries: 0, messages: 0, total: 0, latest: [] });
+  const load = () => adminApi.get('/notifications').then(setN).catch(() => {});
+  useEffect(() => {
+    if (!enabled) return undefined;
+    load();
+    const tick = () => { if (!document.hidden) load(); };
+    const id = setInterval(tick, 30000);
+    window.addEventListener('admin:notifications', load);
+    window.addEventListener('focus', tick);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(id); window.removeEventListener('admin:notifications', load); window.removeEventListener('focus', tick); document.removeEventListener('visibilitychange', tick); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled]);
+  useEffect(() => { if (enabled) load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [pathname]);
+  return n;
+}
+
+const Count = ({ n, className = '' }) => (n > 0 ? <span className={`grid h-5 min-w-[20px] place-items-center rounded-full bg-red-600 px-1.5 text-[11px] font-bold leading-none text-white ${className}`} aria-label={`${n} unread`}>{n > 99 ? '99+' : n}</span> : null);
+
+function Bell_({ n }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', away); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const to = (i) => (i.kind === 'enquiry' ? '/admin/enquiries' : '/admin/messages');
+  return (
+    <div className="relative" ref={ref}>
+      <button className="relative grid h-10 w-10 place-items-center rounded-lg hover:bg-stone-100" onClick={() => setOpen(!open)} aria-label={n.total ? `Notifications, ${n.total} unread` : 'Notifications'} aria-expanded={open}>
+        <Bell size={20} />
+        {n.total > 0 && <Count n={n.total} className="absolute -right-0.5 -top-0.5 ring-2 ring-white" />}
+      </button>
+      {open && (
+        <div className="absolute right-0 z-50 mt-2 w-[min(92vw,22rem)] overflow-hidden rounded-xl border border-stone-200 bg-white shadow-xl">
+          <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3"><p className="text-sm font-semibold">Notifications</p><p className="text-xs text-stone-500">{n.total ? `${n.total} unread` : 'All caught up'}</p></div>
+          <div className="max-h-[60vh] overflow-y-auto">
+            {n.latest.length ? n.latest.map((i) => (
+              <Link key={`${i.kind}${i.id}`} to={to(i)} onClick={() => setOpen(false)} className="flex gap-3 border-b border-stone-100 px-4 py-3 hover:bg-stone-50">
+                <span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full ${i.kind === 'enquiry' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}`}>{i.kind === 'enquiry' ? <Inbox size={15} /> : <Mail size={15} />}</span>
+                <span className="min-w-0 text-sm"><span className="block truncate font-medium">{i.kind === 'enquiry' ? 'New enquiry' : 'New message'} · {i.title}</span><span className="block truncate text-xs text-stone-500">{i.detail}</span><span className="text-[11px] text-stone-400">{dateFmt(i.at)}</span></span>
+              </Link>
+            )) : <p className="px-4 py-8 text-center text-sm text-stone-500">No new enquiries or messages.</p>}
+          </div>
+          <div className="grid grid-cols-2 divide-x divide-stone-100 border-t border-stone-100 text-sm">
+            <Link to="/admin/enquiries" onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 py-3 hover:bg-stone-50">Enquiries <Count n={n.enquiries} /></Link>
+            <Link to="/admin/messages" onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 py-3 hover:bg-stone-50">Messages <Count n={n.messages} /></Link>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function AdminLayout() {
   const { admin, ready, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const loc = useLocation();
+  const notes = useNotifications(Boolean(admin), loc.pathname);
   // warm the other admin chunks so menu clicks open instantly
   useEffect(() => { const t = setTimeout(() => { import('./Ops.jsx'); import('./Resources.jsx'); import('./Content.jsx'); }, 300); return () => clearTimeout(t); }, []);
-  useEffect(() => { setOpen(false); document.title = 'Admin | MasterShubhamVerma'; }, [loc.pathname]);
+  useEffect(() => { setOpen(false); }, [loc.pathname]);
+  useEffect(() => { document.title = `${notes.total ? `(${notes.total}) ` : ''}Admin | MasterShubhamVerma`; }, [notes.total, loc.pathname]);
   useEffect(() => { // the admin area must never appear in Google
     const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex, nofollow'; document.head.appendChild(m);
     return () => m.remove();
@@ -39,7 +101,8 @@ export function AdminLayout() {
       <div className="flex-1 overflow-y-auto px-3 pb-4">
         {NAV.map(([to, label, Icon]) => (
           <NavLink key={to} to={to} className={({ isActive }) => `mb-0.5 flex min-h-[40px] items-center gap-3 rounded-lg px-3 text-sm transition-colors ${isActive ? 'bg-white/10 text-gold' : 'text-white/75 hover:bg-white/5 hover:text-white'}`}>
-            <Icon size={17} />{label}
+            <Icon size={17} /><span className="flex-1">{label}</span>
+            {to === '/admin/enquiries' && <Count n={notes.enquiries} />}{to === '/admin/messages' && <Count n={notes.messages} />}
           </NavLink>
         ))}
       </div>
@@ -60,6 +123,7 @@ export function AdminLayout() {
           <button className="grid h-10 w-10 place-items-center lg:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">{open ? <X /> : <Menu />}</button>
           <span className="hidden text-sm text-stone-500 lg:block">Signed in as {admin.email}</span>
           <div className="flex items-center gap-2">
+            <Bell_ n={notes} />
             <a href="/" target="_blank" rel="noreferrer" className="a-btn-ghost"><ExternalLink size={16} /><span className="hidden sm:inline">View site</span></a>
             <button className="a-btn-ghost" onClick={logout}><LogOut size={16} /><span className="hidden sm:inline">Sign out</span></button>
           </div>

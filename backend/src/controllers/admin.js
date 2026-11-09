@@ -164,6 +164,7 @@ export const reorder = (Model) =>
 export const enquiryPatchSchema = z.object({
   status: z.enum(ENQUIRY_STATUSES).optional(),
   note: str.max(2000).optional(),
+  isRead: z.boolean().optional(),
 });
 
 export const listEnquiries = asyncHandler(async (req, res) => {
@@ -201,7 +202,8 @@ export const getEnquiry = asyncHandler(async (req, res) => {
 export const patchEnquiry = asyncHandler(async (req, res) => {
   const e = await Enquiry.findById(req.params.id);
   if (!e) throw new HttpError(404, 'Enquiry not found');
-  const { status, note } = req.body;
+  const { status, note, isRead } = req.body;
+  if (typeof isRead === 'boolean') e.isRead = isRead;
   if (status && status !== e.status) {
     await audit(req, 'STATUS', 'Enquiry', e._id, `${e.status} → ${status}`);
     e.status = status;
@@ -265,7 +267,7 @@ export const replyTo = (collection) => asyncHandler(async (req, res) => {
   const r = await sendReply(kind, doc, req.body, req.admin.email);
   if (!r.ok) throw new HttpError(502, `Email was not sent: ${r.error}`);
   if (kind === 'message') await ContactMessage.updateOne({ _id: doc._id }, { isRead: true, ...(doc.status === 'NEW' ? { status: 'CONTACTED' } : {}) });
-  else if (doc.status === 'NEW') await Enquiry.updateOne({ _id: doc._id }, { status: 'CONTACTED' });
+  else await Enquiry.updateOne({ _id: doc._id }, { isRead: true, ...(doc.status === 'NEW' ? { status: 'CONTACTED' } : {}) });
   await audit(req, 'EMAIL_REPLY', kind === 'message' ? 'ContactMessage' : 'Enquiry', doc._id, doc.reference);
   res.json({ item: await Model.findById(doc._id).lean() });
 });
@@ -464,4 +466,22 @@ export const dashboard = asyncHandler(async (_req, res) => {
     counts: { totalProducts, activeProducts, totalServices, totalProjects, totalGallery, newEnquiries, pendingEnquiries, totalMessages },
     recentEnquiries, recentProducts, recentActivity,
   });
+});
+
+/* ---------- notifications: unread counts + the latest unread items (bell icon and menu counters) ---------- */
+export const notifications = asyncHandler(async (_req, res) => {
+  const unreadEnq = { isRead: false };
+  const unreadMsg = { isRead: false, isArchived: false };
+  const [enquiries, messages, e, m] = await Promise.all([
+    Enquiry.countDocuments(unreadEnq),
+    ContactMessage.countDocuments(unreadMsg),
+    Enquiry.find(unreadEnq).sort({ createdAt: -1 }).limit(6).select('name itemName type reference createdAt').lean(),
+    ContactMessage.find(unreadMsg).sort({ createdAt: -1 }).limit(6).select('name subject reference createdAt').lean(),
+  ]);
+  const latest = [
+    ...e.map((x) => ({ kind: 'enquiry', id: String(x._id), title: x.name, detail: x.itemName || x.type, reference: x.reference, at: x.createdAt })),
+    ...m.map((x) => ({ kind: 'message', id: String(x._id), title: x.name, detail: x.subject || 'New message', reference: x.reference, at: x.createdAt })),
+  ].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 8);
+  res.set('Cache-Control', 'no-store');
+  res.json({ enquiries, messages, total: enquiries + messages, latest });
 });
