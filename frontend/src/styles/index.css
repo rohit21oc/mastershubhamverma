@@ -1,3 +1,5 @@
+/* The display serifs have a very decorative ampersand. Use a plain, classic "&" from a system serif instead; only that one character is affected. */
+@font-face { font-family: 'Amp'; src: local('Georgia'), local('Times New Roman'), local('Noto Serif'), local('Liberation Serif'), local('DejaVu Serif'); unicode-range: U+0026; }
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -39,7 +41,7 @@
   /* 44px minimum touch targets for header and footer links */
   :where(.site header a, .site footer a, .site .tap) { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
   .site footer ul { margin: 0; }
-  .site h1, .site h2, .site h3, .site h4 { font-family: 'Brygada 1918', 'Playfair Display', Georgia, serif; text-transform: uppercase; letter-spacing: 0.02em; font-weight: 500; line-height: 1.08; }
+  .site h1, .site h2, .site h3, .site h4 { font-family: 'Amp', 'Brygada 1918', 'Playfair Display', Georgia, serif; text-transform: uppercase; letter-spacing: 0.02em; font-weight: 500; line-height: 1.08; }
   .site .eyebrow { font-family: 'TikTok Sans', Inter, sans-serif; font-weight: 800; letter-spacing: 0.22em; color: #9A5A42; }
   .site .on-dark .eyebrow, .site .eyebrow.on-dark { color: #C6A36B; }
   .wordmark { font-family: 'TikTok Sans', Inter, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.2em; font-stretch: 125%; }
@@ -48,7 +50,7 @@
   .on-dark .hair, .hair-dark { border-color: rgb(243 235 221 / 0.2); }
   .sec-dark { @apply bg-choc text-canvas; }
   .sec-dark h1, .sec-dark h2, .sec-dark h3 { color: #F3EBDD; }
-  .price { font-family: 'Brygada 1918', Georgia, serif; text-transform: uppercase; letter-spacing: 0.04em; }
+  .price { font-family: 'Amp', 'Brygada 1918', Georgia, serif; text-transform: uppercase; letter-spacing: 0.04em; }
   .link-line { background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat; transition: background-size .35s ease; }
   .link-line:hover, a:hover > .link-line, button:hover > .link-line { background-size: 100% 1px; }
   .site .btn { border-radius: 0; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; font-size: 12px; }
