@@ -4,6 +4,7 @@ import { admin } from '../../services/api';
 import { useToast, useAuth } from '../../context';
 import { Spinner } from '../../components/ui';
 import { useFetch } from '../../utils';
+import { DEFAULT_POLICY } from '../Policies';
 import { PageTitle, FormRow, Check, ImageField, TagsField, PasswordInput } from './kit';
 
 const get = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
@@ -62,7 +63,7 @@ const embedSrc = (v) => (v.match(/src=["']([^"']+)["']/)?.[1] || v).trim();
 export function ContactInfo() {
   const d = useDoc('/settings', 'settings');
   return (
-    <Shell d={d} title="Contact information" sub="Shown on the Contact page, footer and WhatsApp button." onSave={() => d.save((x) => ({ contact: x.contact || {}, social: x.social || {} }))}>
+    <Shell d={d} title="Contact information" sub="Shown on the Contact page, footer and WhatsApp button." onSave={() => d.save((x) => ({ contact: x.contact || {}, social: x.social || {}, notifications: x.notifications || {} }))}>
       <FormRow label="Phone numbers"><TagsField value={d.doc?.contact?.phones || []} onChange={(v) => d.set('contact.phones', v)} placeholder="Add a number and press Enter" /></FormRow>
       <T d={d} p="contact.whatsapp" label="WhatsApp number" hint="With country code, e.g. 919876543210" />
       <T d={d} p="contact.email" label="Email" type="email" />
@@ -72,6 +73,10 @@ export function ContactInfo() {
       <FormRow label="Google Maps embed (optional)" hint="Google Maps → Share → Embed a map → copy HTML. Paste the whole thing here; we pick out the link.">
         <textarea className="a-input" rows={2} value={d.doc?.contact?.mapsEmbedUrl || ''} onChange={(e) => d.set('contact.mapsEmbedUrl', embedSrc(e.target.value))} />
       </FormRow>
+      <h2 className="border-t border-stone-200 pt-5 font-serif text-lg">Emails to customers</h2>
+      <p className="-mt-2 text-sm text-stone-500">When someone sends an enquiry or message, they get an automatic confirmation email and you get an alert at your business email. Sending is done through Brevo (set up in the server settings). Each email's result is shown on the enquiry or message.</p>
+      <Check label="Send an automatic confirmation email to customers" checked={d.doc?.notifications?.autoReply !== false} onChange={(v) => d.set('notifications.autoReply', v)} />
+      <T d={d} p="notifications.signature" label="Email sign-off" hint="Shown at the end of your replies, e.g. Shubham Verma, MasterShubhamVerma" />
       <h2 className="pt-2 font-serif text-lg">Social media</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         {['instagram', 'facebook', 'youtube', 'pinterest'].map((s) => <T key={s} d={d} p={`social.${s}`} label={s[0].toUpperCase() + s.slice(1)} />)}
@@ -155,15 +160,59 @@ export function HeaderFooter() {
 const PAGES = [['about', 'About'], ['shattered-glass-art', 'Shattered Glass Art'], ['handlooms-handicrafts', 'Handlooms & Handicrafts'], ['interiors', 'Interiors & Decor'], ['contact', 'Contact']];
 export function SeoAdmin() {
   const d = useDoc('/settings', 'settings');
+  const toast = useToast();
+  const base = (d.doc?.seo?.canonicalBase || '').trim().replace(/\/+$/, '');
+  const copy = async (v) => { try { await navigator.clipboard.writeText(v); toast('Copied'); } catch { toast('Copy failed, select the text and copy it', 'error'); } };
   return (
-    <Shell d={d} title="SEO settings" sub="Plain text only. Scripts are not allowed." onSave={() => d.save((x) => ({ seo: x.seo || {} }))}>
+    <Shell d={d} title="SEO & website address" sub="Your domain and how Google sees your site. Plain text only. Scripts are not allowed." onSave={() => d.save((x) => ({ seo: x.seo || {} }))}>
+      <div className="rounded-xl border border-gold/40 bg-amber-50/50 p-4 space-y-3">
+        <h2 className="font-serif text-lg">Website address (domain)</h2>
+        <T d={d} p="seo.canonicalBase" label="Your website address" hint="e.g. https://www.yourdomain.com — enter it once and press Save. It is used for the sitemap, Google links, social sharing and links in emails." />
+        {base ? (
+          <div className="space-y-2 text-sm">
+            <p className="text-stone-600">After saving, your site files for Google are:</p>
+            {[`${base}/sitemap.xml`, `${base}/robots.txt`].map((u) => (
+              <div key={u} className="flex flex-wrap items-center gap-2"><code className="break-all rounded bg-white px-2 py-1">{u}</code><button type="button" className="a-btn-ghost" onClick={() => copy(u)}>Copy</button><a className="a-btn-ghost" href={u} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Open</a></div>
+            ))}
+          </div>
+        ) : <p className="text-sm text-amber-800">No address saved yet. Until you add one, the sitemap uses the server’s default address.</p>}
+        <details className="text-sm text-stone-600">
+          <summary className="cursor-pointer font-medium text-stone-700">How to add the site to Google Search Console</summary>
+          <ol className="mt-2 list-decimal space-y-1.5 pl-5">
+            <li>Open <a className="text-gold underline" href="https://search.google.com/search-console" target="_blank" rel="noreferrer">search.google.com/search-console</a> and sign in with your Google account.</li>
+            <li>Choose <b>Add property</b>. “Domain” with a DNS record is the most reliable. “URL prefix” also works: enter the address above exactly.</li>
+            <li>Verify ownership. For URL prefix with the HTML tag option, copy only the <code>content</code> value Google gives you and ask your developer to set it as <code>VITE_GOOGLE_SITE_VERIFICATION</code> on the website host, then redeploy.</li>
+            <li>Go to <b>Sitemaps</b>, enter <code>sitemap.xml</code> and submit.</li>
+            <li>Google takes a few days to list a new site. Use <b>URL inspection → Request indexing</b> on the home page to speed it up.</li>
+          </ol>
+          <p className="mt-2">If you move to a new domain, also add it to <code>FRONTEND_URL</code> on the server so the admin keeps working.</p>
+        </details>
+      </div>
       <h2 className="font-serif text-lg">Homepage</h2>
-      <T d={d} p="seo.home.title" label="Title" /><T d={d} p="seo.home.description" label="Meta description" rows={2} />
+      <T d={d} p="seo.home.title" label="Title" hint="About 50–60 characters. Shown as the blue link in Google." /><T d={d} p="seo.home.description" label="Meta description" rows={2} hint="About 150 characters. Shown under the link." />
       <FormRow label="Social sharing image"><ImageField value={d.doc?.seo?.home?.ogImage} onChange={(v) => d.set('seo.home.ogImage', v)} folder="branding" /></FormRow>
-      <T d={d} p="seo.canonicalBase" label="Canonical site URL" hint="e.g. https://www.yourdomain.com" />
       {PAGES.map(([k, l]) => (
         <div key={k} className="space-y-3 border-t border-stone-200 pt-4"><h3 className="font-serif text-lg">{l}</h3>
           <T d={d} p={`seo.pages.${k}.title`} label="Title" /><T d={d} p={`seo.pages.${k}.description`} label="Meta description" rows={2} /></div>
+      ))}
+    </Shell>
+  );
+}
+
+/* ---------- Privacy & cookie policy ---------- */
+export function PoliciesAdmin() {
+  const d = useDoc('/settings', 'settings');
+  const brand = d.doc?.brandName || 'MasterShubhamVerma';
+  return (
+    <Shell d={d} title="Privacy & cookie policy" sub="Shown at /privacy-policy and /cookie-policy and linked in the footer." onSave={() => d.save((x) => ({ policies: { privacy: x.policies?.privacy || '', cookies: x.policies?.cookies || '' } }))}>
+      <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Leave a box empty to show the standard text. The standard text is a general starting point; please have it checked by a legal adviser for your business.</p>
+      {[['privacy', 'Privacy Policy'], ['cookies', 'Cookie Policy']].map(([k, l]) => (
+        <div key={k} className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-serif text-lg">{l}</h2>
+            <button type="button" className="a-btn-ghost" onClick={() => d.set(`policies.${k}`, DEFAULT_POLICY[k].replaceAll('{BRAND}', brand).replaceAll('{EMAIL}', d.doc?.contact?.email || 'your email'))}>Load standard text to edit</button></div>
+          <textarea className="a-input font-mono text-xs" rows={16} value={d.doc?.policies?.[k] || ''} onChange={(e) => d.set(`policies.${k}`, e.target.value)} placeholder="Empty = standard text is shown" />
+          <p className="text-xs text-stone-500">A blank line starts a new paragraph. A line starting with “## ” becomes a heading. A line starting with “- ” becomes a bullet.</p>
+        </div>
       ))}
     </Shell>
   );

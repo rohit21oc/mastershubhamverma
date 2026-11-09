@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
-import { SettingsProvider, ToastProvider, AuthProvider } from './context';
+import { SettingsProvider, ToastProvider, AuthProvider, ConsentProvider } from './context';
 import PublicLayout from './layouts/PublicLayout';
 import { Spinner } from './components/ui';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -20,7 +20,8 @@ const Collection = lazy(() => import('./pages/Catalogue').then((m) => ({ default
 const Faq = lazy(() => import('./pages/Misc').then((m) => ({ default: m.Faq })));
 const Gallery = lazy(() => import('./pages/Misc').then((m) => ({ default: m.Gallery })));
 const Contact = lazy(() => import('./pages/Misc').then((m) => ({ default: m.Contact })));
-const Privacy = lazy(() => import('./pages/Misc').then((m) => ({ default: m.Privacy })));
+const Privacy = lazy(() => import('./pages/Policies').then((m) => ({ default: m.Privacy })));
+const CookiePolicy = lazy(() => import('./pages/Policies').then((m) => ({ default: m.CookiePolicy })));
 
 const loaders = {
   Shell: () => import('./pages/admin/Shell.jsx'),
@@ -37,6 +38,7 @@ const Dashboard = lz('Ops', 'Dashboard');
 const Enquiries = lz('Ops', 'Enquiries');
 const Messages = lz('Ops', 'Messages');
 const Media = lz('Ops', 'Media');
+const Customers = lz('Ops', 'Customers');
 const Products = lz('Resources', 'Products');
 const Categories = lz('Resources', 'Categories');
 const Services = lz('Resources', 'Services');
@@ -50,6 +52,7 @@ const AboutAdmin = lz('Content', 'AboutAdmin');
 const ContactInfo = lz('Content', 'ContactInfo');
 const HeaderFooter = lz('Content', 'HeaderFooter');
 const SeoAdmin = lz('Content', 'SeoAdmin');
+const PoliciesAdmin = lz('Content', 'PoliciesAdmin');
 const Account = lz('Content', 'Account');
 
 const Fallback = () => <div className="grid min-h-[50vh] place-items-center"><Spinner /></div>;
@@ -59,6 +62,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <ToastProvider>
         <SettingsProvider>
+          <ConsentProvider>
           <AuthProvider>
             <ErrorBoundary>
             <Suspense fallback={<Fallback />}>
@@ -79,6 +83,7 @@ export default function App() {
                   <Route path="contact" element={<Contact />} />
                   <Route path="faq" element={<Faq />} />
                   <Route path="privacy-policy" element={<Privacy />} />
+                  <Route path="cookie-policy" element={<CookiePolicy />} />
                   <Route path="*" element={<NotFound />} />
                 </Route>
 
@@ -97,6 +102,7 @@ export default function App() {
                   <Route path="gallery" element={<GalleryAdmin />} />
                   <Route path="media" element={<Media />} />
                   <Route path="enquiries" element={<Enquiries />} />
+                  <Route path="customers" element={<Customers />} />
                   <Route path="messages" element={<Messages />} />
                   <Route path="faq" element={<Faqs />} />
                   <Route path="artisans" element={<Artisans />} />
@@ -104,12 +110,14 @@ export default function App() {
                   <Route path="contact-info" element={<ContactInfo />} />
                   <Route path="header-footer" element={<HeaderFooter />} />
                   <Route path="seo" element={<SeoAdmin />} />
+                  <Route path="policies" element={<PoliciesAdmin />} />
                   <Route path="account" element={<Account />} />
                 </Route>
               </Routes>
             </Suspense>
             </ErrorBoundary>
           </AuthProvider>
+          </ConsentProvider>
         </SettingsProvider>
       </ToastProvider>
     </MotionConfig>

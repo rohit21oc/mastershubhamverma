@@ -16,6 +16,20 @@ export function SettingsProvider({ children }) {
   return <SettingsCtx.Provider value={state}>{children}</SettingsCtx.Provider>;
 }
 
+/* ---------- cookie / third-party consent ---------- */
+// choice: null (not asked yet) | 'all' | 'essential'. Stored only in this browser. Essential cookies never need consent.
+const KEY = 'msv_cookie_choice';
+const ConsentCtx = createContext({ choice: null, set: () => {}, reopen: () => {}, open: false });
+export const useConsent = () => useContext(ConsentCtx);
+
+export function ConsentProvider({ children }) {
+  const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const [choice, setChoice] = useState(read);
+  const [open, setOpen] = useState(() => !read());
+  const set = (c) => { try { localStorage.setItem(KEY, c); } catch { /* private mode: remembered for this visit only */ } setChoice(c); setOpen(false); };
+  return <ConsentCtx.Provider value={{ choice, set, open, reopen: () => setOpen(true), close: () => setOpen(false) }}>{children}</ConsentCtx.Provider>;
+}
+
 /* ---------- toasts ---------- */
 const ToastCtx = createContext(() => {});
 export const useToast = () => useContext(ToastCtx);
@@ -57,8 +71,8 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('msv:logout', onLogout);
   }, []);
 
-  const login = async (email, password) => {
-    const d = await request('/admin/auth/login', { method: 'POST', body: { email, password } });
+  const login = async (email, password, remember = false) => {
+    const d = await request('/admin/auth/login', { method: 'POST', body: { email, password, remember } });
     setToken(d.accessToken);
     setAdmin(d.admin);
   };

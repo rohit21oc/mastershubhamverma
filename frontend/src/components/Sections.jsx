@@ -1,11 +1,27 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useConsent } from '../context';
 import { MapPin, Clock, Phone, ArrowRight } from 'lucide-react';
 import { Img } from './ui';
 
-/** Google Maps iframe, only for a real Google Maps embed URL. */
-export function MapEmbed({ url, className = 'h-80' }) {
+/** Google Maps iframe, only for a real Google Maps embed URL. Google can set cookies, so it loads after the visitor agrees. */
+export function MapEmbed({ url, openUrl, className = 'h-80' }) {
+  const { choice } = useConsent();
+  const [clicked, setClicked] = useState(false);
   if (!url?.startsWith('https://www.google.com/maps/embed')) return null;
-  return <iframe title="Map" src={url} loading="lazy" className={`w-full border-0 ${className}`} referrerPolicy="no-referrer-when-downgrade" />;
+  if (choice === 'all' || clicked) return <iframe title="Map" src={url} loading="lazy" className={`w-full border-0 ${className}`} referrerPolicy="no-referrer-when-downgrade" />;
+  return (
+    <div className={`grid w-full place-items-center bg-sand/60 p-6 text-center ${className}`}>
+      <div className="max-w-sm">
+        <MapPin className="mx-auto text-terra" size={28} />
+        <p className="mt-3 text-sm text-choc/75">The map is provided by Google, which may set cookies. It loads only if you allow it.</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-3">
+          <button type="button" onClick={() => setClicked(true)} className="btn-dark !min-h-[44px]">Load map</button>
+          {openUrl && <a href={openUrl} target="_blank" rel="noopener noreferrer" className="link-line tap text-xs font-extrabold uppercase tracking-[0.16em]">Open in Google Maps</a>}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /** Thin bar above the header: address + opening hours + phone, all from Admin > Contact information. */

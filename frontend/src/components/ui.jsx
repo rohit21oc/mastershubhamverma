@@ -22,12 +22,19 @@ export function Seo({ title, description, image, path }) {
     set('meta[property="og:title"]', 'property', 'og:title', full);
     set('meta[property="og:description"]', 'property', 'og:description', description);
     set('meta[property="og:image"]', 'property', 'og:image', image);
-    set('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
-    const base = settings.seo?.canonicalBase || import.meta.env.VITE_SITE_URL;
+    set('meta[name="twitter:card"]', 'name', 'twitter:card', image ? 'summary_large_image' : 'summary');
+    set('meta[name="twitter:title"]', 'name', 'twitter:title', full);
+    set('meta[name="twitter:description"]', 'name', 'twitter:description', description);
+    set('meta[property="og:type"]', 'property', 'og:type', 'website');
+    set('meta[property="og:site_name"]', 'property', 'og:site_name', brand);
+    // The domain saved in Admin > SEO wins; before it is set, fall back to the build setting, then the address being visited.
+    const base = settings.seo?.canonicalBase || import.meta.env.VITE_SITE_URL || window.location.origin;
     if (base && path !== undefined) {
+      const url = base.replace(/\/$/, '') + (path === '/' ? '' : path);
       let link = document.head.querySelector('link[rel="canonical"]');
       if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
-      link.href = base.replace(/\/$/, '') + path;
+      link.href = url;
+      set('meta[property="og:url"]', 'property', 'og:url', url);
     }
   }, [title, description, image, path, brand, settings.seo?.canonicalBase]);
   return null;

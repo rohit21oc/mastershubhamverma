@@ -280,7 +280,7 @@ export default function Home() {
               {c.openingHours && <p className="mt-3 whitespace-pre-line text-sm text-canvas/65">{c.openingHours}</p>}
               {(c.phones?.[0] || c.email) && <p className="mt-3 text-sm text-canvas/85">{[c.phones?.[0], c.email].filter(Boolean).join('  ·  ')}</p>}
               {!c.address && !c.phones?.length && !c.email && <p className="text-sm text-canvas/60">Contact details will appear here once added in the admin panel.</p>}
-              <MapEmbed url={c.mapsEmbedUrl} className="mt-8 h-56" />
+              <MapEmbed url={c.mapsEmbedUrl} openUrl={c.mapsUrl} className="mt-8 h-56" />
               {c.mapsUrl && <a href={c.mapsUrl} target="_blank" rel="noreferrer" className="btn-light mt-4">Get directions</a>}
             </div>
             <div className="bg-canvas p-6 text-choc sm:p-10"><ContactForm /></div>

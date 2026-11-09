@@ -49,7 +49,7 @@ test('access token: expired, tampered, wrong secret and deactivated admin are re
   await t.models.Admin.updateOne({ _id: payload.sub }, { isActive: true });
 });
 
-test('refresh rotates the token; reusing the old one is rejected and revokes the session', async () => {
+test('refresh rotates the token; the previous token only works inside the short grace window (two tabs)', async () => {
   const login = await t.call(`${A}/login`, { method: 'POST', token: null, body: { email: 'admin@test.com', password: 'Passw0rd!123' } });
   const c1 = refreshCookie(login);
   const r1 = await t.call(`${A}/refresh`, { method: 'POST', token: null, headers: { Cookie: c1 } });
@@ -57,12 +57,32 @@ test('refresh rotates the token; reusing the old one is rejected and revokes the
   assert.ok(r1.json.accessToken);
   const c2 = refreshCookie(r1);
   assert.notEqual(c1, c2);
-  const reuse = await t.call(`${A}/refresh`, { method: 'POST', token: null, headers: { Cookie: c1 } });
-  assert.equal(reuse.status, 401);
+  // a second tab still holding the old cookie must NOT be logged out
+  const second = await t.call(`${A}/refresh`, { method: 'POST', token: null, headers: { Cookie: c1 } });
+  assert.equal(second.status, 200);
   const after2 = await t.call(`${A}/refresh`, { method: 'POST', token: null, headers: { Cookie: c2 } });
-  assert.equal(after2.status, 401, 'reuse detection revokes the whole session');
+  assert.equal(after2.status, 200, 'the rotated session stays valid');
   assert.equal((await t.call(`${A}/refresh`, { method: 'POST', token: null })).status, 401);
   assert.equal((await t.call(`${A}/refresh`, { method: 'POST', token: null, headers: { Cookie: 'x=1' } })).status, 401);
+});
+
+test('signing in on a second device does not sign out the first', async () => {
+  const a = await t.call(`${A}/login`, { method: 'POST', token: null, body: { email: 'admin@test.com', password: 'Passw0rd!123' } });
+  const b = await t.call(`${A}/login`, { method: 'POST', token: null, body: { email: 'admin@test.com', password: 'Passw0rd!123' } });
+  assert.equal((await t.call(`${A}/refresh`, { method: 'POST', token: null, headers: { Cookie: refreshCookie(a) } })).status, 200);
+  assert.equal((await t.call(`${A}/refresh`, { method: 'POST', token: null, headers: { Cookie: refreshCookie(b) } })).status, 200);
+});
+
+test('"keep me signed in" sets a long persistent cookie; otherwise a session cookie', async () => {
+  const keep = await t.call(`${A}/login`, { method: 'POST', token: null, body: { email: 'admin@test.com', password: 'Passw0rd!123', remember: true } });
+  const ck = (keep.headers.getSetCookie() || [])[0];
+  assert.match(ck, /Max-Age=\d{7,}/i);
+  const plain = await t.call(`${A}/login`, { method: 'POST', token: null, body: { email: 'admin@test.com', password: 'Passw0rd!123' } });
+  assert.ok(!/Max-Age|Expires/i.test((plain.headers.getSetCookie() || [])[0]));
+  // the remembered session survives a refresh and keeps its long lifetime
+  const r = await t.call(`${A}/refresh`, { method: 'POST', token: null, headers: { Cookie: refreshCookie(keep) } });
+  assert.equal(r.status, 200);
+  assert.match((r.headers.getSetCookie() || [])[0], /Max-Age=\d{7,}/i);
 });
 
 test('logout invalidates the refresh token', async () => {

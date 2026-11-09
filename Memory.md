@@ -69,3 +69,13 @@ Run `npm run test:db` against an Atlas TEST cluster, fix any failures, real R2 u
 ## Homepage animation system (CSS-only)
 - Classes in `styles/index.css`: `title-reveal`, `reveal`, `reveal-side`, `reveal-right`, `stagger` (uses `--i`), `zoom-in`, `line-grow`, `pop`, `hero-exit`, `parallax`, `img-reveal`; hero plays `load-up`/`load-clip` once on load.
 - All gated by `@supports (animation-timeline: view())` and `prefers-reduced-motion: no-preference`; unsupported browsers or reduced-motion users see the final static state.
+
+## Brevo email, policies, keep-signed-in, SEO (branch feat/brevo-policies-seo)
+- Email: Brevo transactional API (`BREVO_API_KEY`, `EMAIL_FROM` = sender verified in Brevo, `EMAIL_FROM_NAME`, `NOTIFY_EMAIL` = owner alert address). SMTP stays as fallback. Every enquiry/message sends an instant auto-reply to the customer (toggle + signature in Admin → Contact info) and an alert to the owner. Result (SENT/FAILED/SKIPPED) is stored per record. Limit: 3 auto-replies/hour per email.
+- Admin: Enquiries and Messages show email log, "Reply by email", "Resend confirmation"; Messages have reference, status, notes; new Customers page (grouped by email/phone).
+- Email + privacy consent are now required on all public forms.
+- Policies: Admin → Privacy & Cookie Policy (blank = built-in default; review with a legal adviser). Cookie notice gates Google Maps until allowed.
+- Login: "Keep me signed in" = 180-day cookie renewed on each refresh; otherwise 12 h. Multi-device sessions (`Admin.sessions`, max 10, 60 s grace for two tabs).
+- SEO: set the domain in Admin → SEO & Website Address. It drives sitemap.xml, robots.txt, canonical, JSON-LD and email links. Search Console: set `VITE_GOOGLE_SITE_VERIFICATION` (HTML tag token) on the static site and redeploy. For a custom domain also set `FRONTEND_URL` and `COOKIE_SAMESITE=lax`.
+- render.yaml rewrites `/sitemap.xml` and `/robots.txt` to `https://msv-api.onrender.com` (host is an assumption; fix to the real API host).
+- Unverified: real Brevo send, DB integration tests, Render rewrites, iOS cookie persistence, Search Console acceptance.

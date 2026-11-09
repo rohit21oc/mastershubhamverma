@@ -24,17 +24,27 @@ async function raw(path, { method = 'GET', body, form, auth, signal } = {}) {
   return res;
 }
 
-async function tryRefresh() {
-  if (!refreshing) {
-    refreshing = raw('/admin/auth/refresh', { method: 'POST' })
-      .then(async (r) => {
-        if (!r.ok) return null;
-        const d = await r.json();
+// Only a real 401/403 means "not signed in". A sleeping Render API answers 502/503 or times out for up to a minute:
+// retry a few times instead of throwing a signed-in admin back to the login page.
+async function refreshOnce() {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      const r = await raw('/admin/auth/refresh', { method: 'POST' });
+      if (r.ok) {
+        const d = await r.json().catch(() => null); // HTML here = wrong VITE_API_URL, do not keep retrying
+        if (!d) return null;
         accessToken = d.accessToken;
         return d;
-      })
-      .finally(() => { refreshing = null; });
+      }
+      if (r.status === 401 || r.status === 403 || r.status === 429) return null;
+    } catch { /* network error: retry */ }
+    await new Promise((res) => setTimeout(res, 2500 * (attempt + 1)));
   }
+  return null;
+}
+
+async function tryRefresh() {
+  if (!refreshing) refreshing = refreshOnce().finally(() => { refreshing = null; });
   return refreshing;
 }
 export const restoreSession = tryRefresh;

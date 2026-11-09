@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  LayoutDashboard, Home, Info, Package, Tags, Layers, FolderKanban, Images, FolderOpen, Inbox, Mail, HelpCircle, Phone, PanelTop, Search, UserCog, Menu, X, LogOut, ExternalLink, ShieldCheck, Hammer, MessageSquareQuote,
+  LayoutDashboard, Home, Info, Package, Tags, Layers, FolderKanban, Images, FolderOpen, Inbox, Mail, HelpCircle, Phone, PanelTop, Search, UserCog, Menu, X, LogOut, ExternalLink, ShieldCheck, Hammer, MessageSquareQuote, Users, FileText,
 } from 'lucide-react';
 import { useAuth, useToast, useSettings } from '../../context';
 import { api, request } from '../../services/api';
@@ -14,8 +14,8 @@ const NAV = [
   ['/admin/products', 'Products', Package], ['/admin/categories', 'Categories', Tags], ['/admin/services', 'Services', Layers],
   ['/admin/projects', 'Projects', FolderKanban], ['/admin/gallery', 'Gallery', Images], ['/admin/media', 'Media Library', FolderOpen],
   ['/admin/artisans', 'Artisans', Hammer], ['/admin/testimonials', 'Testimonials', MessageSquareQuote],
-  ['/admin/enquiries', 'Enquiries', Inbox], ['/admin/messages', 'Contact Messages', Mail], ['/admin/faq', 'FAQ', HelpCircle],
-  ['/admin/contact-info', 'Contact Information', Phone], ['/admin/header-footer', 'Header & Footer', PanelTop], ['/admin/seo', 'SEO Settings', Search],
+  ['/admin/enquiries', 'Enquiries', Inbox], ['/admin/messages', 'Contact Messages', Mail], ['/admin/customers', 'Customers', Users], ['/admin/faq', 'FAQ', HelpCircle],
+  ['/admin/contact-info', 'Contact Information', Phone], ['/admin/header-footer', 'Header & Footer', PanelTop], ['/admin/seo', 'SEO & Website Address', Search], ['/admin/policies', 'Privacy & Cookie Policy', FileText],
   ['/admin/account', 'Account Settings', UserCog],
 ];
 
@@ -26,6 +26,10 @@ export function AdminLayout() {
   // warm the other admin chunks so menu clicks open instantly
   useEffect(() => { const t = setTimeout(() => { import('./Ops.jsx'); import('./Resources.jsx'); import('./Content.jsx'); }, 300); return () => clearTimeout(t); }, []);
   useEffect(() => { setOpen(false); document.title = 'Admin | MasterShubhamVerma'; }, [loc.pathname]);
+  useEffect(() => { // the admin area must never appear in Google
+    const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex, nofollow'; document.head.appendChild(m);
+    return () => m.remove();
+  }, []);
   if (!ready) return <div className="grid min-h-screen place-items-center bg-stone-50"><Spinner /></div>;
   if (!admin) return <Navigate to="/admin/login" replace state={{ from: loc.pathname }} />;
 
@@ -126,6 +130,7 @@ export function Login() {
   const nav = useNavigate();
   const { state } = useLocation();
   const [f, setF] = useState({ email: '', password: '' });
+  const [remember, setRemember] = useState(true);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => { document.title = 'Admin login'; }, []);
@@ -133,7 +138,7 @@ export function Login() {
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true); setErr('');
-    try { await login(f.email, f.password); nav(state?.from?.startsWith('/admin') ? state.from : '/admin/dashboard', { replace: true }); } catch (er) { setErr(er.message); }
+    try { await login(f.email, f.password, remember); nav(state?.from?.startsWith('/admin') ? state.from : '/admin/dashboard', { replace: true }); } catch (er) { setErr(er.message); }
     setBusy(false);
   };
   return (
@@ -141,6 +146,10 @@ export function Login() {
       <form onSubmit={submit} className="space-y-4">
         <FormRow label="Email"><input className="a-input" type="email" inputMode="email" autoComplete="username" required placeholder="you@example.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></FormRow>
         <FormRow label="Password"><PasswordInput required placeholder="Your password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></FormRow>
+        <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-sm text-stone-600">
+          <input type="checkbox" className="h-5 w-5 accent-[#8a6a3b]" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          <span>Keep me signed in<span className="block text-xs text-stone-400">Stay signed in on this device. Untick on a shared computer.</span></span>
+        </label>
         {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{err}</p>}
         <button className="a-btn-primary w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         <Link to="/admin/forgot-password" className="block text-center text-sm text-stone-500 hover:text-gold">Forgot password?</Link>

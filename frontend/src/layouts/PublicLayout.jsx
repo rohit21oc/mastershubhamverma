@@ -2,7 +2,8 @@ import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Menu, X, MessageCircle, Phone, Mail, MapPin, Clock, ArrowUp } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useSettings } from '../context';
+import { useSettings, useConsent } from '../context';
+import CookieNotice from '../components/CookieNotice';
 import { waLink, cx } from '../utils';
 import { InfoBar, MapEmbed } from '../components/Sections';
 import ErrorBoundary from '../components/ErrorBoundary';
@@ -31,6 +32,24 @@ function Brand({ settings, light }) {
 
 export default function PublicLayout() {
   const { settings } = useSettings();
+  const { reopen: reopenCookies } = useConsent();
+  // Organization data for Google (knowledge panel / rich results). Built only from what the owner entered in the admin.
+  useEffect(() => {
+    const c = settings.contact || {};
+    const base = (settings.seo?.canonicalBase || import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/$/, '');
+    const data = {
+      '@context': 'https://schema.org', '@type': 'LocalBusiness', name: settings.brandName || 'MasterShubhamVerma', url: base,
+      ...(settings.logo ? { logo: settings.logo, image: settings.logo } : {}),
+      ...(c.phones?.[0] ? { telephone: c.phones[0] } : {}), ...(c.email ? { email: c.email } : {}),
+      ...(c.address ? { address: { '@type': 'PostalAddress', streetAddress: c.address.replace(/\n/g, ', ') } } : {}),
+      ...(c.openingHours ? { openingHours: c.openingHours.split('\n')[0] } : {}),
+      sameAs: Object.values(settings.social || {}).filter((u) => /^https?:\/\//.test(u || '')),
+    };
+    let el = document.getElementById('ld-org');
+    if (!el) { el = document.createElement('script'); el.id = 'ld-org'; el.type = 'application/ld+json'; document.head.appendChild(el); }
+    el.textContent = JSON.stringify(data).replace(/</g, '\\u003c');
+    return () => el.remove();
+  }, [settings]);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
@@ -137,6 +156,8 @@ export default function PublicLayout() {
               <li><Link className="hover:text-gold" to="/contact">Contact</Link></li>
               <li><Link className="hover:text-gold" to="/faq">FAQ</Link></li>
               <li><Link className="hover:text-gold" to="/privacy-policy">Privacy Policy</Link></li>
+              <li><Link className="hover:text-gold" to="/cookie-policy">Cookie Policy</Link></li>
+              <li><button type="button" onClick={reopenCookies} className="tap hover:text-gold">Cookie settings</button></li>
             </ul>
           </div>
           <div>
@@ -148,7 +169,7 @@ export default function PublicLayout() {
               {c.email && <li><a href={`mailto:${c.email}`} className="flex items-center gap-2 break-all hover:text-gold"><Mail size={16} className="shrink-0 text-gold" /> {c.email}</a></li>}
               {!c.phones?.length && !c.email && !c.address && <li className="text-white/60">Contact details coming soon.</li>}
             </ul>
-            <MapEmbed url={c.mapsEmbedUrl} className="mt-5 h-36 grayscale" />
+            <MapEmbed url={c.mapsEmbedUrl} openUrl={c.mapsUrl} className="mt-5 h-36 grayscale" />
           </div>
         </div>
         <div className="border-t border-white/10 py-5">
@@ -158,6 +179,8 @@ export default function PublicLayout() {
           </div>
         </div>
       </footer>
+
+      <CookieNotice />
 
       {wa && (
         <a href={wa} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"
