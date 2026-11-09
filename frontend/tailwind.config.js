@@ -8,9 +8,9 @@ export default {
         choc: '#331917', terra: '#B86F54', antique: '#C6A36B', sand: '#D8CBB8', pink: '#FC72C4',
       },
       fontFamily: {
-        serif: ['"Playfair Display"', 'serif'], sans: ['Inter', 'system-ui', 'sans-serif'],
+        serif: ['Amp', '"Playfair Display"', 'serif'], sans: ['Inter', 'system-ui', 'sans-serif'],
         wordmark: ['"TikTok Sans"', 'Inter', 'system-ui', 'sans-serif'],
-        display: ['"Brygada 1918"', '"Playfair Display"', 'Georgia', 'serif'],
+        display: ['Amp', '"Brygada 1918"', '"Playfair Display"', 'Georgia', 'serif'],
         script: ['"Playwrite US Trad"', '"Brush Script MT"', 'cursive'],
       },
     },
