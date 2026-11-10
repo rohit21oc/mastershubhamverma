@@ -328,8 +328,8 @@ export const settingsSchema = z.object({
     recognition: z.object({ title: str.max(160).optional(), detail: str.max(600).optional(), date: str.max(60).optional(), linkText: str.max(80).optional(), link: z.union([z.literal(''), z.string().max(500).regex(/^https?:\/\//i, 'Link must start with http:// or https://')]).optional() }).optional() }).optional(),
   nav: z.array(z.object({ label: str, path: str, visible: z.boolean() })).optional(),
   policies: z.object({ privacy: z.string().max(40000).optional(), cookies: z.string().max(40000).optional() }).optional(),
-  highlights: z.object(Object.fromEntries(['achievements', 'works', 'moments', 'press', 'journey'].map((k) => [k, z.array(z.object({
-    image: str.max(600).optional(), title: str.max(200).optional(), org: str.max(160).optional(), date: str.max(80).optional(), detail: str.max(1200).optional(),
+  highlights: z.object(Object.fromEntries(['achievements', 'works', 'moments', 'press', 'articles', 'journey'].map((k) => [k, z.array(z.object({
+    image: str.max(600).optional(), title: str.max(200).optional(), org: str.max(160).optional(), date: str.max(80).optional(), detail: str.max(k === 'articles' ? 8000 : 1200).optional(),
     link: z.union([z.literal(''), z.string().url().max(500)]).optional(),
   })).max(24).optional()]))).optional(),
   notifications: z.object({ autoReply: z.boolean().optional(), signature: str.max(300).optional() }).optional(),

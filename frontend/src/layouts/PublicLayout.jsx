@@ -16,6 +16,7 @@ const FALLBACK_NAV = [
   { label: 'Handlooms & Handicrafts', path: '/handlooms-handicrafts', visible: true },
   { label: 'Our Story', path: '/our-story', visible: true },
   { label: 'Gallery', path: '/gallery', visible: true },
+  { label: 'Blog', path: '/blog', visible: true },
   { label: 'Contact', path: '/contact', visible: true },
 ];
 const SERVICE_PATHS = ['/shattered-glass-art', '/interiors-decor', '/handlooms-handicrafts'];
@@ -67,7 +68,9 @@ export default function PublicLayout() {
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
   const stored = settings.nav?.length && settings.nav.map((n) => n.path).join('|') !== LEGACY_NAV ? settings.nav : FALLBACK_NAV;
-  const nav = groupServices(stored.filter((n) => n.visible));
+  // the Blog entry is added automatically to menus saved before the blog existed (hide it in Admin > Header & footer menu if unwanted)
+  const withBlog = stored.some((n) => n.path === '/blog') ? stored : (() => { const i = stored.findIndex((n) => n.path === '/contact'); const a = [...stored]; a.splice(i < 0 ? a.length : i, 0, { label: 'Blog', path: '/blog', visible: true }); return a; })();
+  const nav = groupServices(withBlog.filter((n) => n.visible));
   const c = settings.contact || {};
   const wa = waLink(c.whatsapp, 'Hello, I found you on your website.');
 
@@ -182,6 +185,7 @@ export default function PublicLayout() {
             <ul className="text-sm">
               <li><Link className="hover:text-gold" to="/our-story">Our story</Link></li>
               <li><Link className="hover:text-gold" to="/contact">Contact</Link></li>
+              <li><Link className="hover:text-gold" to="/blog">Blog</Link></li>
               <li><Link className="hover:text-gold" to="/faq">FAQ</Link></li>
               <li><Link className="hover:text-gold" to="/privacy-policy">Privacy Policy</Link></li>
               <li><Link className="hover:text-gold" to="/cookie-policy">Cookie Policy</Link></li>
