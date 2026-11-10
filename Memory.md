@@ -89,3 +89,8 @@ Run `npm run test:db` against an Atlas TEST cluster, fix any failures, real R2 u
 - Palette: maroon (#450B15) + gold (#D6B068 / #B8923A) on cream, from the brand plate. Logo = round plate (public/logo.webp). Images in frontend/public/brand/.
 - Birth date shown as 21 March 1995 (India Book of Records certificate and the owner's bio). The Asia Book of Records certificate says 1994; ask the owner if it should be corrected on that certificate.
 - Extra starter photos: Moments photo wall (`settings.highlights.moments`), Interiors box uses the "Shubham Interiors & Decor" brand card (contains phone, email and address; replace in Admin if needed).
+
+## Blog + Hindi articles (Nov 2026)
+- /blog page lists Hindi articles from `settings.highlights.articles` (starter content in frontend/src/components/articles.js, from the owner's newspaper clippings and the Bihar current-affairs exam page; images brand/news-*.webp). Admin > Achievements & Press > "Blog articles (Hindi)"; paragraphs separated by blank line; first 3 show on home (`Articles`).
+- Home order: hero, records, works, moments, press, articles, Our Services (3 boxes), journey, then old collections. Blog nav entry is auto-added if a saved menu lacks it.
+- Our Services = one nav dropdown + /our-services; hero supports multiple slides (Admin > Homepage); ABR achievement links to official listing (site date 24 Aug 2026 vs certificate photo 12 Aug 2025: owner to confirm).

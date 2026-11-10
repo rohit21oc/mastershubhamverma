@@ -13,7 +13,10 @@ export const HERO_DEFAULT = {
   bio: 'Shubham Verma, known as Master Shubham Verma, was born on 21 March 1995 in Paschim Singhbhum, Bihar. A graduate of NIFT Patna in Fashion & Lifestyle Accessory Design, he followed his passion for shattered glass art during the Corona pandemic. Working with waste car windshield glass, he went on to create artworks recognised by the India Book of Records and the Asia Book of Records.',
 };
 
+import { DEFAULT_ARTICLES } from './articles';
+
 export const DEFAULT_LISTS = {
+  articles: DEFAULT_ARTICLES,
   achievements: [
     { image: '/brand/cert-india-book-of-records.webp', org: 'India Book of Records', title: 'Largest portrait of Lord Ganesha made on car front windshield glass',
       detail: 'A 29 × 40 inch portrait made from broken windshield glass pieces, confirmed on 4 February 2022.', date: 'Certificate dated 11 February 2022' },
@@ -281,6 +284,32 @@ export function Press({ items, heading }) {
               <img src={p.image} alt={p.title || 'Newspaper clipping'} loading="lazy" className="w-full" />
               {(p.title || p.detail) && <span className="block p-3 text-xs text-choc/70">{p.title}</span>}
             </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Home: latest Hindi articles with a link to the full blog page. */
+export function Articles({ items, heading }) {
+  const list = items.slice(0, 3);
+  return (
+    <section id="articles" className="section bg-canvas" lang="hi">
+      <div className="container-x">
+        <Heading label="ब्लॉग" title={heading?.title || 'खबरों में शुभम वर्मा'} script="अख़बारों से" text={heading?.text ?? 'अख़बारों और परीक्षा-पुस्तकों में शुभम वर्मा और उनकी कला का ज़िक्र।'}
+          action={<Link to="/blog" className="btn-outline">सभी लेख पढ़ें <ArrowRight size={14} /></Link>} />
+        <div className="grid gap-6 md:grid-cols-3">
+          {list.map((a, n) => (
+            <Link key={`${a.title}${n}`} to={`/blog#article-${n + 1}`} style={{ '--i': n }} className="stagger group flex flex-col border border-choc/15 bg-white/50 transition-colors hover:border-gold">
+              {a.image && <span className="block h-56 overflow-hidden bg-ivory"><img src={a.image} alt="" loading="lazy" className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]" /></span>}
+              <span className="flex flex-1 flex-col gap-2 p-5">
+                {a.org && <span className="text-xs font-extrabold text-terra">{a.org}</span>}
+                <span className="font-serif text-xl leading-snug text-choc">{a.title}</span>
+                <span className="text-sm leading-relaxed text-choc/75">{trim((a.detail || '').split('\n')[0], 120)}</span>
+                <span className="mt-auto inline-flex min-h-[44px] items-center gap-1 pt-2 text-sm font-semibold text-choc">पूरा लेख पढ़ें <ArrowRight size={14} /></span>
+              </span>
+            </Link>
           ))}
         </div>
       </div>

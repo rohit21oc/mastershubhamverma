@@ -6,7 +6,7 @@ import { useFetch, cx, money, waLink } from '../utils';
 import { Seo, ProductCard, Img, Skeleton, ErrorState } from '../components/ui';
 import { Heading, StickyShowcase } from '../components/Editorial';
 import { Process, MapEmbed } from '../components/Sections';
-import { BrandHero, ServicesTrio, Journey, Achievements, Works, Moments, Press, listOf } from '../components/Brand';
+import { BrandHero, ServicesTrio, Journey, Achievements, Works, Moments, Press, Articles, listOf } from '../components/Brand';
 import { ContactForm } from '../components/EnquiryForms';
 import { FaqList } from './Misc';
 
@@ -79,16 +79,6 @@ export default function Home() {
       <BrandHero owner={settings.owner} brand={settings.brandName} achievements={listOf(settings, 'achievements')} slides={d?.slides || []} />
       {home.error && <ErrorState error={home.error} onRetry={home.reload} />}
 
-      {/* 2. Our Services: three boxes */}
-      {show(sec, 'ourServices') && (
-        <ServicesTrio heading={{ title: sec?.ourServices?.title, text: sec?.ourServices?.description }}
-          images={{ glass: catOf('shattered-glass-art')?.image, interiors: svc[0]?.image, handlooms: catOf('handlooms-handicrafts')?.image }}
-          texts={{ glass: catOf('shattered-glass-art')?.description, handlooms: catOf('handlooms-handicrafts')?.description }} />
-      )}
-
-      {/* 3. The journey */}
-      {show(sec, 'owner') && <Journey items={listOf(settings, 'journey')} photo={settings.about?.image} heading={{ title: sec?.owner?.title, text: sec?.owner?.description }} />}
-
       {/* 4. Records & recognition */}
       {show(sec, 'records') && <Achievements items={listOf(settings, 'achievements')} heading={{ title: sec?.records?.title, text: sec?.records?.description }} />}
 
@@ -96,6 +86,18 @@ export default function Home() {
       {show(sec, 'works') && <Works items={listOf(settings, 'works')} heading={{ title: sec?.works?.title, text: sec?.works?.description }} />}
       {show(sec, 'moments') && <Moments items={listOf(settings, 'moments')} heading={{ title: sec?.moments?.title, text: sec?.moments?.description }} />}
       {show(sec, 'press') && <Press items={listOf(settings, 'press')} heading={{ title: sec?.press?.title, text: sec?.press?.description }} />}
+
+      {show(sec, 'articles') && <Articles items={listOf(settings, 'articles')} heading={{ title: sec?.articles?.title, text: sec?.articles?.description }} />}
+
+      {/* Our Services: three boxes (lower on the page) */}
+      {show(sec, 'ourServices') && (
+        <ServicesTrio heading={{ title: sec?.ourServices?.title, text: sec?.ourServices?.description }}
+          images={{ glass: catOf('shattered-glass-art')?.image, interiors: svc[0]?.image, handlooms: catOf('handlooms-handicrafts')?.image }}
+          texts={{ glass: catOf('shattered-glass-art')?.description, handlooms: catOf('handlooms-handicrafts')?.description }} />
+      )}
+
+      {/* The journey */}
+      {show(sec, 'owner') && <Journey items={listOf(settings, 'journey')} photo={settings.about?.image} heading={{ title: sec?.owner?.title, text: sec?.owner?.description }} />}
 
       {/* Shattered Glass Art */}
       {show(sec, 'glass') && (
