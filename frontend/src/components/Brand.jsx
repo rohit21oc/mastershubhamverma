@@ -9,7 +9,7 @@ import { Heading } from './Editorial';
 export const HERO_DEFAULT = {
   role: 'Shattered Glass Artist & Designer',
   quote: 'Every broken piece can become something beautiful.',
-  bio: 'Shubham Verma, known as Master Shubham Verma, was born in Paschim Singhbhum, Bihar. A graduate of NIFT Patna in Fashion & Lifestyle Accessory Design, he followed his passion for shattered glass art during the Corona pandemic. Working with waste car windshield glass, he went on to create artworks recognised by the India Book of Records and the Asia Book of Records.',
+  bio: 'Shubham Verma, known as Master Shubham Verma, was born on 21 March 1995 in Paschim Singhbhum, Bihar. A graduate of NIFT Patna in Fashion & Lifestyle Accessory Design, he followed his passion for shattered glass art during the Corona pandemic. Working with waste car windshield glass, he went on to create artworks recognised by the India Book of Records and the Asia Book of Records.',
 };
 
 export const DEFAULT_LISTS = {
@@ -31,7 +31,16 @@ export const DEFAULT_LISTS = {
     { image: '/brand/press-3.webp', title: 'Newspaper profile on his interior designing work', detail: '' },
     { image: '/brand/press-exam-book.webp', title: 'Asked about in a Bihar current affairs book', detail: 'A question on the India Book of Records entry for shattered glass art.' },
   ],
+  moments: [
+    { image: '/brand/moment-record-kits.webp', title: 'With the record kits', detail: 'The India Book of Records and Asia Book of Records kits.' },
+    { image: '/brand/moment-grandmaster.webp', title: 'Grandmaster certification', detail: 'Asia Book of Records.' },
+    { image: '/brand/moment-presenting-artwork.webp', title: 'Presenting a glass artwork', detail: 'A framed shattered-glass artwork presented to a senior police officer.' },
+    { image: '/brand/moment-studio-office.webp', title: 'At the studio', detail: 'Seated beneath the brand plate.' },
+    { image: '/brand/moment-carving.webp', title: 'Carving a portrait on glass', detail: 'Every line is worked by hand on broken glass.' },
+    { image: '/brand/moment-fashion.webp', title: 'Fashion show moments', detail: 'From the design side of the journey.' },
+  ],
   journey: [
+    { title: 'Born in Bihar', detail: 'Master Shubham Verma was born on 21 March 1995 in Paschim Singhbhum, Bihar, and studied at Delhi Public School, Dhanbad.' },
     { title: 'Design education', detail: 'Graduated from NIFT Patna as a Fashion & Lifestyle Accessory Designer, then worked as a design consultant for state governments and private organisations.' },
     { title: 'A change of path', detail: 'During the Corona pandemic he left his job to follow his passion.' },
     { title: 'Learning from waste', detail: 'Inspired by Swedish artist Simon Berger, he collected waste car windshield glass from a local dumpyard and practised on it, piece by piece.' },
@@ -100,7 +109,7 @@ export function BrandHero({ owner, brand, achievements }) {
 const SEGMENTS = [
   { key: 'glass', to: '/shattered-glass-art', title: 'Shattered Glass Art', fallback: '/brand/work-ganesha.webp',
     text: 'Original artworks, wall pieces and sculptures made from shattered glass.' },
-  { key: 'interiors', to: '/interiors-decor', title: 'Interiors & Decor', fallback: '/img/interiors.svg', brandLine: 'Shubham Interiors & Decor · Inducing Dreams into Reality',
+  { key: 'interiors', to: '/interiors-decor', title: 'Interiors & Decor', fallback: '/brand/interiors-brand-card.webp', brandLine: 'Shubham Interiors & Decor · Inducing Dreams into Reality',
     text: 'Spaces designed around the way you live and work.' },
   { key: 'handlooms', to: '/handlooms-handicrafts', title: 'Handlooms & Handicrafts', fallback: '/img/handloom.svg',
     text: 'Handwoven textiles and handcrafted objects from skilled artisans.' },
@@ -178,6 +187,25 @@ export function Achievements({ items, heading }) {
                 {a.date && <p className="mt-auto pt-4 text-xs tracking-wide text-canvas/55">{a.date}</p>}
               </div>
             </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Moments: a photo wall ---------- */
+export function Moments({ items, heading }) {
+  return (
+    <section className="section sec-dark">
+      <div className="container-x">
+        <Heading dark label="Moments" title={heading?.title || 'Moments'} script="the work, the people, the milestones" text={heading?.text ?? ''} />
+        <div className="columns-2 gap-4 md:columns-3">
+          {items.map((m, n) => (
+            <figure key={`${m.title}${n}`} style={{ '--i': n % 3 }} className="stagger mb-4 break-inside-avoid">
+              <div className="overflow-hidden bg-charcoal"><img src={m.image} alt={m.title || ''} loading="lazy" className="w-full" /></div>
+              {(m.title || m.detail) && <figcaption className="mt-2 text-sm text-canvas/75"><span className="font-semibold text-canvas">{m.title}</span>{m.detail ? ` · ${m.detail}` : ''}</figcaption>}
+            </figure>
           ))}
         </div>
       </div>

@@ -6,7 +6,7 @@ import { useFetch, cx, money, waLink } from '../utils';
 import { Seo, ProductCard, Img, Skeleton, ErrorState } from '../components/ui';
 import { Heading, StickyShowcase } from '../components/Editorial';
 import { Process, MapEmbed } from '../components/Sections';
-import { BrandHero, ServicesTrio, Journey, Achievements, Works, Press, listOf } from '../components/Brand';
+import { BrandHero, ServicesTrio, Journey, Achievements, Works, Moments, Press, listOf } from '../components/Brand';
 import { ContactForm } from '../components/EnquiryForms';
 import { FaqList } from './Misc';
 
@@ -94,6 +94,7 @@ export default function Home() {
 
       {/* 5. Signature works + press */}
       {show(sec, 'works') && <Works items={listOf(settings, 'works')} heading={{ title: sec?.works?.title, text: sec?.works?.description }} />}
+      {show(sec, 'moments') && <Moments items={listOf(settings, 'moments')} heading={{ title: sec?.moments?.title, text: sec?.moments?.description }} />}
       {show(sec, 'press') && <Press items={listOf(settings, 'press')} heading={{ title: sec?.press?.title, text: sec?.press?.description }} />}
 
       {/* Shattered Glass Art */}

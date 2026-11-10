@@ -277,6 +277,7 @@ export const SiteSettings = model(
         achievements: [{ image: String, title: String, org: String, date: String, detail: String, _id: false }],
         works: [{ image: String, title: String, org: String, date: String, detail: String, _id: false }],
         press: [{ image: String, title: String, org: String, date: String, detail: String, _id: false }],
+        moments: [{ image: String, title: String, org: String, date: String, detail: String, _id: false }],
         journey: [{ image: String, title: String, org: String, date: String, detail: String, _id: false }],
       },
       notifications: { autoReply: { type: Boolean, default: true }, signature: String },

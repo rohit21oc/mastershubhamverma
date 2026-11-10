@@ -220,7 +220,7 @@ export function PoliciesAdmin() {
 }
 
 /* ---------- Homepage ---------- */
-const SECTION_KEYS = [['ourServices', 'Our Services (3 boxes)'], ['records', 'Records & recognition'], ['works', 'Signature works'], ['press', 'In the news'], ['glass', 'Shattered Glass Art'], ['services', 'Interiors & Decor'], ['handlooms', 'Handlooms & Handicrafts'], ['featuredProducts', 'Featured collections'], ['owner', 'The journey'], ['gallery', 'Our work (gallery)'], ['featuredProjects', 'Featured projects'], ['artisans', 'Artisans'], ['process', 'Creative process'], ['custom', 'Custom orders'], ['testimonials', 'Letters / testimonials'], ['faq', 'FAQ'], ['contact', 'Contact form']];
+const SECTION_KEYS = [['ourServices', 'Our Services (3 boxes)'], ['records', 'Records & recognition'], ['works', 'Signature works'], ['moments', 'Moments (photo wall)'], ['press', 'In the news'], ['glass', 'Shattered Glass Art'], ['services', 'Interiors & Decor'], ['handlooms', 'Handlooms & Handicrafts'], ['featuredProducts', 'Featured collections'], ['owner', 'The journey'], ['gallery', 'Our work (gallery)'], ['featuredProjects', 'Featured projects'], ['artisans', 'Artisans'], ['process', 'Creative process'], ['custom', 'Custom orders'], ['testimonials', 'Letters / testimonials'], ['faq', 'FAQ'], ['contact', 'Contact form']];
 
 /* Pages the hero buttons can point to. Picking one fills the button text (still editable). */
 const PAGE_LINKS = [
@@ -332,6 +332,7 @@ export function Account() {
 const LISTS = [
   ['achievements', 'Records & recognition', 'Certificates and records, with a photo of each. Only add what you can show proof of.', { image: true, org: 'Issued by', title: 'Title', detail: 'Details', date: 'Date' }],
   ['works', 'Signature works', 'Your best artworks, shown large under “Signature works”.', { image: true, title: 'Name of the work', detail: 'Short description' }],
+  ['moments', 'Moments (photo wall)', 'Photos from events, the studio and the work, with a short caption.', { image: true, title: 'Caption', detail: 'Extra note (optional)' }],
   ['press', 'In the news', 'Photos of newspaper clippings. Visitors can tap one to open it full size.', { image: true, title: 'Caption', detail: 'Extra note (optional)' }],
   ['journey', 'The journey', 'Steps of your story, in order. No photo needed.', { title: 'Heading', detail: 'What happened' }],
 ];
