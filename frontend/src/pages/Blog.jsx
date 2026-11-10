@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { useSettings } from '../context';
 import { Seo, PageHero } from '../components/ui';
 import { listOf } from '../components/Brand';
+import TranslateToggle from '../components/Translate';
 
 /** Blog: the full text of every article (Hindi), each next to the clipping it came from. Edited in Admin > Achievements & Press. */
 export default function Blog() {
@@ -14,7 +15,8 @@ export default function Blog() {
       <Seo title={seo.title || 'ब्लॉग'} description={seo.description || 'अख़बारों और परीक्षा-पुस्तकों में शुभम वर्मा और उनकी शीशे की कला के बारे में लेख।'} path="/blog" />
       <PageHero eyebrow="ब्लॉग" title="खबरों में शुभम वर्मा" text="अख़बारों और प्रतियोगी परीक्षा की पुस्तकों में शुभम वर्मा और उनकी टूटे शीशे की कला का ज़िक्र।" />
       <div lang="hi" className="bg-canvas">
-        <div className="container-x space-y-16 py-14 md:py-20">
+        <div className="container-x pt-6"><TranslateToggle /></div>
+        <div className="container-x space-y-16 py-10 md:py-14">
           {items.map((a, n) => (
             <article key={`${a.title}${n}`} id={`article-${n + 1}`} className="scroll-mt-32 grid gap-8 border-b border-choc/15 pb-16 last:border-0 md:grid-cols-[minmax(0,320px)_1fr] md:gap-12">
               {a.image && (

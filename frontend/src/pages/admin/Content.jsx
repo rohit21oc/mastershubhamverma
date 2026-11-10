@@ -114,6 +114,7 @@ export function AboutAdmin() {
       <h2 className="border-t border-stone-200 pt-5 font-serif text-lg">Brand story</h2>
       <Check label="Show About section on the homepage" checked={d.doc?.about?.visible !== false} onChange={(v) => d.set('about.visible', v)} />
       <T d={d} p="about.intro" label="Brand introduction (headline)" />
+      <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Our Story page: while the About description and Brand story below are empty, the built-in Hindi story (from the owner's own account) is shown. Writing your own text here replaces it.</p>
       <T d={d} p="about.description" label="About description" rows={6} />
       <T d={d} p="about.story" label="Brand story" rows={6} />
       <T d={d} p="about.vision" label="Vision" rows={3} />
