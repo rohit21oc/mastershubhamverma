@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  Bell, LayoutDashboard, Home, Info, Package, Tags, Layers, FolderKanban, Images, FolderOpen, Inbox, Mail, HelpCircle, Phone, PanelTop, Search, UserCog, Menu, X, LogOut, ExternalLink, ShieldCheck, Hammer, MessageSquareQuote, Users, FileText,
+  Award, Bell, LayoutDashboard, Home, Info, Package, Tags, Layers, FolderKanban, Images, FolderOpen, Inbox, Mail, HelpCircle, Phone, PanelTop, Search, UserCog, Menu, X, LogOut, ExternalLink, ShieldCheck, Hammer, MessageSquareQuote, Users, FileText,
 } from 'lucide-react';
 import { useAuth, useToast, useSettings } from '../../context';
 import { api, request, admin as adminApi } from '../../services/api';
@@ -11,7 +11,7 @@ import ErrorBoundary from '../../components/ErrorBoundary';
 import { FormRow, PasswordInput } from './kit';
 
 const NAV = [
-  ['/admin/dashboard', 'Dashboard', LayoutDashboard], ['/admin/homepage', 'Homepage', Home], ['/admin/about', 'About Us', Info],
+  ['/admin/dashboard', 'Dashboard', LayoutDashboard], ['/admin/homepage', 'Homepage', Home], ['/admin/about', 'About Us & Owner', Info], ['/admin/highlights', 'Achievements & Press', Award],
   ['/admin/products', 'Products', Package], ['/admin/categories', 'Categories', Tags], ['/admin/services', 'Services', Layers],
   ['/admin/projects', 'Projects', FolderKanban], ['/admin/gallery', 'Gallery', Images], ['/admin/media', 'Media Library', FolderOpen],
   ['/admin/artisans', 'Artisans', Hammer], ['/admin/testimonials', 'Testimonials', MessageSquareQuote],

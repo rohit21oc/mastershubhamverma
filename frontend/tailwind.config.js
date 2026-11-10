@@ -3,9 +3,9 @@ export default {
   theme: {
     extend: {
       colors: {
-        ivory: '#E9DECB', charcoal: '#331917', gold: '#B58A55', canvas: '#F3EBDD',
+        ivory: '#EFE4CF', charcoal: '#2E0A10', gold: '#B8923A', canvas: '#F6EEDF',
         // studio palette (public site)
-        choc: '#331917', terra: '#B86F54', antique: '#C6A36B', sand: '#D8CBB8', pink: '#FC72C4',
+        choc: '#450B15', terra: '#9B2335', antique: '#D6B068', sand: '#DCCDB4', pink: '#FC72C4',
       },
       fontFamily: {
         serif: ['Amp', '"Playfair Display"', 'serif'], sans: ['Inter', 'system-ui', 'sans-serif'],

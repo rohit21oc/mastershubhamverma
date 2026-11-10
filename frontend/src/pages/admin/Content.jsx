@@ -5,6 +5,7 @@ import { useToast, useAuth } from '../../context';
 import { Spinner } from '../../components/ui';
 import { useFetch } from '../../utils';
 import { DEFAULT_POLICY } from '../Policies';
+import { DEFAULT_LISTS } from '../../components/Brand';
 import { PageTitle, FormRow, Check, ImageField, TagsField, PasswordInput } from './kit';
 
 const get = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
@@ -219,7 +220,7 @@ export function PoliciesAdmin() {
 }
 
 /* ---------- Homepage ---------- */
-const SECTION_KEYS = [['glass', 'Shattered Glass Art'], ['services', 'Interiors & Decor'], ['handlooms', 'Handlooms & Handicrafts'], ['featuredProducts', 'Featured collections'], ['owner', 'Our story / owner'], ['gallery', 'Our work (gallery)'], ['featuredProjects', 'Featured projects'], ['artisans', 'Artisans'], ['process', 'Creative process'], ['custom', 'Custom orders'], ['testimonials', 'Letters / testimonials'], ['faq', 'FAQ'], ['contact', 'Contact form']];
+const SECTION_KEYS = [['ourServices', 'Our Services (3 boxes)'], ['records', 'Records & recognition'], ['works', 'Signature works'], ['press', 'In the news'], ['glass', 'Shattered Glass Art'], ['services', 'Interiors & Decor'], ['handlooms', 'Handlooms & Handicrafts'], ['featuredProducts', 'Featured collections'], ['owner', 'The journey'], ['gallery', 'Our work (gallery)'], ['featuredProjects', 'Featured projects'], ['artisans', 'Artisans'], ['process', 'Creative process'], ['custom', 'Custom orders'], ['testimonials', 'Letters / testimonials'], ['faq', 'FAQ'], ['contact', 'Contact form']];
 
 /* Pages the hero buttons can point to. Picking one fills the button text (still editable). */
 const PAGE_LINKS = [
@@ -266,33 +267,14 @@ export function HomepageAdmin() {
   const sel = (f) => (d.doc?.[f] || []).map(String);
 
   return (
-    <Shell d={d} title="Homepage" sub="Hero slides, sections and featured items."
+    <Shell d={d} title="Homepage" sub="Section titles, visibility and featured items."
       onSave={() => d.save((x) => ({
-        slides: (x.slides || []).map(({ image, heading, description, ctaText, ctaLink, cta2Text, cta2Link, isActive }) => ({ image, heading, description, ctaText, ctaLink, cta2Text, cta2Link, isActive: isActive !== false })),
-        sections: x.sections || {}, featuredProducts: sel('featuredProducts'), featuredProjects: sel('featuredProjects'),
+                sections: x.sections || {}, featuredProducts: sel('featuredProducts'), featuredProjects: sel('featuredProjects'),
       }))}>
-      <h2 className="font-serif text-lg">Hero slides</h2>
-      {slides.map((s, i) => (
-        <div key={i} className="space-y-3 rounded-lg border border-stone-200 p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Slide {i + 1}</span>
-            <span className="flex items-center gap-1">
-              <Check label="Active" checked={s.isActive !== false} onChange={(v) => upd(i, 'isActive', v)} />
-              <button className="grid h-9 w-9 place-items-center rounded hover:bg-stone-100" aria-label="Move up" onClick={() => move(i, -1)}><ArrowUp size={16} /></button>
-              <button className="grid h-9 w-9 place-items-center rounded hover:bg-stone-100" aria-label="Move down" onClick={() => move(i, 1)}><ArrowDown size={16} /></button>
-              <button className="grid h-9 w-9 place-items-center rounded text-red-700 hover:bg-red-50" aria-label="Delete slide" onClick={() => d.set('slides', slides.filter((_, k) => k !== i))}><Trash2 size={16} /></button>
-            </span>
-          </div>
-          <ImageField value={s.image} onChange={(v) => upd(i, 'image', v)} folder="branding" />
-          <input className="a-input" placeholder="Heading" value={s.heading || ''} onChange={(e) => upd(i, 'heading', e.target.value)} />
-          <textarea className="a-input" rows={2} placeholder="Description" value={s.description || ''} onChange={(e) => upd(i, 'description', e.target.value)} />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <ButtonPicker n={1} text={s.ctaText} link={s.ctaLink} onChange={(patch) => upd(i, patch)} collections={collections} services={services} />
-            <ButtonPicker n={2} text={s.cta2Text} link={s.cta2Link} onChange={(patch) => upd(i, patch)} collections={collections} services={services} />
-          </div>
-        </div>
-      ))}
-      <button className="a-btn-ghost" onClick={() => d.set('slides', [...slides, { isActive: true, heading: '', description: '' }])}><Plus size={16} /> Add slide</button>
+      <div className="rounded-lg border border-stone-200 bg-stone-50 p-4 text-sm text-stone-600">
+        <p className="font-medium text-stone-800">The first screen of the homepage is now your personal brand.</p>
+        <p className="mt-1">It shows the brand name, your photo on the left and your text on the right. Change them in <a className="underline" href="/admin/about">About us &amp; owner</a> (name, role, quote, bio, photo). Records, signature works, press and the journey are in <a className="underline" href="/admin/highlights">Achievements &amp; Press</a>.</p>
+      </div>
 
       <h2 className="pt-4 font-serif text-lg">Sections</h2>
       {SECTION_KEYS.map(([k, l]) => (
@@ -343,5 +325,58 @@ export function Account() {
         <button className="a-btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Change password'}</button>
       </form>
     </>
+  );
+}
+
+/* ---------- Achievements & Press (personal-brand homepage lists) ---------- */
+const LISTS = [
+  ['achievements', 'Records & recognition', 'Certificates and records, with a photo of each. Only add what you can show proof of.', { image: true, org: 'Issued by', title: 'Title', detail: 'Details', date: 'Date' }],
+  ['works', 'Signature works', 'Your best artworks, shown large under “Signature works”.', { image: true, title: 'Name of the work', detail: 'Short description' }],
+  ['press', 'In the news', 'Photos of newspaper clippings. Visitors can tap one to open it full size.', { image: true, title: 'Caption', detail: 'Extra note (optional)' }],
+  ['journey', 'The journey', 'Steps of your story, in order. No photo needed.', { title: 'Heading', detail: 'What happened' }],
+];
+
+export function HighlightsAdmin() {
+  const d = useDoc('/settings', 'settings');
+  const [lists, setLists] = useState(null);
+  useEffect(() => {
+    if (!d.doc) return;
+    setLists((cur) => cur || Object.fromEntries(LISTS.map(([k]) => [k, (d.doc.highlights?.[k]?.length ? d.doc.highlights[k] : DEFAULT_LISTS[k]).map((x) => ({ ...x }))])));
+  }, [d.doc]);
+  if (!lists || !d.doc) return <Shell d={d} title="Achievements & Press" sub="" onSave={() => {}}><span /></Shell>;
+  const upd = (k, i, patch) => setLists({ ...lists, [k]: lists[k].map((x, n) => (n === i ? { ...x, ...patch } : x)) });
+  const move = (k, i, dir) => { const a = [...lists[k]]; const j = i + dir; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; setLists({ ...lists, [k]: a }); };
+  const clean = (arr) => arr.map(({ image, title, org, date, detail }) => ({ image: image || '', title: title || '', org: org || '', date: date || '', detail: detail || '' })).filter((x) => x.title || x.image || x.detail);
+  return (
+    <Shell d={d} title="Achievements & Press" sub="Records, signature works, newspaper coverage and your journey, shown on the homepage."
+      onSave={() => d.save((x) => ({ highlights: Object.fromEntries(LISTS.map(([k]) => [k, clean(lists[k])])) }))}>
+      <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">The items below are starter content from the certificates and clippings you shared. Edit, replace the photos, add or delete items, then press Save.</p>
+      {LISTS.map(([k, title, hint, fields]) => (
+        <div key={k} className="space-y-3">
+          <h2 className="pt-3 font-serif text-lg">{title}</h2>
+          <p className="-mt-2 text-sm text-stone-500">{hint}</p>
+          {lists[k].map((it, i) => (
+            <div key={i} className="space-y-3 rounded-lg border border-stone-200 p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium">Item {i + 1}</span>
+                <span className="flex items-center gap-1">
+                  <button className="grid h-9 w-9 place-items-center rounded hover:bg-stone-100" aria-label="Move up" onClick={() => move(k, i, -1)}><ArrowUp size={16} /></button>
+                  <button className="grid h-9 w-9 place-items-center rounded hover:bg-stone-100" aria-label="Move down" onClick={() => move(k, i, 1)}><ArrowDown size={16} /></button>
+                  <button className="grid h-9 w-9 place-items-center rounded text-red-700 hover:bg-red-50" aria-label="Delete item" onClick={() => setLists({ ...lists, [k]: lists[k].filter((_, n) => n !== i) })}><Trash2 size={16} /></button>
+                </span>
+              </div>
+              {fields.image && <ImageField value={it.image} onChange={(v) => upd(k, i, { image: v })} folder="branding" />}
+              <div className="grid gap-3 sm:grid-cols-2">
+                {fields.org && <input className="a-input" placeholder={fields.org} value={it.org || ''} onChange={(e) => upd(k, i, { org: e.target.value })} />}
+                <input className="a-input" placeholder={fields.title} value={it.title || ''} onChange={(e) => upd(k, i, { title: e.target.value })} />
+                {fields.date && <input className="a-input" placeholder={fields.date} value={it.date || ''} onChange={(e) => upd(k, i, { date: e.target.value })} />}
+              </div>
+              <textarea className="a-input" rows={2} placeholder={fields.detail} value={it.detail || ''} onChange={(e) => upd(k, i, { detail: e.target.value })} />
+            </div>
+          ))}
+          <button className="a-btn-ghost" onClick={() => setLists({ ...lists, [k]: [...lists[k], {}] })}><Plus size={16} /> Add item</button>
+        </div>
+      ))}
+    </Shell>
   );
 }
