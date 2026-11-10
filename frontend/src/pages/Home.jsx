@@ -14,6 +14,7 @@ const show = (sections, key) => sections?.[key]?.visible !== false;
 const head = (sections, key, def) => ({
   title: sections?.[key]?.title || def.title,
   text: sections?.[key]?.description ?? def.text,
+  script: sections?.[key]?.script || def.script,
 });
 const priceOf = (p) => (p.showPrice && p.price != null ? money(p.price) : 'Price on request');
 
@@ -31,7 +32,7 @@ function Collection({ id, dark, label, defaults, sec, secKey, segSlug, cats, pro
   return (
     <section id={id} className={cx('section', dark ? 'sec-dark' : 'bg-canvas')}>
       <div className="container-x">
-        <Heading dark={dark} label={label} title={h.title} script={defaults.script} text={h.text}
+        <Heading dark={dark} label={label} title={h.title} script={h.script} text={h.text}
           action={<Link to={to} className={dark ? 'btn-light' : 'btn-outline'}>{cta} <ArrowRight size={14} /></Link>} />
         {items.length ? (
           <StickyShowcase items={items} dark={dark} frameLabel={fromProducts.length ? 'Selected works' : 'Collections'} />
@@ -80,18 +81,18 @@ export default function Home() {
       {home.error && <ErrorState error={home.error} onRetry={home.reload} />}
 
       {/* 4. Records & recognition */}
-      {show(sec, 'records') && <Achievements items={listOf(settings, 'achievements')} heading={{ title: sec?.records?.title, text: sec?.records?.description }} />}
+      {show(sec, 'records') && <Achievements items={listOf(settings, 'achievements')} heading={{ title: sec?.records?.title, text: sec?.records?.description, script: sec?.records?.script }} />}
 
       {/* 5. Signature works + press */}
-      {show(sec, 'works') && <Works items={listOf(settings, 'works')} heading={{ title: sec?.works?.title, text: sec?.works?.description }} />}
-      {show(sec, 'moments') && <Moments items={listOf(settings, 'moments')} heading={{ title: sec?.moments?.title, text: sec?.moments?.description }} />}
-      {show(sec, 'press') && <Press items={listOf(settings, 'press')} heading={{ title: sec?.press?.title, text: sec?.press?.description }} />}
+      {show(sec, 'works') && <Works items={listOf(settings, 'works')} heading={{ title: sec?.works?.title, text: sec?.works?.description, script: sec?.works?.script }} />}
+      {show(sec, 'moments') && <Moments items={listOf(settings, 'moments')} heading={{ title: sec?.moments?.title, text: sec?.moments?.description, script: sec?.moments?.script }} />}
+      {show(sec, 'press') && <Press items={listOf(settings, 'press')} heading={{ title: sec?.press?.title, text: sec?.press?.description, script: sec?.press?.script }} />}
 
-      {show(sec, 'articles') && <Articles items={listOf(settings, 'articles')} heading={{ title: sec?.articles?.title, text: sec?.articles?.description }} />}
+      {show(sec, 'articles') && <Articles items={listOf(settings, 'articles')} heading={{ title: sec?.articles?.title, text: sec?.articles?.description, script: sec?.articles?.script }} />}
 
       {/* Our Services: three boxes (lower on the page) */}
       {show(sec, 'ourServices') && (
-        <ServicesTrio heading={{ title: sec?.ourServices?.title, text: sec?.ourServices?.description }}
+        <ServicesTrio heading={{ title: sec?.ourServices?.title, text: sec?.ourServices?.description, script: sec?.ourServices?.script }}
           images={{ glass: catOf('shattered-glass-art')?.image, interiors: svc[0]?.image, handlooms: catOf('handlooms-handicrafts')?.image }}
           texts={{ glass: catOf('shattered-glass-art')?.description, handlooms: catOf('handlooms-handicrafts')?.description }} />
       )}
@@ -110,7 +111,7 @@ export default function Home() {
       {show(sec, 'services') && (
         <section id="interiors" className="section sec-dark">
           <div className="container-x">
-            <Heading dark label="02 — Services" {...head(sec, 'services', { title: 'Interiors & Decor', text: 'Spaces designed around the way you live and work.' })} script="rooms with a point of view"
+            <Heading dark label="02 — Services" {...head(sec, 'services', { title: 'Interiors & Decor', text: 'Spaces designed around the way you live and work.', script: 'rooms with a point of view' })}
               action={<Link to="/interiors-decor" className="btn-light">All services <ArrowRight size={14} /></Link>} />
             {svc.length ? <StickyShowcase items={svc} dark frameLabel="Services" /> : (
               <p className="border-y border-canvas/20 py-12 text-center text-canvas/70">Our interior services are being added. <Link to="/contact" className="underline">Book a consultation</Link> to talk about your space.</p>
@@ -143,7 +144,7 @@ export default function Home() {
       {show(sec, 'gallery') && (
         <section className="section bg-canvas">
           <div className="container-x">
-            <Heading label="Our work" {...head(sec, 'gallery', { title: 'From the studio', text: '' })} script="a few moments"
+            <Heading label="Our work" {...head(sec, 'gallery', { title: 'From the studio', text: '', script: 'a few moments' })}
               action={<Link to="/gallery" className="btn-outline">Open gallery <ArrowRight size={14} /></Link>} />
             <div className="grid grid-cols-2 gap-3 md:grid-cols-12 md:gap-4">
               {(pics.length ? pics.map((g) => ({ k: g._id, src: g.url, alt: g.alt || g.title })) : [
@@ -173,7 +174,7 @@ export default function Home() {
       {show(sec, 'artisans') && artisans.data?.items?.length > 0 && (
         <section className="section bg-sand">
           <div className="container-x">
-            <Heading label="The makers" title="Artisans" script="hands behind every piece" />
+            <Heading label="The makers" title="Artisans" script={sec?.artisans?.script || 'hands behind every piece'} />
             <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
               {artisans.data.items.map((a) => (
                 <article key={a._id} className="reveal">
@@ -213,7 +214,7 @@ export default function Home() {
       {show(sec, 'testimonials') && letters.data?.items?.length > 0 && (
         <section className="section bg-canvas">
           <div className="container-x">
-            <Heading label="Letters" title="Kind words" script="from the people we made for" />
+            <Heading label="Letters" title="Kind words" script={sec?.testimonials?.script || 'from the people we made for'} />
             <div className="grid gap-8 md:grid-cols-3">
               {letters.data.items.slice(0, 6).map((t) => (
                 <figure key={t._id} className="reveal border-t border-choc/20 pt-6">
@@ -241,7 +242,7 @@ export default function Home() {
         <section id="contact" className="section sec-dark scroll-mt-24">
           <div className="container-x grid gap-10 md:grid-cols-[1fr_1.1fr] md:gap-16">
             <div>
-              <Heading dark label="Contact" title="Let’s talk" script="we reply personally" text="Tell us about the piece or space you have in mind." className="!mb-8" />
+              <Heading dark label="Contact" title="Let’s talk" script={sec?.contact?.script || 'we reply personally'} text="Tell us about the piece or space you have in mind." className="!mb-8" />
               {c.address && <p className="whitespace-pre-line text-canvas/85">{c.address}</p>}
               {c.openingHours && <p className="mt-3 whitespace-pre-line text-sm text-canvas/65">{c.openingHours}</p>}
               {(c.phones?.[0] || c.email) && <p className="mt-3 text-sm text-canvas/85">{[c.phones?.[0], c.email].filter(Boolean).join('  ·  ')}</p>}

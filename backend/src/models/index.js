@@ -313,7 +313,7 @@ export const HomepageSection = model(
       ],
       sections: {
         type: Map,
-        of: new Schema({ visible: { type: Boolean, default: true }, title: String, description: String }, { _id: false }),
+        of: new Schema({ visible: { type: Boolean, default: true }, title: String, description: String, script: String }, { _id: false }),
       },
       featuredProducts: [{ type: Schema.Types.ObjectId, ref: 'Product' }],
       featuredProjects: [{ type: Schema.Types.ObjectId, ref: 'Project' }],

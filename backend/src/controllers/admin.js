@@ -354,7 +354,7 @@ export const homepageSchema = z.object({
     image: str.optional(), heading: str.optional(), description: str.optional(), ctaText: str.optional(), ctaLink: str.optional(),
     cta2Text: str.optional(), cta2Link: str.optional(), isActive: z.boolean().optional(),
   })).optional(),
-  sections: z.record(z.object({ visible: z.boolean().optional(), title: str.optional(), description: str.optional() })).optional(),
+  sections: z.record(z.object({ visible: z.boolean().optional(), title: str.optional(), description: str.optional(), script: str.max(120).optional() })).optional(),
   featuredProducts: z.array(z.string().length(24)).optional(),
   featuredProjects: z.array(z.string().length(24)).optional(),
 });
