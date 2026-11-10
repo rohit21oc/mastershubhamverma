@@ -31,44 +31,35 @@ function loadGoogle() {
   });
   return loading;
 }
-const waitFor = (fn, ms = 6000) => new Promise((res, rej) => { const t0 = Date.now(); const id = setInterval(() => { const v = fn(); if (v) { clearInterval(id); res(v); } else if (Date.now() - t0 > ms) { clearInterval(id); rej(new Error('timeout')); } }, 150); });
 
 export default function TranslateToggle({ className }) {
   const [on, setOn] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState('');
 
-  // a visitor who translated earlier on this page keeps the choice after a reload
+  // Google's own mechanism: the "googtrans" cookie tells the widget to translate when it starts.
+  // So: tap -> set cookie -> reload -> the widget loads and translates. Tap again -> clear cookie -> reload.
   useEffect(() => {
     if (readCookie()) { setOn(true); loadGoogle().catch(() => {}); }
     // leaving a translated page: reload so the next page is clean (Google has rewritten this page's text)
     return () => { if (document.documentElement.classList.contains('translated-ltr') || readCookie()) { clearCookie(); setTimeout(() => window.location.reload(), 0); } };
   }, []);
 
-  const toggle = async () => {
-    setErr('');
+  const toggle = () => {
     if (on) { clearCookie(); window.location.reload(); return; }
-    setBusy(true);
-    try {
-      await loadGoogle();
-      const sel = await waitFor(() => document.querySelector('select.goog-te-combo'));
-      sel.value = 'en';
-      sel.dispatchEvent(new Event('change'));
-      setOn(true);
-    } catch {
-      setErr('Translation is not available right now. Please try again.');
-    } finally { setBusy(false); }
+    const v = '/hi/en';
+    document.cookie = `googtrans=${v};path=/`;
+    document.cookie = `googtrans=${v};path=/;domain=${location.hostname}`;
+    window.location.reload();
   };
 
   return (
     <div className={cx('flex flex-wrap items-center justify-end gap-3', className)} translate="no">
-      <div id="gt-element" aria-hidden="true" />
-      {err && <span role="alert" className="text-sm text-terra">{err}</span>}
-      <button type="button" onClick={toggle} disabled={busy} aria-pressed={on}
+      {/* Google's widget mounts here; it is kept off-screen (its own dropdown is not used) */}
+      <div id="gt-element" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }} />
+      <button type="button" onClick={toggle} aria-pressed={on}
         aria-label={on ? 'मूल हिंदी में पढ़ें (Read in original Hindi)' : 'Translate this page to English (अंग्रेज़ी में पढ़ें)'}
-        className="inline-flex min-h-[44px] items-center gap-2 border border-choc/40 bg-canvas px-4 text-sm font-extrabold tracking-wide text-choc transition-colors hover:bg-choc hover:text-canvas disabled:opacity-60">
+        className="inline-flex min-h-[44px] items-center gap-2 border border-choc/40 bg-canvas px-4 text-sm font-extrabold tracking-wide text-choc transition-colors hover:bg-choc hover:text-canvas">
         <Languages size={16} aria-hidden="true" /> A/अ
-        <span className="text-xs font-semibold">{busy ? '…' : on ? 'हिंदी (मूल)' : 'English'}</span>
+        <span className="text-xs font-semibold">{on ? 'हिंदी (मूल)' : 'English'}</span>
       </button>
     </div>
   );
