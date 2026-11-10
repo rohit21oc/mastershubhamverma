@@ -48,7 +48,7 @@ export const DEFAULT_LISTS = {
     { title: 'Born in Bihar', detail: 'Master Shubham Verma was born on 21 March 1995 in Paschim Singhbhum, Bihar, and studied at Delhi Public School, Dhanbad.' },
     { title: 'Design education', detail: 'Graduated from NIFT Patna as a Fashion & Lifestyle Accessory Designer, then worked as a design consultant for state governments and private organisations.' },
     { title: 'A change of path', detail: 'During the Corona pandemic he left his job to follow his passion.' },
-    { title: 'Learning from waste', detail: 'Inspired by Swedish artist Simon Berger, he collected waste car windshield glass from a local dumpyard and practised on it, piece by piece.' },
+    { title: 'Learning from waste', detail: 'Inspired by Swiss artist Simon Berger, he collected waste car windshield glass from a local dumpyard and practised on it, piece by piece.' },
     { title: 'A national record', detail: 'His third masterpiece became his first national record, certified by the India Book of Records and Navbharat Rashtriya Gyanpeeth.' },
   ],
 };

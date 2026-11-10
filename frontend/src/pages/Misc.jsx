@@ -7,24 +7,41 @@ import { useSettings } from '../context';
 import { Seo, PageHero, Img, Empty, ErrorState, Skeleton, Lightbox, SectionHead } from '../components/ui';
 import { ContactForm } from '../components/EnquiryForms';
 import { MapEmbed, OwnerSection } from '../components/Sections';
+import TranslateToggle from '../components/Translate';
+import { STORY_TITLE, STORY_INTRO, STORY_CHAPTERS } from '../components/story';
 
 /* ---------- About ---------- */
 export function About() {
   const { settings } = useSettings();
   const a = settings.about || {};
   const seo = settings.seo?.pages?.about || {};
+  const written = !!(a.description || a.story);   // the owner's own text from Admin replaces the starter story
   const blocks = [['Our story', a.story], ['Vision', a.vision], ['Mission', a.mission]].filter(([, t]) => t);
   return (
     <>
-      <Seo title={seo.title || 'About Us'} description={seo.description || a.intro} image={a.image} path="/our-story" />
-      <PageHero eyebrow="Our story" title={a.intro || 'Our story'} />
+      <Seo title={seo.title || (written ? 'About Us' : STORY_TITLE)} description={seo.description || a.intro || STORY_INTRO} image={a.image || '/brand/working.webp'} path="/our-story" />
+      <PageHero eyebrow="Our story" title={written ? (a.intro || 'Our story') : STORY_TITLE} />
       <section className="section">
-        <div className="container-x grid gap-12 md:grid-cols-2">
-          {a.image && <Img src={a.image} alt="About us" ratio="aspect-[4/5]" />}
-          <div className={a.image ? '' : 'md:col-span-2 max-w-3xl'}>
-            {a.description ? <p className="whitespace-pre-line text-lg text-charcoal/80">{a.description}</p>
-              : <Empty title="Our story is coming soon" />}
-            {blocks.map(([t, v]) => <div key={t} className="mt-10"><h2 className="text-2xl">{t}</h2><p className="mt-3 whitespace-pre-line text-charcoal/80">{v}</p></div>)}
+        <div className="container-x">
+          <TranslateToggle className="mb-8" />
+          <div className="grid gap-12 md:grid-cols-2">
+            <Img src={a.image || '/brand/working.webp'} alt="Master Shubham Verma at work" ratio="aspect-[4/5]" />
+            {written ? (
+              <div>
+                {a.description && <p className="whitespace-pre-line text-lg text-charcoal/80">{a.description}</p>}
+                {blocks.map(([t, v]) => <div key={t} className="mt-10"><h2 className="text-2xl">{t}</h2><p className="mt-3 whitespace-pre-line text-charcoal/80">{v}</p></div>)}
+              </div>
+            ) : (
+              <div lang="hi">
+                <p className="text-xl leading-[1.9] text-charcoal/85">{STORY_INTRO}</p>
+                {STORY_CHAPTERS.map((c, i) => (
+                  <div key={c.title} className="mt-10">
+                    <h2 className="font-serif text-2xl leading-snug text-choc"><span className="mr-2 text-terra">{i + 1}.</span>{c.title}</h2>
+                    {c.body.map((p, k) => <p key={k} className="mt-3 text-lg leading-[1.9] text-charcoal/80">{p}</p>)}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>
