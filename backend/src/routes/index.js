@@ -72,10 +72,6 @@ adminRouter.get('/enquiries/:id', adm.getEnquiry);
 adminRouter.patch('/enquiries/:id', validate(adm.enquiryPatchSchema), adm.patchEnquiry);
 adminRouter.delete('/enquiries/:id', adm.deleteEnquiry);
 
-adminRouter.post('/enquiries/:id/reply', validate(adm.replySchema), adm.replyTo('enquiries'));
-adminRouter.post('/enquiries/:id/resend-confirmation', adm.resendTo('enquiries'));
-adminRouter.post('/messages/:id/reply', validate(adm.replySchema), adm.replyTo('messages'));
-adminRouter.post('/messages/:id/resend-confirmation', adm.resendTo('messages'));
 adminRouter.get('/customers', adm.listCustomers);
 adminRouter.get('/messages', adm.listMessages);
 adminRouter.patch('/messages/:id', validate(adm.messagePatchSchema), adm.patchMessage);

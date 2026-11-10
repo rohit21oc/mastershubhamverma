@@ -74,10 +74,8 @@ export function ContactInfo() {
       <FormRow label="Google Maps embed (optional)" hint="Google Maps → Share → Embed a map → copy HTML. Paste the whole thing here; we pick out the link.">
         <textarea className="a-input" rows={2} value={d.doc?.contact?.mapsEmbedUrl || ''} onChange={(e) => d.set('contact.mapsEmbedUrl', embedSrc(e.target.value))} />
       </FormRow>
-      <h2 className="border-t border-stone-200 pt-5 font-serif text-lg">Emails to customers</h2>
-      <p className="-mt-2 text-sm text-stone-500">When someone sends an enquiry or message, they get an automatic confirmation email and you get an alert at your business email. Sending is done through Brevo (set up in the server settings). Each email's result is shown on the enquiry or message.</p>
-      <Check label="Send an automatic confirmation email to customers" checked={d.doc?.notifications?.autoReply !== false} onChange={(v) => d.set('notifications.autoReply', v)} />
-      <T d={d} p="notifications.signature" label="Email sign-off" hint="Shown at the end of your replies, e.g. Shubham Verma, MasterShubhamVerma" />
+      <h2 className="border-t border-stone-200 pt-5 font-serif text-lg">Email alerts</h2>
+      <p className="-mt-2 text-sm text-stone-500">When someone sends an enquiry or message, you get an alert at your business email (sent through Brevo, set up in the server settings). The website does not send any email to customers; reply to them from your own email app, call or WhatsApp.</p>
       <h2 className="pt-2 font-serif text-lg">Social media</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         {['instagram', 'facebook', 'youtube', 'pinterest'].map((s) => <T key={s} d={d} p={`social.${s}`} label={s[0].toUpperCase() + s.slice(1)} />)}

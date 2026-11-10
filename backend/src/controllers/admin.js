@@ -7,7 +7,6 @@ import { asyncHandler, HttpError, pageParams, escapeRegex, uniqueSlug, audit } f
 import { saveFile, deleteFile, ALLOWED_MIME } from '../config/storage.js';
 import { uploadsEnabled } from '../config/env.js';
 import { normalizeSiteUrl } from '../utils/site.js';
-import { sendReply, resendConfirmation } from '../services/notify.js';
 
 /* ---------- generic CRUD factory ---------- */
 function crud({ Model, name, nameField, slugged, soft, searchFields = [], sort = { createdAt: -1 }, populate, beforeSave }) {
@@ -255,29 +254,6 @@ export const patchMessage = asyncHandler(async (req, res) => {
   const m = await ContactMessage.findByIdAndUpdate(req.params.id, upd, { new: true });
   if (!m) throw new HttpError(404, 'Message not found');
   res.json({ item: m });
-});
-
-/* ---------- email: reply to a customer / resend confirmation ---------- */
-export const replySchema = z.object({ subject: str.max(150).optional(), body: z.string().trim().min(2).max(5000) });
-const emailKinds = { enquiries: ['enquiry', Enquiry], messages: ['message', ContactMessage] };
-export const replyTo = (collection) => asyncHandler(async (req, res) => {
-  const [kind, Model] = emailKinds[collection];
-  const doc = await Model.findById(req.params.id);
-  if (!doc) throw new HttpError(404, 'Not found');
-  const r = await sendReply(kind, doc, req.body, req.admin.email);
-  if (!r.ok) throw new HttpError(502, `Email was not sent: ${r.error}`);
-  if (kind === 'message') await ContactMessage.updateOne({ _id: doc._id }, { isRead: true, ...(doc.status === 'NEW' ? { status: 'CONTACTED' } : {}) });
-  else await Enquiry.updateOne({ _id: doc._id }, { isRead: true, ...(doc.status === 'NEW' ? { status: 'CONTACTED' } : {}) });
-  await audit(req, 'EMAIL_REPLY', kind === 'message' ? 'ContactMessage' : 'Enquiry', doc._id, doc.reference);
-  res.json({ item: await Model.findById(doc._id).lean() });
-});
-export const resendTo = (collection) => asyncHandler(async (req, res) => {
-  const [kind, Model] = emailKinds[collection];
-  const doc = await Model.findById(req.params.id);
-  if (!doc) throw new HttpError(404, 'Not found');
-  const r = await resendConfirmation(kind, doc);
-  if (!r.ok) throw new HttpError(502, `Email was not sent: ${r.error}`);
-  res.json({ item: await Model.findById(doc._id).lean() });
 });
 
 /* ---------- customers: everyone who has enquired or written, grouped by email/phone ---------- */

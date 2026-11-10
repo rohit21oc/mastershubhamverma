@@ -109,7 +109,7 @@ export const publicHomepage = asyncHandler(async (_req, res) => {
 });
 
 const phone = z.string().trim().regex(/^[0-9+\-\s()]{7,18}$/, 'Enter a valid phone number');
-// Email is required so the customer can get an instant confirmation; consent to the privacy policy is required too.
+// Email is required so we can write back to the customer; consent to the privacy policy is required too.
 const reqEmail = z.string().trim().toLowerCase().email('Enter a valid email').max(160);
 const consent = z.literal(true, { error: 'Please accept the privacy policy' });
 
@@ -167,8 +167,8 @@ export const createEnquiry = asyncHandler(async (req, res) => {
       if (e.code !== 11000 || attempt === 2) throw e; // reference collision: try a new one
     }
   }
-  notifyNew('enquiry', enquiry); // instant confirmation + owner alert, runs in the background
-  res.status(201).json({ reference: enquiry.reference, message: 'Enquiry received. We will contact you soon.', emailed: Boolean(enquiry.email) });
+  notifyNew('enquiry', enquiry); // owner alert, runs in the background
+  res.status(201).json({ reference: enquiry.reference, message: 'Enquiry received. We will contact you soon.' });
 });
 
 export const contactSchema = z.object({
@@ -184,7 +184,7 @@ export const contactSchema = z.object({
 export const createContact = asyncHandler(async (req, res) => {
   const { turnstileToken, consent: _c, ...data } = req.body;
   if (!data.phone) delete data.phone;
-  // double click / refresh: return the original instead of sending the customer a second confirmation
+  // double click / refresh: return the original instead of creating a duplicate
   const dup = await ContactMessage.findOne({ email: data.email, message: data.message, createdAt: { $gt: new Date(Date.now() - 10 * 60 * 1000) } }).select('reference');
   if (dup) return res.status(200).json({ reference: dup.reference, duplicate: true, message: 'We already have this message.' });
   let m;
@@ -197,7 +197,7 @@ export const createContact = asyncHandler(async (req, res) => {
     }
   }
   notifyNew('message', m);
-  res.status(201).json({ reference: m.reference, message: 'Message sent. Thank you!', emailed: true });
+  res.status(201).json({ reference: m.reference, message: 'Message sent. Thank you!' });
 });
 
 export const sitemap = asyncHandler(async (_req, res) => {
