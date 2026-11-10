@@ -267,6 +267,7 @@ export const SiteSettings = model(
         vision: String,
         mission: String,
         story: String,
+        storyHtml: String,
         image: String,
         visible: { type: Boolean, default: true },
       },

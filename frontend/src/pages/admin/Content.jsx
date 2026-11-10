@@ -6,6 +6,8 @@ import { Spinner } from '../../components/ui';
 import { useFetch } from '../../utils';
 import { DEFAULT_POLICY } from '../Policies';
 import { DEFAULT_LISTS } from '../../components/Brand';
+import { RichEditor } from '../../components/RichText';
+import { storyToHtml } from '../../components/story';
 import { PageTitle, FormRow, Check, ImageField, TagsField, PasswordInput } from './kit';
 
 const get = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
@@ -112,11 +114,18 @@ export function AboutAdmin() {
       <h2 className="border-t border-stone-200 pt-5 font-serif text-lg">Brand story</h2>
       <Check label="Show About section on the homepage" checked={d.doc?.about?.visible !== false} onChange={(v) => d.set('about.visible', v)} />
       <T d={d} p="about.intro" label="Brand introduction (headline)" />
-      <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Our Story page: while the About description and Brand story below are empty, the built-in Hindi story (from the owner's own account) is shown. Writing your own text here replaces it.</p>
-      <T d={d} p="about.description" label="About description" rows={6} />
-      <T d={d} p="about.story" label="Brand story" rows={6} />
-      <T d={d} p="about.vision" label="Vision" rows={3} />
-      <T d={d} p="about.mission" label="Mission" rows={3} />
+      <FormRow label="Our Story page text" hint="Write and format it like a document: select text, then use the toolbar (bold, headings, colour, lists, alignment, links). The starter story is loaded here for you to change. Press Save at the bottom when done.">
+        {d.doc && <RichEditor initial={d.doc.about?.storyHtml || storyToHtml()} onChange={(h) => d.set('about.storyHtml', h)} />}
+      </FormRow>
+      <details className="rounded-lg border border-stone-200 p-4">
+        <summary className="cursor-pointer text-sm font-medium text-stone-700">Older plain-text fields (used only if the editor above is empty)</summary>
+        <div className="mt-4 space-y-4">
+          <T d={d} p="about.description" label="About description" rows={6} />
+          <T d={d} p="about.story" label="Brand story" rows={6} />
+          <T d={d} p="about.vision" label="Vision" rows={3} />
+          <T d={d} p="about.mission" label="Mission" rows={3} />
+        </div>
+      </details>
       <FormRow label="About image"><ImageField value={d.doc?.about?.image} onChange={(v) => d.set('about.image', v)} folder="branding" /></FormRow>
     </Shell>
   );

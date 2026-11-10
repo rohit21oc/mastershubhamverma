@@ -17,3 +17,8 @@ export const STORY_CHAPTERS = [
     'आज शुभम सिर्फ़ रिकॉर्ड बनाने तक सीमित नहीं हैं। उन्होंने "वसुधैव कुटुंबकम" नाम से एक प्रोजेक्ट शुरू किया है, जिसके तहत वे पर्यावरण संरक्षण और वेस्ट रीसाइक्लिंग (कबाड़ से जुगाड़) का संदेश देते हैं।',
     'वे समाज को दिखाना चाहते हैं कि जिसे दुनिया कचरा समझकर फेंक देती है, जैसे टूटा हुआ शीशा, उसे भी सही सोच और मेहनत से एक बेशक़ीमती कलाकृति में बदला जा सकता है।'] },
 ];
+
+/** The starter story as HTML, so the owner can open it in the editor and change it. */
+const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+export const storyToHtml = () =>
+  `<p>${esc(STORY_INTRO)}</p>` + STORY_CHAPTERS.map((c, i) => `<h2>${i + 1}. ${esc(c.title)}</h2>${c.body.map((p) => `<p>${esc(p)}</p>`).join('')}`).join('');

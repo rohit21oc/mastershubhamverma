@@ -9,24 +9,26 @@ import { ContactForm } from '../components/EnquiryForms';
 import { MapEmbed, OwnerSection } from '../components/Sections';
 import TranslateToggle from '../components/Translate';
 import { STORY_TITLE, STORY_INTRO, STORY_CHAPTERS } from '../components/story';
+import { RichView, hasText } from '../components/RichText';
 
 /* ---------- About ---------- */
 export function About() {
   const { settings } = useSettings();
   const a = settings.about || {};
   const seo = settings.seo?.pages?.about || {};
-  const written = !!(a.description || a.story);   // the owner's own text from Admin replaces the starter story
+  const rich = hasText(a.storyHtml);               // story formatted in the admin editor comes first
+  const written = !rich && !!(a.description || a.story);   // the owner's own text from Admin replaces the starter story
   const blocks = [['Our story', a.story], ['Vision', a.vision], ['Mission', a.mission]].filter(([, t]) => t);
   return (
     <>
       <Seo title={seo.title || (written ? 'About Us' : STORY_TITLE)} description={seo.description || a.intro || STORY_INTRO} image={a.image || '/brand/working.webp'} path="/our-story" />
-      <PageHero eyebrow="Our story" title={written ? (a.intro || 'Our story') : STORY_TITLE} />
+      <PageHero eyebrow="Our story" title={rich || written ? (a.intro || (rich ? STORY_TITLE : 'Our story')) : STORY_TITLE} />
       <section className="section">
         <div className="container-x">
           <TranslateToggle className="mb-8" />
           <div className="grid gap-12 md:grid-cols-2">
             <Img src={a.image || '/brand/working.webp'} alt="Master Shubham Verma at work" ratio="aspect-[4/5]" />
-            {written ? (
+            {rich ? <RichView html={a.storyHtml} className="text-charcoal/85" /> : written ? (
               <div>
                 {a.description && <p className="whitespace-pre-line text-lg text-charcoal/80">{a.description}</p>}
                 {blocks.map(([t, v]) => <div key={t} className="mt-10"><h2 className="text-2xl">{t}</h2><p className="mt-3 whitespace-pre-line text-charcoal/80">{v}</p></div>)}
