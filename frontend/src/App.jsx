@@ -11,6 +11,7 @@ import Home from './pages/Home';
 const Catalogue = lazy(() => import('./pages/Catalogue'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const OurServices = lazy(() => import('./pages/OurServices'));
 const Interiors = lazy(() => import('./pages/Interiors').then((m) => ({ default: m.Interiors })));
 const ServiceDetail = lazy(() => import('./pages/Interiors').then((m) => ({ default: m.ServiceDetail })));
 const Projects = lazy(() => import('./pages/Interiors').then((m) => ({ default: m.Projects })));
@@ -72,6 +73,7 @@ export default function App() {
                   <Route index element={<Home />} />
                   <Route path="about" element={<Navigate to="/our-story" replace />} />
                   <Route path="our-story" element={<About />} />
+                  <Route path="our-services" element={<OurServices />} />
                   <Route path="collections/:slug" element={<Collection />} />
                   <Route path="shattered-glass-art" element={<Catalogue slug="shattered-glass-art" pageKey="shattered-glass-art" path="/shattered-glass-art" title="Shattered Glass Art" intro="Original artworks created from shattered glass." />} />
                   <Route path="handlooms-handicrafts" element={<Catalogue slug="handlooms-handicrafts" pageKey="handlooms-handicrafts" path="/handlooms-handicrafts" title="Handlooms & Handicrafts" intro="Handcrafted textiles and objects with a story." />} />

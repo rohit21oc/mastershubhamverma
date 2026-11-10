@@ -43,7 +43,7 @@
   .site footer ul { margin: 0; }
   .site h1, .site h2, .site h3, .site h4 { font-family: 'Amp', 'Brygada 1918', 'Playfair Display', Georgia, serif; text-transform: uppercase; letter-spacing: 0.02em; font-weight: 500; line-height: 1.08; }
   .site .eyebrow { font-family: 'TikTok Sans', Inter, sans-serif; font-weight: 800; letter-spacing: 0.22em; color: #8A2433; }
-  .site .on-dark .eyebrow, .site .eyebrow.on-dark { color: #D6B068; }
+  .site .on-dark .eyebrow, .site .eyebrow.on-dark { color: #DDB661; }
   .wordmark { font-family: 'TikTok Sans', Inter, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.2em; font-stretch: 125%; }
   .script { font-family: 'Playwrite US Trad', 'Brush Script MT', cursive; font-weight: 200; text-transform: none; letter-spacing: 0; line-height: 1.25; }
   .hair { @apply border-t border-choc/20; }

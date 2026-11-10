@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, X, MessageCircle, Phone, Mail, MapPin, Clock, ArrowUp } from 'lucide-react';
+import { ChevronDown, Menu, X, MessageCircle, Phone, Mail, MapPin, Clock, ArrowUp } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useSettings, useConsent } from '../context';
 import CookieNotice from '../components/CookieNotice';
@@ -18,6 +18,17 @@ const FALLBACK_NAV = [
   { label: 'Gallery', path: '/gallery', visible: true },
   { label: 'Contact', path: '/contact', visible: true },
 ];
+const SERVICE_PATHS = ['/shattered-glass-art', '/interiors-decor', '/handlooms-handicrafts'];
+/** The three segments live under one "Our Services" menu item (with a dropdown), wherever they are in the saved menu. */
+function groupServices(nav) {
+  const kids = nav.filter((n) => SERVICE_PATHS.includes(n.path));
+  if (!kids.length) return nav;
+  const first = nav.findIndex((n) => SERVICE_PATHS.includes(n.path));
+  const out = nav.filter((n) => !SERVICE_PATHS.includes(n.path));
+  out.splice(first, 0, { label: 'Our Services', path: '/our-services', children: kids });
+  return out;
+}
+
 // the menu first seeded in the database; owners who never edited it get the new menu automatically
 const LEGACY_NAV = ['/', '/about', '/shattered-glass-art', '/handlooms-handicrafts', '/interiors-decor', '/gallery', '/contact'].join('|');
 
@@ -56,7 +67,7 @@ export default function PublicLayout() {
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
   const stored = settings.nav?.length && settings.nav.map((n) => n.path).join('|') !== LEGACY_NAV ? settings.nav : FALLBACK_NAV;
-  const nav = stored.filter((n) => n.visible);
+  const nav = groupServices(stored.filter((n) => n.visible));
   const c = settings.contact || {};
   const wa = waLink(c.whatsapp, 'Hello, I found you on your website.');
 
@@ -75,20 +86,32 @@ export default function PublicLayout() {
     }
   }, [settings.favicon]);
 
-  const linkCls = ({ isActive }) => cx('whitespace-nowrap text-[11px] font-extrabold uppercase tracking-[0.16em] transition-colors hover:text-terra', isActive ? 'text-terra' : 'text-charcoal');
+  const linkCls = ({ isActive }) => cx('whitespace-nowrap text-[11px] font-extrabold uppercase tracking-[0.16em] transition-colors hover:text-antique', isActive ? 'text-antique' : 'text-canvas');
+  const inServices = SERVICE_PATHS.includes(pathname) || pathname === '/our-services';
 
   return (
     <div className="site flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[100] focus:bg-white focus:p-3">Skip to content</a>
       <InfoBar contact={c} />
-      <header className={cx('sticky top-0 z-50 transition-all', scrolled ? 'border-b border-charcoal/10 bg-canvas/90 backdrop-blur' : 'bg-canvas')}>
+      <header className={cx('sticky top-0 z-50 border-b transition-all', scrolled ? 'border-antique/40 bg-choc/95 backdrop-blur' : 'border-antique/25 bg-choc')}>
         <div className="mx-auto flex h-20 w-full max-w-[1400px] items-center justify-between gap-6 px-5 sm:px-8 md:h-[104px]">
           <Brand settings={settings} />
           <nav className="hidden items-center gap-6 xl:flex" aria-label="Main">
-            {nav.map((n) => <NavLink key={n.path} to={n.path} end={n.path === '/'} className={linkCls}>{n.label}</NavLink>)}
+            {nav.map((n) => n.children ? (
+              <div key={n.path} className="group relative">
+                <NavLink to={n.path} className={() => linkCls({ isActive: inServices })}>{n.label}<ChevronDown size={14} className="ml-1 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" aria-hidden="true" /></NavLink>
+                <div className="invisible absolute left-1/2 top-full z-50 w-64 -translate-x-1/2 pt-3 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                  <ul className="border border-antique/40 bg-choc py-2 shadow-xl">
+                    {n.children.map((c) => (
+                      <li key={c.path}><NavLink to={c.path} className={({ isActive }) => cx('flex min-h-[44px] items-center px-5 text-[11px] font-extrabold uppercase tracking-[0.16em] transition-colors hover:bg-white/5 hover:text-antique', isActive ? 'text-antique' : 'text-canvas')}>{c.label}</NavLink></li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ) : <NavLink key={n.path} to={n.path} end={n.path === '/'} className={linkCls}>{n.label}</NavLink>)}
           </nav>
-          <Link to="/contact" className="btn-dark hidden shrink-0 whitespace-nowrap !min-h-[44px] !px-5 2xl:inline-flex">Enquire now</Link>
-          <button className="grid h-11 w-11 shrink-0 place-items-center xl:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></button>
+          <Link to="/contact" className="btn-gold hidden shrink-0 whitespace-nowrap !min-h-[44px] !px-5 2xl:inline-flex">Enquire now</Link>
+          <button className="grid h-11 w-11 shrink-0 place-items-center text-canvas xl:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></button>
         </div>
       </header>
 
@@ -96,14 +119,17 @@ export default function PublicLayout() {
         {open && (
           <motion.div className="fixed inset-0 z-[70] bg-charcoal/60 xl:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}>
             <motion.aside initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
-              className="ml-auto flex h-full w-[min(86vw,360px)] flex-col bg-canvas p-6" onClick={(e) => e.stopPropagation()} aria-label="Menu">
-              <button className="mb-6 grid h-11 w-11 place-items-center self-end" onClick={() => setOpen(false)} aria-label="Close menu"><X /></button>
+              className="ml-auto flex h-full w-[min(86vw,360px)] flex-col overflow-y-auto bg-choc p-6 text-canvas" onClick={(e) => e.stopPropagation()} aria-label="Menu">
+              <button className="mb-6 grid h-11 w-11 place-items-center self-end text-canvas" onClick={() => setOpen(false)} aria-label="Close menu"><X /></button>
               <nav className="flex flex-col" aria-label="Mobile">
                 {nav.map((n) => (
-                  <NavLink key={n.path} to={n.path} end={n.path === '/'} className={({ isActive }) => cx('border-b border-charcoal/10 py-4 font-serif text-xl', isActive && 'text-gold')}>{n.label}</NavLink>
+                  <div key={n.path}>
+                    <NavLink to={n.path} end={n.path === '/'} className={({ isActive }) => cx('block border-b border-white/15 py-4 font-serif text-xl', isActive && 'text-antique')}>{n.label}</NavLink>
+                    {n.children?.map((c) => <NavLink key={c.path} to={c.path} className={({ isActive }) => cx('block border-b border-white/10 py-3 pl-5 text-base text-canvas/80', isActive && 'text-antique')}>{c.label}</NavLink>)}
+                  </div>
                 ))}
               </nav>
-              <Link to="/contact" className="btn-dark mt-8">Enquire now</Link>
+              <Link to="/contact" className="btn-gold mt-8">Enquire now</Link>
             </motion.aside>
           </motion.div>
         )}
