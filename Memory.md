@@ -79,3 +79,13 @@ Run `npm run test:db` against an Atlas TEST cluster, fix any failures, real R2 u
 - SEO: set the domain in Admin → SEO & Website Address. It drives sitemap.xml, robots.txt, canonical, JSON-LD and email links. Search Console: set `VITE_GOOGLE_SITE_VERIFICATION` (HTML tag token) on the static site and redeploy. For a custom domain also set `FRONTEND_URL` and `COOKIE_SAMESITE=lax`.
 - render.yaml rewrites `/sitemap.xml` and `/robots.txt` to `https://msv-api.onrender.com` (host is an assumption; fix to the real API host).
 - Unverified: real Brevo send, DB integration tests, Render rewrites, iOS cookie persistence, Search Console acceptance.
+
+## Personal-brand homepage (branch feat/personal-brand-home)
+- Purpose: the site is first a personal brand (Master Shubham Verma); products/services come second.
+- Homepage order: brand name + photo (left) + text (right) -> "Our Services" (3 boxes: Shattered Glass Art, Interiors & Decor, Handlooms & Handicrafts) -> The journey -> Records & recognition -> Signature works -> In the news -> existing collections, gallery, testimonials, FAQ, contact.
+- Hero text comes from Admin > About us & owner (name, role, quote, bio, photo). Starter photo: /brand/portrait.webp. The old hero slides are no longer used on the homepage.
+- Admin > Achievements & Press edits four lists stored in `settings.highlights` (achievements, works, press, journey). Empty list = starter content in `components/Brand.jsx` (taken from the owner's certificates, clippings and bio).
+- Records shown are exactly what the certificates say: India Book of Records (Largest portrait of Lord Ganesha on car windshield glass, 29x40 in, 4 Feb 2022) and Asia Book of Records Grandmaster Certification (Ganesha on Glass Art, 12 Aug 2025). Do not write "world record" unless a certificate says so.
+- Palette: maroon (#450B15) + gold (#D6B068 / #B8923A) on cream, from the brand plate. Logo = round plate (public/logo.webp). Images in frontend/public/brand/.
+- Birth date shown as 21 March 1995 (India Book of Records certificate and the owner's bio). The Asia Book of Records certificate says 1994; ask the owner if it should be corrected on that certificate.
+- Extra starter photos: Moments photo wall (`settings.highlights.moments`), Interiors box uses the "Shubham Interiors & Decor" brand card (contains phone, email and address; replace in Admin if needed).

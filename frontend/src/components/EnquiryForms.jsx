@@ -28,7 +28,7 @@ function Consent({ register, error }) {
   return (
     <div>
       <label className="flex min-h-[44px] cursor-pointer items-start gap-3 text-sm text-charcoal/80">
-        <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-[#B86F54]" {...register('consent')} />
+        <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-[#9B2335]" {...register('consent')} />
         <span>I agree to the Privacy Policy and that you may contact me about this request.</span>
       </label>
       <Link to="/privacy-policy" target="_blank" className="tap ml-8 text-xs underline">Read the Privacy Policy</Link>

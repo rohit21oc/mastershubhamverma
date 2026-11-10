@@ -8,7 +8,7 @@
   html { scroll-behavior: smooth; }
   body { @apply bg-canvas text-charcoal font-sans antialiased; }
   h1, h2, h3, h4 { @apply font-serif; }
-  :focus-visible { outline: 2px solid #B58A55; outline-offset: 2px; }
+  :focus-visible { outline: 2px solid #B8923A; outline-offset: 2px; }
 }
 
 @layer components {
@@ -42,19 +42,20 @@
   :where(.site header a, .site footer a, .site .tap) { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
   .site footer ul { margin: 0; }
   .site h1, .site h2, .site h3, .site h4 { font-family: 'Amp', 'Brygada 1918', 'Playfair Display', Georgia, serif; text-transform: uppercase; letter-spacing: 0.02em; font-weight: 500; line-height: 1.08; }
-  .site .eyebrow { font-family: 'TikTok Sans', Inter, sans-serif; font-weight: 800; letter-spacing: 0.22em; color: #9A5A42; }
-  .site .on-dark .eyebrow, .site .eyebrow.on-dark { color: #C6A36B; }
+  .site .eyebrow { font-family: 'TikTok Sans', Inter, sans-serif; font-weight: 800; letter-spacing: 0.22em; color: #8A2433; }
+  .site .on-dark .eyebrow, .site .eyebrow.on-dark { color: #D6B068; }
   .wordmark { font-family: 'TikTok Sans', Inter, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.2em; font-stretch: 125%; }
   .script { font-family: 'Playwrite US Trad', 'Brush Script MT', cursive; font-weight: 200; text-transform: none; letter-spacing: 0; line-height: 1.25; }
   .hair { @apply border-t border-choc/20; }
-  .on-dark .hair, .hair-dark { border-color: rgb(243 235 221 / 0.2); }
+  .on-dark .hair, .hair-dark { border-color: rgb(246 238 223 / 0.2); }
   .sec-dark { @apply bg-choc text-canvas; }
-  .sec-dark h1, .sec-dark h2, .sec-dark h3 { color: #F3EBDD; }
+  .sec-dark h1, .sec-dark h2, .sec-dark h3 { color: #F6EEDF; }
   .price { font-family: 'Amp', 'Brygada 1918', Georgia, serif; text-transform: uppercase; letter-spacing: 0.04em; }
   .link-line { background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat; transition: background-size .35s ease; }
   .link-line:hover, a:hover > .link-line, button:hover > .link-line { background-size: 100% 1px; }
   .site .btn { border-radius: 0; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; font-size: 12px; }
   .site .btn-gold { @apply bg-terra text-white hover:bg-choc; }
+  .site .sec-dark .btn-gold { @apply bg-antique text-choc hover:bg-canvas hover:text-choc; }
 }
 
 /* ---- scroll-driven animation: CSS only, enhancement-only (visible by default) ---- */

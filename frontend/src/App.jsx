@@ -53,6 +53,7 @@ const ContactInfo = lz('Content', 'ContactInfo');
 const HeaderFooter = lz('Content', 'HeaderFooter');
 const SeoAdmin = lz('Content', 'SeoAdmin');
 const PoliciesAdmin = lz('Content', 'PoliciesAdmin');
+const HighlightsAdmin = lz('Content', 'HighlightsAdmin');
 const Account = lz('Content', 'Account');
 
 const Fallback = () => <div className="grid min-h-[50vh] place-items-center"><Spinner /></div>;
@@ -111,6 +112,7 @@ export default function App() {
                   <Route path="header-footer" element={<HeaderFooter />} />
                   <Route path="seo" element={<SeoAdmin />} />
                   <Route path="policies" element={<PoliciesAdmin />} />
+                  <Route path="highlights" element={<HighlightsAdmin />} />
                   <Route path="account" element={<Account />} />
                 </Route>
               </Routes>

@@ -1,67 +1,14 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, ChevronRight, MessageCircle } from 'lucide-react';
+import { ArrowRight, MessageCircle } from 'lucide-react';
 import { api } from '../services/api';
 import { useSettings } from '../context';
 import { useFetch, cx, money, waLink } from '../utils';
 import { Seo, ProductCard, Img, Skeleton, ErrorState } from '../components/ui';
 import { Heading, StickyShowcase } from '../components/Editorial';
-import { OwnerSection, Process, MapEmbed } from '../components/Sections';
+import { Process, MapEmbed } from '../components/Sections';
+import { BrandHero, ServicesTrio, Journey, Achievements, Works, Moments, Press, listOf } from '../components/Brand';
 import { ContactForm } from '../components/EnquiryForms';
 import { FaqList } from './Misc';
-
-const DEFAULT_SLIDE = {
-  heading: 'Art That Transforms Spaces',
-  description: 'Shattered glass art, thoughtful interiors and handcrafted handlooms, made with care.',
-  ctaText: 'Explore the collection', ctaLink: '/shattered-glass-art', cta2Text: 'Book a consultation', cta2Link: '/contact',
-};
-
-/* ---------- 1. Opening / artistic hero (slides come from Admin > Homepage) ---------- */
-function Hero({ slides, tagline }) {
-  const list = slides.length ? slides : [DEFAULT_SLIDE];
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (list.length < 2) return undefined;
-    const t = setInterval(() => setI((n) => (n + 1) % list.length), 7000);
-    return () => clearInterval(t);
-  }, [list.length]);
-  const s = list[i % list.length];
-  const go = (d) => setI((i + d + list.length) % list.length);
-  // Arrows sit on the left and right sides: at the section edges on desktop, over the image edges on phones.
-  const arrow = (d, side, cls) => (
-    <button key={`${d}${cls}`} onClick={() => go(d)} aria-label={d < 0 ? 'Previous slide' : 'Next slide'}
-      className={`absolute top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center border border-canvas/50 bg-choc/50 text-canvas backdrop-blur-sm transition-colors hover:bg-canvas hover:text-choc ${side} ${cls}`}>
-      {d < 0 ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
-    </button>
-  );
-  return (
-    <section className="sec-dark relative overflow-hidden" aria-roledescription="carousel">
-      {list.length > 1 && <>{arrow(-1, 'left-3', 'hidden md:grid')}{arrow(1, 'right-3', 'hidden md:grid')}</>}
-      <div className="container-x grid min-h-[min(92vh,860px)] items-center gap-10 py-14 md:grid-cols-12 md:gap-6 md:py-20">
-        <div className="hero-exit relative z-10 md:col-span-7">
-          <p style={{ '--d': 1 }} className="eyebrow on-dark load-up mb-6">{tagline || 'Art. Craft. Living.'}</p>
-          <h1 key={`h${i}`} style={{ '--d': 2 }} className="load-up text-[clamp(2.2rem,5.4vw,5.2rem)] leading-[0.98]">{s.heading}</h1>
-          <p style={{ '--d': 4 }} className="script load-up mt-5 text-2xl text-antique sm:text-3xl md:text-4xl md:-rotate-1">made by hand, with care</p>
-          <p style={{ '--d': 5 }} className="load-up mt-8 max-w-lg text-canvas/80">{s.description}</p>
-          <div style={{ '--d': 6 }} className="load-up mt-9 flex flex-wrap gap-3">
-            {s.ctaText && <Link to={s.ctaLink || '/'} className="btn-gold">{s.ctaText}</Link>}
-            {s.cta2Text && <Link to={s.cta2Link || '/contact'} className="btn-light">{s.cta2Text}</Link>}
-          </div>
-          {list.length > 1 && (
-            <p className="mt-12 text-xs tracking-widest text-canvas/60">{String(i + 1).padStart(2, '0')} / {String(list.length).padStart(2, '0')}</p>
-          )}
-        </div>
-        <div className="relative md:col-span-5">
-          <div className="parallax load-clip aspect-[4/5] w-full max-w-md md:max-w-none">
-            <img key={`i${i}`} src={s.image || '/img/hero.svg'} alt="" fetchPriority="high" className="h-full w-full object-cover" />
-          </div>
-          {list.length > 1 && <>{arrow(-1, 'left-2', 'md:hidden')}{arrow(1, 'right-2', 'md:hidden')}</>}
-          <span aria-hidden="true" style={{ '--d': 7 }} className="load-up absolute -bottom-4 -left-4 hidden h-2/3 w-2/3 border border-antique/60 md:block" />
-        </div>
-      </div>
-    </section>
-  );
-}
 
 const show = (sections, key) => sections?.[key]?.visible !== false;
 const head = (sections, key, def) => ({
@@ -120,6 +67,7 @@ export default function Home() {
   const c = settings.contact || {};
   const wa = waLink(c.whatsapp, 'Hello, I would like to discuss a custom order.');
   const catList = cats.data?.items || [];
+  const catOf = (slug) => catList.find((x) => x.slug === slug);
   const svc = (services.data?.items || []).slice(0, 8).map((s) => ({
     key: s._id, to: `/services/${s.slug}`, title: s.title, meta: s.shortDescription, image: s.images?.[0]?.url, fallback: '/img/interiors.svg',
   }));
@@ -128,17 +76,35 @@ export default function Home() {
   return (
     <>
       <Seo title={seo.title} description={seo.description || 'Shattered glass art, interiors & decor, handlooms and handicrafts.'} image={seo.ogImage} path="/" />
-      <Hero slides={d?.slides || []} tagline={settings.tagline} />
+      <BrandHero owner={settings.owner} brand={settings.brandName} achievements={listOf(settings, 'achievements')} />
       {home.error && <ErrorState error={home.error} onRetry={home.reload} />}
 
-      {/* 2. Shattered Glass Art */}
+      {/* 2. Our Services: three boxes */}
+      {show(sec, 'ourServices') && (
+        <ServicesTrio heading={{ title: sec?.ourServices?.title, text: sec?.ourServices?.description }}
+          images={{ glass: catOf('shattered-glass-art')?.image, interiors: svc[0]?.image, handlooms: catOf('handlooms-handicrafts')?.image }}
+          texts={{ glass: catOf('shattered-glass-art')?.description, handlooms: catOf('handlooms-handicrafts')?.description }} />
+      )}
+
+      {/* 3. The journey */}
+      {show(sec, 'owner') && <Journey items={listOf(settings, 'journey')} photo={settings.about?.image} heading={{ title: sec?.owner?.title, text: sec?.owner?.description }} />}
+
+      {/* 4. Records & recognition */}
+      {show(sec, 'records') && <Achievements items={listOf(settings, 'achievements')} heading={{ title: sec?.records?.title, text: sec?.records?.description }} />}
+
+      {/* 5. Signature works + press */}
+      {show(sec, 'works') && <Works items={listOf(settings, 'works')} heading={{ title: sec?.works?.title, text: sec?.works?.description }} />}
+      {show(sec, 'moments') && <Moments items={listOf(settings, 'moments')} heading={{ title: sec?.moments?.title, text: sec?.moments?.description }} />}
+      {show(sec, 'press') && <Press items={listOf(settings, 'press')} heading={{ title: sec?.press?.title, text: sec?.press?.description }} />}
+
+      {/* Shattered Glass Art */}
       {show(sec, 'glass') && (
         <Collection id="glass" label="01 — Products" secKey="glass" sec={sec} segSlug="shattered-glass-art" cats={catList} products={glass.data?.items}
           defaults={{ title: 'Shattered Glass Art', script: 'broken, then reborn', text: 'Original artworks, wall pieces and sculptures made from shattered glass.' }}
           fallbackImg="/img/glass.svg" to="/shattered-glass-art" cta="View collection" />
       )}
 
-      {/* 3. Interiors & Decor */}
+      {/* Interiors & Decor */}
       {show(sec, 'services') && (
         <section id="interiors" className="section sec-dark">
           <div className="container-x">
@@ -151,7 +117,7 @@ export default function Home() {
         </section>
       )}
 
-      {/* 4. Handlooms & Handicrafts */}
+      {/* Handlooms & Handicrafts */}
       {show(sec, 'handlooms') && (
         <Collection id="handlooms" label="03 — Products" secKey="handlooms" sec={sec} segSlug="handlooms-handicrafts" cats={catList} products={looms.data?.items}
           defaults={{ title: 'Handlooms & Handicrafts', script: 'woven slowly, by hand', text: 'Handwoven textiles and handcrafted objects from skilled artisans.' }}
@@ -170,8 +136,6 @@ export default function Home() {
         </section>
       )}
 
-      {/* 6. Our story / craftsmanship */}
-      {show(sec, 'owner') && <OwnerSection owner={settings.owner} brand={settings.brandName || 'MasterShubhamVerma'} about={settings.about} />}
 
       {/* 7. Our work / gallery */}
       {show(sec, 'gallery') && (

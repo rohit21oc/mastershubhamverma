@@ -1,0 +1,252 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight, Award } from 'lucide-react';
+import { cx } from '../utils';
+import { Heading } from './Editorial';
+
+/* Personal-brand sections for the homepage. Everything here is editable in Admin > Achievements & Press and Admin > About us & owner.
+   The starter content below comes from the owner's own certificates, newspaper clippings and bio. */
+
+export const HERO_DEFAULT = {
+  role: 'Shattered Glass Artist & Designer',
+  quote: 'Every broken piece can become something beautiful.',
+  bio: 'Shubham Verma, known as Master Shubham Verma, was born on 21 March 1995 in Paschim Singhbhum, Bihar. A graduate of NIFT Patna in Fashion & Lifestyle Accessory Design, he followed his passion for shattered glass art during the Corona pandemic. Working with waste car windshield glass, he went on to create artworks recognised by the India Book of Records and the Asia Book of Records.',
+};
+
+export const DEFAULT_LISTS = {
+  achievements: [
+    { image: '/brand/cert-india-book-of-records.webp', org: 'India Book of Records', title: 'Largest portrait of Lord Ganesha made on car front windshield glass',
+      detail: 'A 29 × 40 inch portrait made from broken windshield glass pieces, confirmed on 4 February 2022.', date: 'Certificate dated 11 February 2022' },
+    { image: '/brand/cert-asia-book-of-records.webp', org: 'Asia Book of Records', title: 'Grandmaster Certification for “Ganesha on Glass Art”',
+      detail: 'Honoured as a Grand Master for creating Ganesha on Glass Art, accepted and listed in the Asia Book of Records.', date: 'Issued 12 August 2025' },
+    { image: '/brand/worldkings-top-records-2026.webp', org: 'WorldKings Top Records 2026', title: 'Grandmaster kit and WorldKings Top Records 2026',
+      detail: 'Received with the Grandmaster certification: a medal, a commemorative pen and the WorldKings Top Records 2026 book.', date: '' },
+  ],
+  works: [
+    { image: '/brand/work-ashoka-emblem.webp', title: 'Satyameva Jayate', detail: 'The Ashoka emblem engraved on shattered glass in a gold frame.' },
+    { image: '/brand/work-ganesha.webp', title: 'Ganesha on glass', detail: 'Lord Ganesha drawn on broken windshield glass, the work behind the record.' },
+  ],
+  press: [
+    { image: '/brand/press-1.webp', title: 'Newspaper feature on his glass art', detail: 'Shubham Verma gives shape to waste glass.' },
+    { image: '/brand/press-2.webp', title: 'Newspaper report on the India Book of Records artwork', detail: '' },
+    { image: '/brand/press-3.webp', title: 'Newspaper profile on his interior designing work', detail: '' },
+    { image: '/brand/press-exam-book.webp', title: 'Asked about in a Bihar current affairs book', detail: 'A question on the India Book of Records entry for shattered glass art.' },
+  ],
+  moments: [
+    { image: '/brand/moment-record-kits.webp', title: 'With the record kits', detail: 'The India Book of Records and Asia Book of Records kits.' },
+    { image: '/brand/moment-grandmaster.webp', title: 'Grandmaster certification', detail: 'Asia Book of Records.' },
+    { image: '/brand/moment-presenting-artwork.webp', title: 'Presenting a glass artwork', detail: 'A framed shattered-glass artwork presented to a senior police officer.' },
+    { image: '/brand/moment-studio-office.webp', title: 'At the studio', detail: 'Seated beneath the brand plate.' },
+    { image: '/brand/moment-carving.webp', title: 'Carving a portrait on glass', detail: 'Every line is worked by hand on broken glass.' },
+    { image: '/brand/moment-fashion.webp', title: 'Fashion show moments', detail: 'From the design side of the journey.' },
+  ],
+  journey: [
+    { title: 'Born in Bihar', detail: 'Master Shubham Verma was born on 21 March 1995 in Paschim Singhbhum, Bihar, and studied at Delhi Public School, Dhanbad.' },
+    { title: 'Design education', detail: 'Graduated from NIFT Patna as a Fashion & Lifestyle Accessory Designer, then worked as a design consultant for state governments and private organisations.' },
+    { title: 'A change of path', detail: 'During the Corona pandemic he left his job to follow his passion.' },
+    { title: 'Learning from waste', detail: 'Inspired by Swedish artist Simon Berger, he collected waste car windshield glass from a local dumpyard and practised on it, piece by piece.' },
+    { title: 'A national record', detail: 'His third masterpiece became his first national record, certified by the India Book of Records and Navbharat Rashtriya Gyanpeeth.' },
+  ],
+};
+
+/** Saved list from Admin, or the starter content while it is still empty. */
+export const listOf = (settings, key) => {
+  const saved = settings?.highlights?.[key];
+  return saved?.length ? saved : DEFAULT_LISTS[key];
+};
+
+const trim = (s, n) => (s && s.length > n ? `${s.slice(0, n).replace(/\s+\S*$/, '')}…` : s);
+
+/* ---------- 1. First look: brand name on top, photo on the left, text on the right ---------- */
+export function BrandHero({ owner, brand, achievements }) {
+  const o = owner || {};
+  const name = brand || 'MasterShubhamVerma';
+  const orgs = [...new Set(achievements.map((a) => a.org).filter(Boolean))].slice(0, 3);
+  return (
+    <section className="sec-dark relative overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-antique to-transparent" />
+      <div className="container-x pb-14 pt-10 md:pb-24 md:pt-14">
+        <div className="text-center">
+          <p style={{ '--d': 1 }} className="eyebrow on-dark load-up mb-5">Art · Interiors · Handlooms</p>
+          <h1 style={{ '--d': 2 }} className="load-up break-words font-display text-[clamp(1.55rem,5.4vw,4.6rem)] uppercase leading-none tracking-[0.05em]">{name}</h1>
+          <div style={{ '--d': 3 }} className="load-up mx-auto mt-6 flex w-full max-w-md items-center gap-3" aria-hidden="true">
+            <span className="h-px flex-1 bg-antique/60" /><span className="h-1.5 w-1.5 rotate-45 bg-antique" /><span className="h-px flex-1 bg-antique/60" />
+          </div>
+        </div>
+
+        <div className="mt-10 grid items-center gap-10 md:mt-16 md:grid-cols-12 md:gap-14">
+          <div className="relative mx-auto w-full max-w-sm md:col-span-5 md:max-w-none">
+            <div className="load-clip aspect-[4/5] overflow-hidden bg-charcoal">
+              <img src={o.photo || '/brand/portrait.webp'} alt={o.name || 'Master Shubham Verma'} fetchPriority="high" className="h-full w-full object-cover object-top" />
+            </div>
+            <span aria-hidden="true" style={{ '--d': 6 }} className="load-up absolute -bottom-3 -right-3 -z-10 h-full w-full border border-antique/70" />
+          </div>
+
+          <div className="md:col-span-7">
+            <p style={{ '--d': 3 }} className="eyebrow on-dark load-up mb-4">{o.role || HERO_DEFAULT.role}</p>
+            <p style={{ '--d': 4 }} className="script load-up text-2xl text-antique sm:text-3xl md:text-4xl">{o.quote || HERO_DEFAULT.quote}</p>
+            <p style={{ '--d': 5 }} className="load-up mt-7 max-w-xl whitespace-pre-line text-canvas/85">{trim(o.bio || HERO_DEFAULT.bio, 620)}</p>
+            {orgs.length > 0 && (
+              <ul style={{ '--d': 6 }} className="load-up mt-7 flex flex-wrap gap-2" aria-label="Recognition">
+                {orgs.map((x) => (
+                  <li key={x} className="inline-flex items-center gap-2 border border-antique/50 px-3 py-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-antique">
+                    <Award size={14} aria-hidden="true" />{x}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div style={{ '--d': 7 }} className="load-up mt-9 flex flex-wrap gap-3">
+              <a href="#recognition" className="btn-gold">View records &amp; work</a>
+              <Link to="/contact" className="btn-light">Book a consultation</Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 2. Our Services: three boxes ---------- */
+const SEGMENTS = [
+  { key: 'glass', to: '/shattered-glass-art', title: 'Shattered Glass Art', fallback: '/brand/work-ganesha.webp',
+    text: 'Original artworks, wall pieces and sculptures made from shattered glass.' },
+  { key: 'interiors', to: '/interiors-decor', title: 'Interiors & Decor', fallback: '/brand/interiors-brand-card.webp', brandLine: 'Shubham Interiors & Decor · Inducing Dreams into Reality',
+    text: 'Spaces designed around the way you live and work.' },
+  { key: 'handlooms', to: '/handlooms-handicrafts', title: 'Handlooms & Handicrafts', fallback: '/img/handloom.svg',
+    text: 'Handwoven textiles and handcrafted objects from skilled artisans.' },
+];
+
+export function ServicesTrio({ images = {}, texts = {}, heading }) {
+  return (
+    <section id="services" className="section bg-canvas">
+      <div className="container-x">
+        <Heading label="What we do" title={heading?.title || 'Our Services'} script="three crafts, one signature" text={heading?.text ?? 'Choose a craft to see the collection, the work and how to get in touch.'} />
+        <div className="grid gap-6 md:grid-cols-3">
+          {SEGMENTS.map((s, n) => (
+            <Link key={s.key} to={s.to} style={{ '--i': n }} className="stagger group block border border-choc/15 bg-white/40 transition-colors hover:border-gold">
+              <div className="relative aspect-[4/3] overflow-hidden bg-sand">
+                <img src={images[s.key] || s.fallback} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <span className="absolute left-4 top-4 bg-choc px-3 py-1 text-[11px] font-extrabold tracking-[0.2em] text-antique">0{n + 1}</span>
+              </div>
+              <div className="p-6 md:p-7">
+                <h3 className="text-2xl">{s.title}</h3>
+                {s.brandLine && <p className="mt-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-terra">{s.brandLine}</p>}
+                <p className="mt-3 text-choc/70">{texts[s.key] || s.text}</p>
+                <span className="link-line tap mt-4 gap-2 text-xs font-extrabold uppercase tracking-[0.16em]">Explore <ArrowRight size={14} /></span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 3. The journey ---------- */
+export function Journey({ items, photo, heading }) {
+  return (
+    <section className="section bg-ivory">
+      <div className="container-x grid items-start gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-20">
+        <div className="relative mx-auto w-full max-w-sm md:sticky md:top-28 md:max-w-none">
+          <div className="parallax img-reveal aspect-[4/5] overflow-hidden"><img src={photo || '/brand/working.webp'} alt="Master Shubham Verma working on a piece of shattered glass" loading="lazy" className="h-full w-full object-cover" /></div>
+          <span className="absolute -bottom-3 -left-3 -z-10 h-full w-full border border-gold/70" aria-hidden="true" />
+        </div>
+        <div>
+          <p className="eyebrow reveal-side mb-4">the journey</p>
+          <h2 className="title-reveal text-[clamp(2rem,5vw,3.8rem)]">{heading?.title || 'From design studio to shattered glass'}</h2>
+          {heading?.text && <p className="reveal mt-5 max-w-xl text-choc/70">{heading.text}</p>}
+          <ol className="mt-10 divide-y divide-choc/15 border-y border-choc/15">
+            {items.map((it, k) => (
+              <li key={`${it.title}${k}`} style={{ '--i': k }} className="stagger flex gap-5 py-6 md:gap-8 md:py-7">
+                <span className="pop font-display text-3xl text-terra">{String(k + 1).padStart(2, '0')}</span>
+                <div><h3 className="text-xl md:text-2xl">{it.title}</h3>{it.detail && <p className="mt-2 text-choc/70">{it.detail}</p>}</div>
+              </li>
+            ))}
+          </ol>
+          <Link to="/our-story" className="btn-outline mt-8">Read the full story <ArrowRight size={16} /></Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 4. Records & recognition ---------- */
+export function Achievements({ items, heading }) {
+  return (
+    <section id="recognition" className="section sec-dark scroll-mt-20">
+      <div className="container-x">
+        <Heading dark label="Recognition" title={heading?.title || 'Records & recognition'} script="proof, not promises"
+          text={heading?.text ?? 'Certificates and records, shown as they were issued.'} />
+        <div className="grid gap-6 md:grid-cols-3">
+          {items.map((a, n) => (
+            <article key={`${a.title}${n}`} style={{ '--i': n }} className="stagger flex flex-col border border-antique/30 bg-charcoal/40">
+              {a.image && <div className="aspect-[4/3] overflow-hidden bg-charcoal"><img src={a.image} alt={a.title || a.org || ''} loading="lazy" className="h-full w-full object-cover object-top" /></div>}
+              <div className="flex flex-1 flex-col p-6">
+                {a.org && <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-antique">{a.org}</p>}
+                {a.title && <h3 className="mt-3 font-display text-xl leading-snug">{a.title}</h3>}
+                {a.detail && <p className="mt-3 text-sm text-canvas/75">{a.detail}</p>}
+                {a.date && <p className="mt-auto pt-4 text-xs tracking-wide text-canvas/55">{a.date}</p>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Moments: a photo wall ---------- */
+export function Moments({ items, heading }) {
+  return (
+    <section className="section sec-dark">
+      <div className="container-x">
+        <Heading dark label="Moments" title={heading?.title || 'Moments'} script="the work, the people, the milestones" text={heading?.text ?? ''} />
+        <div className="columns-2 gap-4 md:columns-3">
+          {items.map((m, n) => (
+            <figure key={`${m.title}${n}`} style={{ '--i': n % 3 }} className="stagger mb-4 break-inside-avoid">
+              <div className="overflow-hidden bg-charcoal"><img src={m.image} alt={m.title || ''} loading="lazy" className="w-full" /></div>
+              {(m.title || m.detail) && <figcaption className="mt-2 text-sm text-canvas/75"><span className="font-semibold text-canvas">{m.title}</span>{m.detail ? ` · ${m.detail}` : ''}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 5. Signature works + 6. In the news ---------- */
+export function Works({ items, heading }) {
+  return (
+    <section className="section bg-canvas">
+      <div className="container-x">
+        <Heading label="Portfolio" title={heading?.title || 'Signature works'} script="made from broken glass" text={heading?.text ?? ''}
+          action={<Link to="/gallery" className="btn-outline">Open gallery <ArrowRight size={14} /></Link>} />
+        <div className="grid gap-6 sm:grid-cols-2">
+          {items.map((w, n) => (
+            <figure key={`${w.title}${n}`} style={{ '--i': n }} className="stagger">
+              <div className="parallax img-reveal aspect-[4/5] overflow-hidden bg-choc"><img src={w.image} alt={w.title || ''} loading="lazy" className="h-full w-full object-cover" /></div>
+              <figcaption className="mt-4"><p className="font-display text-xl">{w.title}</p>{w.detail && <p className="mt-1 text-sm text-choc/65">{w.detail}</p>}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Press({ items, heading }) {
+  return (
+    <section className="section bg-ivory">
+      <div className="container-x">
+        <Heading label="Press" title={heading?.title || 'In the news'} script="as printed" text={heading?.text ?? 'Newspaper coverage of the work.'} />
+        <div className="columns-2 gap-4 md:columns-4">
+          {items.map((p, n) => (
+            <a key={`${p.title}${n}`} href={p.image} target="_blank" rel="noopener noreferrer" style={{ '--i': n % 4 }} className={cx('stagger group mb-4 block min-h-[44px] break-inside-avoid border border-choc/15 bg-white/50')}>
+              <img src={p.image} alt={p.title || 'Newspaper clipping'} loading="lazy" className="w-full" />
+              {(p.title || p.detail) && <span className="block p-3 text-xs text-choc/70">{p.title}</span>}
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

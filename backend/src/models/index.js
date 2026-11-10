@@ -272,6 +272,14 @@ export const SiteSettings = model(
       },
       // Policies are plain text: blank line = new paragraph, a line starting with "## " = heading. Empty = built-in default text.
       policies: { privacy: String, cookies: String, updatedAt: Date },
+      // Personal-brand homepage lists. Each item: { image, title, org, date, detail }. Empty list = built-in starter content.
+      highlights: {
+        achievements: [{ image: String, title: String, org: String, date: String, detail: String, _id: false }],
+        works: [{ image: String, title: String, org: String, date: String, detail: String, _id: false }],
+        press: [{ image: String, title: String, org: String, date: String, detail: String, _id: false }],
+        moments: [{ image: String, title: String, org: String, date: String, detail: String, _id: false }],
+        journey: [{ image: String, title: String, org: String, date: String, detail: String, _id: false }],
+      },
       notifications: { autoReply: { type: Boolean, default: true }, signature: String },
       seo: {
         home: seo,
