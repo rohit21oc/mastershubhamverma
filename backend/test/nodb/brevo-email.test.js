@@ -40,17 +40,9 @@ test('a Brevo rejection or network error is reported, never thrown, and never le
   assert.equal(r.ok, false);
 });
 
-test('customer-supplied text is HTML-escaped in every template', () => {
+test('customer-supplied text is HTML-escaped in the owner alert', () => {
   const evil = '<script>alert(1)</script>"&';
-  const c = tpl.customerConfirmation({ name: evil, reference: 'ENQ-1', kind: 'enquiry', item: evil, brand: 'B', contact: { phones: ['1'] }, siteUrl: 'https://x.com' });
   const o = tpl.ownerNotification({ kind: 'enquiry', reference: 'R', name: evil, email: 'a@b.com', phone: '1', item: evil, message: evil, brand: 'B' });
-  const a = tpl.adminReply({ name: evil, body: evil, brand: 'B' });
-  for (const html of [c.html, o.html, a.html]) { assert.ok(!html.includes('<script>')); assert.ok(html.includes('&lt;script&gt;')); }
+  for (const html of [o.html]) { assert.ok(!html.includes('<script>')); assert.ok(html.includes('&lt;script&gt;')); }
   assert.ok(!/[\r\n]/.test(o.subject));
-});
-
-test('the confirmation mail carries the reference number and does not echo the customer message', () => {
-  const c = tpl.customerConfirmation({ name: 'Asha', reference: 'ENQ-ABC', kind: 'enquiry', item: 'Glass panel', brand: 'B' });
-  assert.match(c.subject, /ENQ-ABC/);
-  assert.match(c.text, /ENQ-ABC/);
 });

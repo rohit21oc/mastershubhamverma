@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Send, RefreshCw, Users, Package, Layers, FolderKanban, Image as ImageIcon, Inbox, Clock, Mail, CheckCircle2, Download, Phone, MessageCircle, Trash2, Search, Copy, Upload, Archive, Eye } from 'lucide-react';
+import { Send, Users, Package, Layers, FolderKanban, Image as ImageIcon, Inbox, Clock, Mail, CheckCircle2, Download, Phone, MessageCircle, Trash2, Search, Copy, Upload, Archive, Eye } from 'lucide-react';
 import { admin } from '../../services/api';
 import { useToast } from '../../context';
 import { Modal, Spinner } from '../../components/ui';
@@ -10,62 +10,35 @@ import { PageTitle, ConfirmDialog, Pager, Badge, FormRow } from './kit';
 const STATUSES = ['NEW', 'CONTACTED', 'IN_DISCUSSION', 'CONVERTED', 'CLOSED'];
 const label = (s) => s.replace('_', ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
 
-/* ---------- Email panel: delivery log, reply, resend confirmation (used for enquiries and messages) ---------- */
-const lastConfirmation = (item) => [...(item.emails || [])].reverse().find((e) => e.kind === 'CONFIRMATION');
+/* ---------- Email panel: the alert sent to you + a reply link that opens YOUR mail app (the website never emails customers) ---------- */
 
-function EmailPanel({ collection, item, onUpdated }) {
-  const toast = useToast();
-  const [open, setOpen] = useState(false);
-  const [subject, setSubject] = useState('');
-  const [body, setBody] = useState('');
-  const [busy, setBusy] = useState('');
-  const log = [...(item.emails || [])].reverse();
-  const run = async (what, fn, ok) => {
-    setBusy(what);
-    try { const d = await fn(); onUpdated(d.item); toast(ok); return true; } catch (e) { toast(e.message, 'error'); return false; } finally { setBusy(''); }
-  };
-  const reply = async () => {
-    if (await run('reply', () => admin.post(`/${collection}/${item._id}/reply`, { subject: subject || undefined, body }), 'Email sent')) { setBody(''); setSubject(''); setOpen(false); }
-  };
+function EmailPanel({ collection, item }) {
+  const log = [...(item.emails || [])].reverse().filter((e) => e.kind === 'OWNER');
+  const subject = encodeURIComponent(`Re: your ${collection === 'messages' ? 'message' : 'enquiry'} ${item.reference || ''}`.trim());
   return (
     <div className="rounded-lg border border-stone-200 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-medium text-stone-700">Emails</p>
+        <p className="font-medium text-stone-700">Reply to the customer</p>
         {item.email ? (
-          <div className="flex flex-wrap gap-2">
-            <button className="a-btn-ghost" onClick={() => setOpen(!open)}><Send size={16} /> Reply by email</button>
-            <button className="a-btn-ghost" disabled={busy === 'resend'} onClick={() => run('resend', () => admin.post(`/${collection}/${item._id}/resend-confirmation`, {}), 'Confirmation sent again')}><RefreshCw size={16} /> {busy === 'resend' ? 'Sending…' : 'Resend confirmation'}</button>
-          </div>
+          <a className="a-btn-ghost" href={`mailto:${item.email}?subject=${subject}`}><Send size={16} /> Reply from your email app</a>
         ) : <p className="text-xs text-stone-500">No email address on this record.</p>}
       </div>
-      {open && (
-        <div className="mt-3 space-y-2">
-          <input className="a-input" placeholder={`Subject (optional), e.g. Re: your ${collection === 'messages' ? 'message' : 'enquiry'} ${item.reference || ''}`} value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={150} />
-          <textarea className="a-input" rows={5} placeholder={`Write your reply to ${item.name}. It is sent from your business email; their answer comes back to you.`} value={body} onChange={(e) => setBody(e.target.value)} />
-          <button className="a-btn-primary" disabled={busy === 'reply' || body.trim().length < 2} onClick={reply}>{busy === 'reply' ? 'Sending…' : `Send to ${item.email}`}</button>
-        </div>
-      )}
+      <p className="mt-2 text-xs text-stone-500">The website does not send emails to customers. This opens your own email app (or call / WhatsApp them from the details above).</p>
       {log.length ? (
         <ul className="mt-3 space-y-1.5 text-xs">
           {log.map((e, i) => (
             <li key={i} className="flex flex-wrap items-center gap-2 rounded bg-stone-50 px-2.5 py-1.5">
               <Badge kind={e.status}>{e.status === 'SENT' ? 'Sent' : e.status === 'FAILED' ? 'Failed' : 'Skipped'}</Badge>
-              <span className="font-medium">{e.kind === 'OWNER' ? 'Alert to you' : e.kind === 'CONFIRMATION' ? 'Confirmation to customer' : e.kind}</span>
+              <span className="font-medium">Alert to you</span>
               {e.to && <span className="text-stone-500">{e.to}</span>}
               <span className="text-stone-400">{dateFmt(e.at)}</span>
               {e.error && <span className="w-full text-red-700">{e.error}</span>}
             </li>
           ))}
         </ul>
-      ) : <p className="mt-3 text-xs text-stone-500">No emails recorded yet.</p>}
+      ) : null}
     </div>
   );
-}
-
-function MailBadge({ item }) {
-  const c = lastConfirmation(item);
-  if (!c) return <span className="text-xs text-stone-400">—</span>;
-  return <Badge kind={c.status}>{c.status === 'SENT' ? 'Emailed' : c.status === 'FAILED' ? 'Email failed' : 'Not emailed'}</Badge>;
 }
 
 function Loading() { return <div className="grid place-items-center py-20"><Spinner /></div>; }
@@ -170,7 +143,7 @@ export function Enquiries() {
         {list.loading ? <Loading /> : list.error ? <Failed e={list.error} retry={list.reload} /> : !items.length ? <p className="p-12 text-center text-sm text-stone-500">No enquiries match.</p> : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px]">
-              <thead className="bg-stone-50"><tr>{['Reference', 'Customer', 'For', 'Type', 'Date', 'Status', 'Email'].map((h) => <th key={h} className="a-th">{h}</th>)}</tr></thead>
+              <thead className="bg-stone-50"><tr>{['Reference', 'Customer', 'For', 'Type', 'Date', 'Status'].map((h) => <th key={h} className="a-th">{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-stone-100">
                 {items.map((e) => (
                   <tr key={e._id} className="cursor-pointer hover:bg-stone-50" onClick={() => openEnquiry(e)}>
@@ -178,7 +151,6 @@ export function Enquiries() {
                     <td className="a-td"><p className={e.isRead === false ? 'font-bold' : 'font-medium'}>{e.name}</p><p className="text-xs text-stone-500">{e.phone}</p></td>
                     <td className="a-td">{e.itemName}</td><td className="a-td">{label(e.type)}</td><td className="a-td whitespace-nowrap">{dateFmt(e.createdAt)}</td>
                     <td className="a-td"><Badge kind={e.status}>{label(e.status)}</Badge></td>
-                    <td className="a-td"><MailBadge item={e} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -201,7 +173,7 @@ export function Enquiries() {
               {sel.email && <a className="a-btn-ghost" href={`mailto:${sel.email}`}><Mail size={16} /> Email</a>}
               <a className="a-btn-ghost" target="_blank" rel="noreferrer" href={waLink(sel.phone.replace(/^0+/, ''), `Hello ${sel.name}, regarding your enquiry ${sel.reference}.`)}><MessageCircle size={16} /> WhatsApp</a>
             </div>
-            <EmailPanel collection="enquiries" item={sel} onUpdated={(it) => { setSel(it); list.reload(); refreshNotifications(); }} />
+            <EmailPanel collection="enquiries" item={sel} />
             <FormRow label="Status">
               <select className="a-input" value={sel.status} disabled={busy} onChange={(e) => patch({ status: e.target.value })}>{STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select>
             </FormRow>
@@ -244,7 +216,7 @@ export function Messages() {
         {list.loading ? <Loading /> : list.error ? <Failed e={list.error} retry={list.reload} /> : !items.length ? <p className="p-12 text-center text-sm text-stone-500">{archived ? 'No archived messages.' : 'No messages yet.'}</p> : items.map((m) => (
           <button key={m._id} onClick={() => view(m)} className="flex w-full items-start justify-between gap-3 border-b border-stone-100 p-4 text-left text-sm last:border-0 hover:bg-stone-50">
             <span className="min-w-0"><span className={m.isRead ? '' : 'font-semibold'}>{m.name}</span>{m.subject && <span className="text-stone-500"> · {m.subject}</span>}<br /><span className="line-clamp-1 text-stone-500">{m.message}</span></span>
-            <span className="flex shrink-0 flex-col items-end gap-1 text-xs text-stone-500">{dateFmt(m.createdAt)}{!m.isRead && <Badge kind="NEW">Unread</Badge>}<MailBadge item={m} /></span>
+            <span className="flex shrink-0 flex-col items-end gap-1 text-xs text-stone-500">{dateFmt(m.createdAt)}{!m.isRead && <Badge kind="NEW">Unread</Badge>}</span>
           </button>
         ))}
         <Pager data={list.data} page={page} setPage={setPage} />
@@ -261,7 +233,7 @@ export function Messages() {
               {open.phone && <a className="a-btn-ghost" href={`tel:${open.phone}`}><Phone size={16} /> Call</a>}
               {open.phone && <a className="a-btn-ghost" target="_blank" rel="noreferrer" href={waLink(open.phone.replace(/^0+/, ''), `Hello ${open.name}, regarding your message ${open.reference || ''}.`)}><MessageCircle size={16} /> WhatsApp</a>}
             </div>
-            <EmailPanel collection="messages" item={open} onUpdated={(it) => { setOpen(it); list.reload(); }} />
+            <EmailPanel collection="messages" item={open} />
             <FormRow label="Status">
               <select className="a-input" value={open.status || 'NEW'} onChange={(e) => update(open, { status: e.target.value })}>{STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select>
             </FormRow>

@@ -8,7 +8,7 @@ const PRIVACY = `## What we collect
 When you send an enquiry, a purchase request or a message through this website, we collect the details you type in: your name, phone number, email address, and your message (for example the product or service you are asking about, your property location and budget). We also keep the time you submitted the form and that you agreed to this policy.
 
 ## Why we collect it
-We use these details only to answer your request, to contact you about it, and to keep a record of our conversation. We send you an automatic confirmation email so you know your request reached us. This website does not take payments; a purchase request is an enquiry, not a confirmed order.
+We use these details only to answer your request, to contact you about it, and to keep a record of our conversation. This website does not take payments; a purchase request is an enquiry, not a confirmed order.
 
 ## Who can see it
 Your details are visible to {BRAND} staff who handle enquiries. We do not sell your information. To run the website we use trusted service providers: an email delivery service (Brevo) to send our emails, hosting and database providers to store the data, and, if switched on, Cloudflare Turnstile to block spam. These providers process data only to provide their service.

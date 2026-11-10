@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link } from 'react-router-dom';
-import { MessageCircle, CheckCircle2, Mail } from 'lucide-react';
+import { MessageCircle, CheckCircle2 } from 'lucide-react';
 import { api } from '../services/api';
 import { useSettings } from '../context';
 import { waLink } from '../utils';
@@ -37,7 +37,7 @@ function Consent({ register, error }) {
   );
 }
 
-function Success({ reference, text, waText, emailed }) {
+function Success({ reference, text, waText }) {
   const { settings } = useSettings();
   const wa = waLink(settings.contact?.whatsapp, waText);
   return (
@@ -46,7 +46,6 @@ function Success({ reference, text, waText, emailed }) {
       <h3 className="mt-4 text-2xl">Thank you</h3>
       <p className="mt-2 text-sm text-charcoal/75">{text}</p>
       {reference && <p className="mt-4 text-sm">Reference number <span className="font-semibold tracking-wide">{reference}</span></p>}
-      {emailed && <p className="mx-auto mt-3 flex max-w-sm items-start justify-center gap-2 text-sm text-charcoal/75"><Mail size={16} className="mt-0.5 shrink-0" /> A confirmation email is on its way. If you do not see it, check your spam folder.</p>}
       {wa && (
         <a href={wa} target="_blank" rel="noreferrer" className="btn-outline mt-6"><MessageCircle size={18} /> Continue on WhatsApp</a>
       )}
@@ -85,7 +84,7 @@ const purchaseSchema = z.object({
 export function PurchaseForm({ product }) {
   const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(purchaseSchema), defaultValues: { quantity: 1 } });
   const s = useSubmit('/enquiries', { type: 'PRODUCT', productId: product._id });
-  if (s.done) return <Success emailed={s.done.emailed} reference={s.done.reference} text="We have received your purchase request. We will contact you to confirm availability and details; this is not a confirmed order." waText={`Hello, I sent a purchase request for ${product.name} (ref ${s.done.reference}).`} />;
+  if (s.done) return <Success reference={s.done.reference} text="We have received your purchase request. We will contact you to confirm availability and details; this is not a confirmed order." waText={`Hello, I sent a purchase request for ${product.name} (ref ${s.done.reference}).`} />;
   return (
     <form onSubmit={handleSubmit(s.send)} className="space-y-5" noValidate>
       <p className="text-sm text-charcoal/70">Requesting: <span className="font-medium text-charcoal">{product.name}</span></p>
@@ -121,7 +120,7 @@ const serviceSchema = z.object({
 export function ServiceEnquiryForm({ services = [], defaultService = '' }) {
   const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(serviceSchema), defaultValues: { serviceType: defaultService } });
   const s = useSubmit('/enquiries', { type: 'SERVICE' });
-  if (s.done) return <Success emailed={s.done.emailed} reference={s.done.reference} text="We have received your enquiry and will get back to you soon." waText={`Hello, I sent an interiors enquiry (ref ${s.done.reference}).`} />;
+  if (s.done) return <Success reference={s.done.reference} text="We have received your enquiry and will get back to you soon." waText={`Hello, I sent an interiors enquiry (ref ${s.done.reference}).`} />;
   return (
     <form onSubmit={handleSubmit(s.send)} className="space-y-5" noValidate>
       <div className="grid gap-5 sm:grid-cols-2">
@@ -165,7 +164,7 @@ const contactSchema = z.object({
 export function ContactForm() {
   const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(contactSchema) });
   const s = useSubmit('/contact');
-  if (s.done) return <Success emailed={s.done.emailed} reference={s.done.reference} text={s.done.message} />;
+  if (s.done) return <Success reference={s.done.reference} text={s.done.message} />;
   return (
     <form onSubmit={handleSubmit(s.send)} className="space-y-5" noValidate>
       <Field label="Your name" error={errors.name}><input className="field" autoComplete="name" {...register('name')} /></Field>
