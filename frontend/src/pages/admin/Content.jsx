@@ -301,10 +301,11 @@ export function HomepageAdmin() {
 
       <h2 className="pt-4 font-serif text-lg">Sections</h2>
       {SECTION_KEYS.map(([k, l]) => (
-        <div key={k} className="grid gap-2 border-t border-stone-100 pt-3 sm:grid-cols-4 sm:items-center">
+        <div key={k} className="grid gap-2 border-t border-stone-100 pt-3 sm:grid-cols-3 sm:items-center">
           <Check label={l} checked={d.doc?.sections?.[k]?.visible !== false} onChange={(v) => d.set(`sections.${k}.visible`, v)} />
           <input className="a-input" placeholder="Custom title" value={d.doc?.sections?.[k]?.title || ''} onChange={(e) => d.set(`sections.${k}.title`, e.target.value)} />
-          <input className="a-input sm:col-span-2" placeholder="Custom description" value={d.doc?.sections?.[k]?.description || ''} onChange={(e) => d.set(`sections.${k}.description`, e.target.value)} />
+          <input className="a-input" placeholder="Handwriting line (under the title)" aria-label={`${l}: handwriting line`} value={d.doc?.sections?.[k]?.script || ''} onChange={(e) => d.set(`sections.${k}.script`, e.target.value)} />
+          <input className="a-input sm:col-span-3" placeholder="Custom description" value={d.doc?.sections?.[k]?.description || ''} onChange={(e) => d.set(`sections.${k}.description`, e.target.value)} />
         </div>
       ))}
 

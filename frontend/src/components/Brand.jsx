@@ -182,7 +182,7 @@ export function ServicesTrio({ images = {}, texts = {}, heading }) {
   return (
     <section id="services" className="section bg-canvas">
       <div className="container-x">
-        <Heading label="What we do" title={heading?.title || 'Our Services'} script="three crafts, one signature" text={heading?.text ?? 'Choose a craft to see the collection, the work and how to get in touch.'}
+        <Heading label="What we do" title={heading?.title || 'Our Services'} script={heading?.script || 'three crafts, one signature'} text={heading?.text ?? 'Choose a craft to see the collection, the work and how to get in touch.'}
           action={<Link to="/our-services" className="btn-outline">All services &amp; products <ArrowRight size={14} /></Link>} />
         <div className="grid gap-6 md:grid-cols-3">
           {SEGMENTS.map((s, n) => (
@@ -239,7 +239,7 @@ export function Achievements({ items, heading }) {
   return (
     <section id="recognition" className="section sec-dark scroll-mt-20">
       <div className="container-x">
-        <Heading dark label="Recognition" title={heading?.title || 'Records & recognition'} script="proof, not promises"
+        <Heading dark label="Recognition" title={heading?.title || 'Records & recognition'} script={heading?.script || 'proof, not promises'}
           text={heading?.text ?? 'Certificates and records, shown as they were issued.'} />
         <div className="grid gap-6 md:grid-cols-3">
           {items.map((a, n) => (
@@ -267,7 +267,7 @@ export function Moments({ items, heading }) {
   return (
     <section className="section sec-dark">
       <div className="container-x">
-        <Heading dark label="Moments" title={heading?.title || 'Moments'} script="the work, the people, the milestones" text={heading?.text ?? ''} />
+        <Heading dark label="Moments" title={heading?.title || 'Moments'} script={heading?.script || 'the work, the people, the milestones'} text={heading?.text ?? ''} />
         <div className="columns-2 gap-4 md:columns-3">
           {items.map((m, n) => (
             <figure key={`${m.title}${n}`} style={{ '--i': n % 3 }} className="stagger mb-4 break-inside-avoid">
@@ -288,7 +288,7 @@ export function Works({ items, heading }) {
   return (
     <section className="section bg-canvas">
       <div className="container-x">
-        <Heading label="Portfolio" title={heading?.title || 'Signature works'} script="made from broken glass" text={heading?.text ?? ''}
+        <Heading label="Portfolio" title={heading?.title || 'Signature works'} script={heading?.script || 'made from broken glass'} text={heading?.text ?? ''}
           action={<Link to="/gallery" className="btn-outline">Open gallery <ArrowRight size={14} /></Link>} />
         <div className="grid gap-6 sm:grid-cols-2">
           {items.map((w, n) => (
@@ -309,7 +309,7 @@ export function Press({ items, heading }) {
   return (
     <section className="section bg-ivory">
       <div className="container-x">
-        <Heading label="Press" title={heading?.title || 'In the news'} script="as printed" text={heading?.text ?? 'Newspaper coverage of the work.'} />
+        <Heading label="Press" title={heading?.title || 'In the news'} script={heading?.script || 'as printed'} text={heading?.text ?? 'Newspaper coverage of the work.'} />
         <div className="columns-2 gap-4 md:columns-4">
           {items.map((p, n) => (
             <button type="button" key={`${p.title}${n}`} onClick={() => viewer.open(p)} aria-label={`View larger: ${p.title || 'newspaper clipping'}`} style={{ '--i': n % 4 }} className={cx('stagger group mb-4 block min-h-[44px] w-full cursor-zoom-in break-inside-avoid border border-choc/15 bg-white/50 text-left')}>
@@ -330,7 +330,7 @@ export function Articles({ items, heading }) {
   return (
     <section id="articles" className="section bg-canvas" lang="hi">
       <div className="container-x">
-        <Heading label="ब्लॉग" title={heading?.title || 'खबरों में शुभम वर्मा'} script="अख़बारों से" text={heading?.text ?? 'अख़बारों और परीक्षा-पुस्तकों में शुभम वर्मा और उनकी कला का ज़िक्र।'}
+        <Heading label="ब्लॉग" title={heading?.title || 'खबरों में शुभम वर्मा'} script={heading?.script || 'अख़बारों से'} text={heading?.text ?? 'अख़बारों और परीक्षा-पुस्तकों में शुभम वर्मा और उनकी कला का ज़िक्र।'}
           action={<Link to="/blog" className="btn-outline">सभी लेख पढ़ें <ArrowRight size={14} /></Link>} />
         <div className="grid gap-6 md:grid-cols-3">
           {list.map((a, n) => (
