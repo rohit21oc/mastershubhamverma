@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Award, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cx } from '../utils';
@@ -92,9 +92,15 @@ function HeroPhotos({ photos, alt }) {
   }, [n, i]);
   const go = (d) => setI((x) => (x + d + n) % n);
   const cur = photos[i % n];
+  // arrows stay hidden; hover / tap / focus shows them and they fade out again after 2 seconds of no activity
+  const [arrows, setArrows] = useState(false);
+  const hideTimer = useRef(null);
+  const reveal = () => { setArrows(true); clearTimeout(hideTimer.current); hideTimer.current = setTimeout(() => setArrows(false), 2000); };
+  useEffect(() => () => clearTimeout(hideTimer.current), []);
+  const arrowCls = `absolute top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center border border-canvas/50 bg-choc/60 text-canvas backdrop-blur-sm transition-[opacity,colors] duration-300 hover:bg-canvas hover:text-choc focus-visible:opacity-100 ${arrows ? 'opacity-100' : 'pointer-events-none opacity-0'}`;
   return (
     <div className="relative mx-auto w-full max-w-sm md:col-span-5 md:max-w-none" aria-roledescription={n > 1 ? 'carousel' : undefined}>
-      <div className="load-clip relative aspect-[4/5] overflow-hidden bg-charcoal">
+      <div className="load-clip relative aspect-[4/5] overflow-hidden bg-charcoal" onMouseEnter={reveal} onMouseMove={reveal} onClick={reveal} onTouchStart={reveal} onFocus={reveal}>
         {photos.map((p, k) => (
           <img key={`${p.src}${k}`} src={p.src} alt={k === i % n ? (p.caption || alt) : ''} aria-hidden={k !== i % n} fetchPriority={k === 0 ? 'high' : undefined} loading={k === 0 ? undefined : 'lazy'}
             className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-700 ${k === i % n ? 'opacity-100' : 'opacity-0'}`} />
@@ -102,8 +108,8 @@ function HeroPhotos({ photos, alt }) {
         {cur.caption && <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-4 pt-10 text-sm text-canvas">{cur.caption}</p>}
         {n > 1 && (
           <>
-            <button onClick={() => go(-1)} aria-label="Previous photo" className="absolute left-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center border border-canvas/50 bg-choc/60 text-canvas backdrop-blur-sm transition-colors hover:bg-canvas hover:text-choc"><ChevronLeft size={20} /></button>
-            <button onClick={() => go(1)} aria-label="Next photo" className="absolute right-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center border border-canvas/50 bg-choc/60 text-canvas backdrop-blur-sm transition-colors hover:bg-canvas hover:text-choc"><ChevronRight size={20} /></button>
+            <button onClick={() => go(-1)} aria-label="Previous photo" className={`${arrowCls} left-2`}><ChevronLeft size={20} /></button>
+            <button onClick={() => go(1)} aria-label="Next photo" className={`${arrowCls} right-2`}><ChevronRight size={20} /></button>
           </>
         )}
       </div>
