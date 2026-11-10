@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Award, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cx } from '../utils';
 import { Heading } from './Editorial';
+import { Lightbox } from './ui';
 
 /* Personal-brand sections for the homepage. Everything here is editable in Admin > Achievements & Press and Admin > About us & owner.
    The starter content below comes from the owner's own certificates, newspaper clippings and bio. */
@@ -58,6 +59,24 @@ export const listOf = (settings, key) => {
   const saved = settings?.highlights?.[key];
   return saved?.length ? saved : DEFAULT_LISTS[key];
 };
+
+/** Click-to-enlarge: tapping a photo opens it full size in a popup (arrows / Esc to browse and close). */
+function useViewer(items) {
+  const imgs = useMemo(() => items.filter((x) => x.image), [items]);
+  const list = useMemo(() => imgs.map((x) => ({ url: x.image, alt: x.title || x.org || '', title: [x.org, x.title].filter(Boolean).join(' · ') })), [imgs]);
+  const [i, setI] = useState(null);
+  return {
+    open: (x) => setI(imgs.indexOf(x)),
+    node: <Lightbox items={list} index={i} onClose={() => setI(null)} onIndex={setI} />,
+  };
+}
+function Zoomable({ item, viewer, className, children }) {
+  return (
+    <button type="button" onClick={() => viewer.open(item)} aria-label={`View larger: ${item.title || item.org || 'photo'}`} className={cx('block w-full cursor-zoom-in text-left', className)}>
+      {children}
+    </button>
+  );
+}
 
 const trim = (s, n) => (s && s.length > n ? `${s.slice(0, n).replace(/\s+\S*$/, '')}…` : s);
 
@@ -210,6 +229,7 @@ export function Journey({ items, photo, heading }) {
 
 /* ---------- 4. Records & recognition ---------- */
 export function Achievements({ items, heading }) {
+  const viewer = useViewer(items);
   return (
     <section id="recognition" className="section sec-dark scroll-mt-20">
       <div className="container-x">
@@ -218,7 +238,7 @@ export function Achievements({ items, heading }) {
         <div className="grid gap-6 md:grid-cols-3">
           {items.map((a, n) => (
             <article key={`${a.title}${n}`} style={{ '--i': n }} className="stagger flex flex-col border border-antique/30 bg-charcoal/40">
-              {a.image && <div className="aspect-[4/3] overflow-hidden bg-charcoal"><img src={a.image} alt={a.title || a.org || ''} loading="lazy" className="h-full w-full object-cover object-top" /></div>}
+              {a.image && <Zoomable item={a} viewer={viewer} className="bg-charcoal"><img src={a.image} alt={a.title || a.org || ''} loading="lazy" className="block h-auto w-full" /></Zoomable>}
               <div className="flex flex-1 flex-col p-6">
                 {a.org && <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-antique">{a.org}</p>}
                 {a.title && <h3 className="mt-3 font-display text-xl leading-snug">{a.title}</h3>}
@@ -230,12 +250,14 @@ export function Achievements({ items, heading }) {
           ))}
         </div>
       </div>
+      {viewer.node}
     </section>
   );
 }
 
 /* ---------- Moments: a photo wall ---------- */
 export function Moments({ items, heading }) {
+  const viewer = useViewer(items);
   return (
     <section className="section sec-dark">
       <div className="container-x">
@@ -243,18 +265,20 @@ export function Moments({ items, heading }) {
         <div className="columns-2 gap-4 md:columns-3">
           {items.map((m, n) => (
             <figure key={`${m.title}${n}`} style={{ '--i': n % 3 }} className="stagger mb-4 break-inside-avoid">
-              <div className="overflow-hidden bg-charcoal"><img src={m.image} alt={m.title || ''} loading="lazy" className="w-full" /></div>
+              <Zoomable item={m} viewer={viewer} className="overflow-hidden bg-charcoal"><img src={m.image} alt={m.title || ''} loading="lazy" className="block h-auto w-full" /></Zoomable>
               {(m.title || m.detail) && <figcaption className="mt-2 text-sm text-canvas/75"><span className="font-semibold text-canvas">{m.title}</span>{m.detail ? ` · ${m.detail}` : ''}</figcaption>}
             </figure>
           ))}
         </div>
       </div>
+      {viewer.node}
     </section>
   );
 }
 
 /* ---------- 5. Signature works + 6. In the news ---------- */
 export function Works({ items, heading }) {
+  const viewer = useViewer(items);
   return (
     <section className="section bg-canvas">
       <div className="container-x">
@@ -263,30 +287,33 @@ export function Works({ items, heading }) {
         <div className="grid gap-6 sm:grid-cols-2">
           {items.map((w, n) => (
             <figure key={`${w.title}${n}`} style={{ '--i': n }} className="stagger">
-              <div className="parallax img-reveal aspect-[4/5] overflow-hidden bg-choc"><img src={w.image} alt={w.title || ''} loading="lazy" className="h-full w-full object-cover" /></div>
+              <Zoomable item={w} viewer={viewer} className="overflow-hidden bg-choc"><img src={w.image} alt={w.title || ''} loading="lazy" className="block h-auto w-full" /></Zoomable>
               <figcaption className="mt-4"><p className="font-display text-xl">{w.title}</p>{w.detail && <p className="mt-1 text-sm text-choc/65">{w.detail}</p>}</figcaption>
             </figure>
           ))}
         </div>
       </div>
+      {viewer.node}
     </section>
   );
 }
 
 export function Press({ items, heading }) {
+  const viewer = useViewer(items);
   return (
     <section className="section bg-ivory">
       <div className="container-x">
         <Heading label="Press" title={heading?.title || 'In the news'} script="as printed" text={heading?.text ?? 'Newspaper coverage of the work.'} />
         <div className="columns-2 gap-4 md:columns-4">
           {items.map((p, n) => (
-            <a key={`${p.title}${n}`} href={p.image} target="_blank" rel="noopener noreferrer" style={{ '--i': n % 4 }} className={cx('stagger group mb-4 block min-h-[44px] break-inside-avoid border border-choc/15 bg-white/50')}>
+            <button type="button" key={`${p.title}${n}`} onClick={() => viewer.open(p)} aria-label={`View larger: ${p.title || 'newspaper clipping'}`} style={{ '--i': n % 4 }} className={cx('stagger group mb-4 block min-h-[44px] w-full cursor-zoom-in break-inside-avoid border border-choc/15 bg-white/50 text-left')}>
               <img src={p.image} alt={p.title || 'Newspaper clipping'} loading="lazy" className="w-full" />
               {(p.title || p.detail) && <span className="block p-3 text-xs text-choc/70">{p.title}</span>}
-            </a>
+            </button>
           ))}
         </div>
       </div>
+      {viewer.node}
     </section>
   );
 }
