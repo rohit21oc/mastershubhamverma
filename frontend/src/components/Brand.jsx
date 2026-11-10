@@ -186,16 +186,16 @@ export function ServicesTrio({ images = {}, texts = {}, heading }) {
           action={<Link to="/our-services" className="btn-outline">All services &amp; products <ArrowRight size={14} /></Link>} />
         <div className="grid gap-6 md:grid-cols-3">
           {SEGMENTS.map((s, n) => (
-            <Link key={s.key} to={s.to} style={{ '--i': n }} className="stagger group block border border-choc/15 bg-white/40 transition-colors hover:border-gold">
-              <div className="relative aspect-[4/3] overflow-hidden bg-sand">
-                <img src={images[s.key] || s.fallback} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            <Link key={s.key} to={s.to} style={{ '--i': n }} className="stagger group flex flex-col border border-choc/15 bg-white/40 transition-colors hover:border-gold">
+              <div className="relative overflow-hidden bg-sand">
+                <img src={images[s.key] || s.fallback} alt="" loading="lazy" className="block h-auto w-full transition-transform duration-700 group-hover:scale-[1.03]" />
                 <span className="absolute left-4 top-4 bg-choc px-3 py-1 text-[11px] font-extrabold tracking-[0.2em] text-antique">0{n + 1}</span>
               </div>
-              <div className="p-6 md:p-7">
+              <div className="flex flex-1 flex-col p-6 md:p-7">
                 <h3 className="text-2xl">{s.title}</h3>
                 {s.brandLine && <p className="mt-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-terra">{s.brandLine}</p>}
                 <p className="mt-3 text-choc/70">{texts[s.key] || s.text}</p>
-                <span className="link-line tap mt-4 gap-2 text-xs font-extrabold uppercase tracking-[0.16em]">Explore <ArrowRight size={14} /></span>
+                <span className="link-line tap mt-auto gap-2 pt-4 text-xs font-extrabold uppercase tracking-[0.16em]">Explore <ArrowRight size={14} /></span>
               </div>
             </Link>
           ))}
