@@ -158,7 +158,7 @@ export function HeaderFooter() {
 }
 
 /* ---------- SEO ---------- */
-const PAGES = [['about', 'About'], ['shattered-glass-art', 'Shattered Glass Art'], ['handlooms-handicrafts', 'Handlooms & Handicrafts'], ['interiors', 'Interiors & Decor'], ['contact', 'Contact']];
+const PAGES = [['about', 'About'], ['our-services', 'Our Services'], ['shattered-glass-art', 'Shattered Glass Art'], ['handlooms-handicrafts', 'Handlooms & Handicrafts'], ['interiors', 'Interiors & Decor'], ['contact', 'Contact']];
 export function SeoAdmin() {
   const d = useDoc('/settings', 'settings');
   const toast = useToast();
@@ -267,14 +267,29 @@ export function HomepageAdmin() {
   const sel = (f) => (d.doc?.[f] || []).map(String);
 
   return (
-    <Shell d={d} title="Homepage" sub="Section titles, visibility and featured items."
+    <Shell d={d} title="Homepage" sub="Hero photos, section titles, visibility and featured items."
       onSave={() => d.save((x) => ({
-                sections: x.sections || {}, featuredProducts: sel('featuredProducts'), featuredProjects: sel('featuredProjects'),
+                slides: (x.slides || []).filter((v) => v.image).map(({ image, heading, isActive }) => ({ image, heading: heading || '', description: '', isActive: isActive !== false })),
+        sections: x.sections || {}, featuredProducts: sel('featuredProducts'), featuredProjects: sel('featuredProjects'),
       }))}>
-      <div className="rounded-lg border border-stone-200 bg-stone-50 p-4 text-sm text-stone-600">
-        <p className="font-medium text-stone-800">The first screen of the homepage is now your personal brand.</p>
-        <p className="mt-1">It shows the brand name, your photo on the left and your text on the right. Change them in <a className="underline" href="/admin/about">About us &amp; owner</a> (name, role, quote, bio, photo). Records, signature works, press and the journey are in <a className="underline" href="/admin/highlights">Achievements &amp; Press</a>.</p>
-      </div>
+      <h2 className="font-serif text-lg">Hero photos</h2>
+      <p className="-mt-2 text-sm text-stone-500">The photos beside your name on the first screen. Add one or many; with more than one they slide automatically and visitors get arrows and dots. With none, your owner photo is used. The name, role, quote and bio text are in <a className="underline" href="/admin/about">About us &amp; owner</a>.</p>
+      {slides.map((s, i) => (
+        <div key={i} className="space-y-3 rounded-lg border border-stone-200 p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium">Photo {i + 1}</span>
+            <span className="flex items-center gap-1">
+              <Check label="Show" checked={s.isActive !== false} onChange={(v) => upd(i, 'isActive', v)} />
+              <button className="grid h-9 w-9 place-items-center rounded hover:bg-stone-100" aria-label="Move up" onClick={() => move(i, -1)}><ArrowUp size={16} /></button>
+              <button className="grid h-9 w-9 place-items-center rounded hover:bg-stone-100" aria-label="Move down" onClick={() => move(i, 1)}><ArrowDown size={16} /></button>
+              <button className="grid h-9 w-9 place-items-center rounded text-red-700 hover:bg-red-50" aria-label="Delete photo" onClick={() => d.set('slides', slides.filter((_, k) => k !== i))}><Trash2 size={16} /></button>
+            </span>
+          </div>
+          <ImageField value={s.image} onChange={(v) => upd(i, 'image', v)} folder="branding" />
+          <input className="a-input" placeholder="Caption on the photo (optional)" value={s.heading || ''} onChange={(e) => upd(i, 'heading', e.target.value)} />
+        </div>
+      ))}
+      <button className="a-btn-ghost" onClick={() => d.set('slides', [...slides, { isActive: true, heading: '' }])}><Plus size={16} /> Add hero photo</button>
 
       <h2 className="pt-4 font-serif text-lg">Sections</h2>
       {SECTION_KEYS.map(([k, l]) => (
@@ -330,7 +345,7 @@ export function Account() {
 
 /* ---------- Achievements & Press (personal-brand homepage lists) ---------- */
 const LISTS = [
-  ['achievements', 'Records & recognition', 'Certificates and records, with a photo of each. Only add what you can show proof of.', { image: true, org: 'Issued by', title: 'Title', detail: 'Details', date: 'Date' }],
+  ['achievements', 'Records & recognition', 'Certificates and records, with a photo of each. Only add what you can show proof of.', { image: true, org: 'Issued by', title: 'Title', detail: 'Details', date: 'Date', link: 'Link to the official listing (https://…)' }],
   ['works', 'Signature works', 'Your best artworks, shown large under “Signature works”.', { image: true, title: 'Name of the work', detail: 'Short description' }],
   ['moments', 'Moments (photo wall)', 'Photos from events, the studio and the work, with a short caption.', { image: true, title: 'Caption', detail: 'Extra note (optional)' }],
   ['press', 'In the news', 'Photos of newspaper clippings. Visitors can tap one to open it full size.', { image: true, title: 'Caption', detail: 'Extra note (optional)' }],
@@ -347,7 +362,7 @@ export function HighlightsAdmin() {
   if (!lists || !d.doc) return <Shell d={d} title="Achievements & Press" sub="" onSave={() => {}}><span /></Shell>;
   const upd = (k, i, patch) => setLists({ ...lists, [k]: lists[k].map((x, n) => (n === i ? { ...x, ...patch } : x)) });
   const move = (k, i, dir) => { const a = [...lists[k]]; const j = i + dir; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; setLists({ ...lists, [k]: a }); };
-  const clean = (arr) => arr.map(({ image, title, org, date, detail }) => ({ image: image || '', title: title || '', org: org || '', date: date || '', detail: detail || '' })).filter((x) => x.title || x.image || x.detail);
+  const clean = (arr) => arr.map(({ image, title, org, date, detail, link }) => ({ image: image || '', title: title || '', org: org || '', date: date || '', detail: detail || '', ...(link ? { link } : {}) })).filter((x) => x.title || x.image || x.detail);
   return (
     <Shell d={d} title="Achievements & Press" sub="Records, signature works, newspaper coverage and your journey, shown on the homepage."
       onSave={() => d.save((x) => ({ highlights: Object.fromEntries(LISTS.map(([k]) => [k, clean(lists[k])])) }))}>
@@ -373,6 +388,7 @@ export function HighlightsAdmin() {
                 {fields.date && <input className="a-input" placeholder={fields.date} value={it.date || ''} onChange={(e) => upd(k, i, { date: e.target.value })} />}
               </div>
               <textarea className="a-input" rows={2} placeholder={fields.detail} value={it.detail || ''} onChange={(e) => upd(k, i, { detail: e.target.value })} />
+              {fields.link && <input className="a-input" type="url" placeholder={fields.link} value={it.link || ''} onChange={(e) => upd(k, i, { link: e.target.value })} />}
             </div>
           ))}
           <button className="a-btn-ghost" onClick={() => setLists({ ...lists, [k]: [...lists[k], {}] })}><Plus size={16} /> Add item</button>

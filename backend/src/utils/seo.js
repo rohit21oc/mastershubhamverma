@@ -1,6 +1,6 @@
 import { esc } from './emailTemplates.js';
 
-export const STATIC_PATHS = ['/', '/shattered-glass-art', '/interiors-decor', '/handlooms-handicrafts', '/our-story', '/projects', '/gallery', '/contact', '/faq', '/privacy-policy', '/cookie-policy'];
+export const STATIC_PATHS = ['/', '/our-services', '/shattered-glass-art', '/interiors-decor', '/handlooms-handicrafts', '/our-story', '/projects', '/gallery', '/contact', '/faq', '/privacy-policy', '/cookie-policy'];
 
 /** entries: [{ path, lastmod? }] -> sitemap XML. Paths are escaped. */
 export function buildSitemap(base, entries) {

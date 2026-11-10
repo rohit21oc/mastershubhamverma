@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Award } from 'lucide-react';
+import { ArrowRight, Award, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cx } from '../utils';
 import { Heading } from './Editorial';
 
@@ -16,8 +17,9 @@ export const DEFAULT_LISTS = {
   achievements: [
     { image: '/brand/cert-india-book-of-records.webp', org: 'India Book of Records', title: 'Largest portrait of Lord Ganesha made on car front windshield glass',
       detail: 'A 29 × 40 inch portrait made from broken windshield glass pieces, confirmed on 4 February 2022.', date: 'Certificate dated 11 February 2022' },
-    { image: '/brand/cert-asia-book-of-records.webp', org: 'Asia Book of Records', title: 'Grandmaster Certification for “Ganesha on Glass Art”',
-      detail: 'Honoured as a Grand Master for creating Ganesha on Glass Art, accepted and listed in the Asia Book of Records.', date: 'Issued 12 August 2025' },
+    { image: '/brand/cert-asia-book-of-records.webp', org: 'Asia Book of Records', title: 'Grand Master: large-size portrait of Lord Ganesha on car windshield glass',
+      detail: 'A 29 × 40 inch portrait made from broken windshield glass pieces, with a brush, cello tape, quick fix glue, a glass cutter and an angle grinder. Listed on the Asia Book of Records website.',
+      date: 'Confirmed 24 August 2026', link: 'https://www.asiabookofrecords.com/grand-master-shubham-verma/' },
     { image: '/brand/worldkings-top-records-2026.webp', org: 'WorldKings Top Records 2026', title: 'Grandmaster kit and WorldKings Top Records 2026',
       detail: 'Received with the Grandmaster certification: a medal, a commemorative pen and the WorldKings Top Records 2026 book.', date: '' },
   ],
@@ -57,10 +59,48 @@ export const listOf = (settings, key) => {
 const trim = (s, n) => (s && s.length > n ? `${s.slice(0, n).replace(/\s+\S*$/, '')}…` : s);
 
 /* ---------- 1. First look: brand name on top, photo on the left, text on the right ---------- */
-export function BrandHero({ owner, brand, achievements }) {
+/** Photo area of the hero: one photo, or a slider when several are added in Admin > Homepage. */
+function HeroPhotos({ photos, alt }) {
+  const [i, setI] = useState(0);
+  const n = photos.length;
+  useEffect(() => {
+    if (n < 2 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const t = setInterval(() => setI((x) => (x + 1) % n), 6000);
+    return () => clearInterval(t);
+  }, [n, i]);
+  const go = (d) => setI((x) => (x + d + n) % n);
+  const cur = photos[i % n];
+  return (
+    <div className="relative mx-auto w-full max-w-sm md:col-span-5 md:max-w-none" aria-roledescription={n > 1 ? 'carousel' : undefined}>
+      <div className="load-clip relative aspect-[4/5] overflow-hidden bg-charcoal">
+        {photos.map((p, k) => (
+          <img key={`${p.src}${k}`} src={p.src} alt={k === i % n ? (p.caption || alt) : ''} aria-hidden={k !== i % n} fetchPriority={k === 0 ? 'high' : undefined} loading={k === 0 ? undefined : 'lazy'}
+            className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-700 ${k === i % n ? 'opacity-100' : 'opacity-0'}`} />
+        ))}
+        {cur.caption && <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-4 pt-10 text-sm text-canvas">{cur.caption}</p>}
+        {n > 1 && (
+          <>
+            <button onClick={() => go(-1)} aria-label="Previous photo" className="absolute left-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center border border-canvas/50 bg-choc/60 text-canvas backdrop-blur-sm transition-colors hover:bg-canvas hover:text-choc"><ChevronLeft size={20} /></button>
+            <button onClick={() => go(1)} aria-label="Next photo" className="absolute right-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center border border-canvas/50 bg-choc/60 text-canvas backdrop-blur-sm transition-colors hover:bg-canvas hover:text-choc"><ChevronRight size={20} /></button>
+          </>
+        )}
+      </div>
+      {n > 1 && (
+        <div className="mt-4 flex justify-center gap-1" role="tablist" aria-label="Choose photo">
+          {photos.map((_, k) => <button key={k} onClick={() => setI(k)} role="tab" aria-selected={k === i % n} aria-label={`Photo ${k + 1}`} className="grid h-6 w-6 place-items-center"><span className={`block h-2 rounded-full transition-all ${k === i % n ? 'w-6 bg-antique' : 'w-2 bg-canvas/40'}`} /></button>)}
+        </div>
+      )}
+      <span aria-hidden="true" style={{ '--d': 6 }} className="load-up pointer-events-none absolute -bottom-3 -right-3 -z-10 h-full w-full border border-antique/70" />
+    </div>
+  );
+}
+
+export function BrandHero({ owner, brand, achievements, slides = [] }) {
   const o = owner || {};
   const name = brand || 'MasterShubhamVerma';
   const orgs = [...new Set(achievements.map((a) => a.org).filter(Boolean))].slice(0, 3);
+  const fromAdmin = slides.filter((s) => s.image && s.isActive !== false).map((s) => ({ src: s.image, caption: s.heading || '' }));
+  const photos = fromAdmin.length ? fromAdmin : [{ src: o.photo || '/brand/portrait.webp', caption: '' }];
   return (
     <section className="sec-dark relative overflow-hidden">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-antique to-transparent" />
@@ -74,12 +114,7 @@ export function BrandHero({ owner, brand, achievements }) {
         </div>
 
         <div className="mt-10 grid items-center gap-10 md:mt-16 md:grid-cols-12 md:gap-14">
-          <div className="relative mx-auto w-full max-w-sm md:col-span-5 md:max-w-none">
-            <div className="load-clip aspect-[4/5] overflow-hidden bg-charcoal">
-              <img src={o.photo || '/brand/portrait.webp'} alt={o.name || 'Master Shubham Verma'} fetchPriority="high" className="h-full w-full object-cover object-top" />
-            </div>
-            <span aria-hidden="true" style={{ '--d': 6 }} className="load-up absolute -bottom-3 -right-3 -z-10 h-full w-full border border-antique/70" />
-          </div>
+          <HeroPhotos photos={photos} alt={o.name || 'Master Shubham Verma'} />
 
           <div className="md:col-span-7">
             <p style={{ '--d': 3 }} className="eyebrow on-dark load-up mb-4">{o.role || HERO_DEFAULT.role}</p>
@@ -119,7 +154,8 @@ export function ServicesTrio({ images = {}, texts = {}, heading }) {
   return (
     <section id="services" className="section bg-canvas">
       <div className="container-x">
-        <Heading label="What we do" title={heading?.title || 'Our Services'} script="three crafts, one signature" text={heading?.text ?? 'Choose a craft to see the collection, the work and how to get in touch.'} />
+        <Heading label="What we do" title={heading?.title || 'Our Services'} script="three crafts, one signature" text={heading?.text ?? 'Choose a craft to see the collection, the work and how to get in touch.'}
+          action={<Link to="/our-services" className="btn-outline">All services &amp; products <ArrowRight size={14} /></Link>} />
         <div className="grid gap-6 md:grid-cols-3">
           {SEGMENTS.map((s, n) => (
             <Link key={s.key} to={s.to} style={{ '--i': n }} className="stagger group block border border-choc/15 bg-white/40 transition-colors hover:border-gold">
@@ -185,6 +221,7 @@ export function Achievements({ items, heading }) {
                 {a.title && <h3 className="mt-3 font-display text-xl leading-snug">{a.title}</h3>}
                 {a.detail && <p className="mt-3 text-sm text-canvas/75">{a.detail}</p>}
                 {a.date && <p className="mt-auto pt-4 text-xs tracking-wide text-canvas/55">{a.date}</p>}
+                {/^https?:\/\//i.test(a.link || '') && <a href={a.link} target="_blank" rel="noopener noreferrer" className="link-line tap mt-2 gap-2 text-xs font-extrabold uppercase tracking-[0.16em] text-antique">View the listing <ArrowRight size={14} /></a>}
               </div>
             </article>
           ))}

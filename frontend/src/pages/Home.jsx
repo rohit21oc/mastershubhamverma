@@ -76,7 +76,7 @@ export default function Home() {
   return (
     <>
       <Seo title={seo.title} description={seo.description || 'Shattered glass art, interiors & decor, handlooms and handicrafts.'} image={seo.ogImage} path="/" />
-      <BrandHero owner={settings.owner} brand={settings.brandName} achievements={listOf(settings, 'achievements')} />
+      <BrandHero owner={settings.owner} brand={settings.brandName} achievements={listOf(settings, 'achievements')} slides={d?.slides || []} />
       {home.error && <ErrorState error={home.error} onRetry={home.reload} />}
 
       {/* 2. Our Services: three boxes */}
