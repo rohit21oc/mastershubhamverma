@@ -97,7 +97,7 @@ function HeroPhotos({ photos, alt }) {
   const hideTimer = useRef(null);
   const reveal = () => { setArrows(true); clearTimeout(hideTimer.current); hideTimer.current = setTimeout(() => setArrows(false), 2000); };
   useEffect(() => () => clearTimeout(hideTimer.current), []);
-  const arrowCls = `absolute top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center border border-canvas/50 bg-choc/60 text-canvas backdrop-blur-sm transition-[opacity,colors] duration-300 hover:bg-canvas hover:text-choc focus-visible:opacity-100 ${arrows ? 'opacity-100' : 'pointer-events-none opacity-0'}`;
+  const arrowCls = `absolute top-1/2 z-10 grid h-8 w-8 before:absolute before:-inset-2 before:content-[''] -translate-y-1/2 place-items-center border border-canvas/50 bg-choc/60 text-canvas backdrop-blur-sm transition-[opacity,colors] duration-300 hover:bg-canvas hover:text-choc focus-visible:opacity-100 ${arrows ? 'opacity-100' : 'pointer-events-none opacity-0'}`;
   return (
     <div className="relative mx-auto w-full max-w-sm md:col-span-5 md:max-w-none" aria-roledescription={n > 1 ? 'carousel' : undefined}>
       <div className="load-clip relative aspect-[4/5] overflow-hidden bg-charcoal" onMouseEnter={reveal} onMouseMove={reveal} onClick={reveal} onTouchStart={reveal} onFocus={reveal}>
@@ -108,8 +108,8 @@ function HeroPhotos({ photos, alt }) {
         {cur.caption && <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-4 pt-10 text-sm text-canvas">{cur.caption}</p>}
         {n > 1 && (
           <>
-            <button onClick={() => go(-1)} aria-label="Previous photo" className={`${arrowCls} left-2`}><ChevronLeft size={20} /></button>
-            <button onClick={() => go(1)} aria-label="Next photo" className={`${arrowCls} right-2`}><ChevronRight size={20} /></button>
+            <button onClick={() => go(-1)} aria-label="Previous photo" className={`${arrowCls} left-2`}><ChevronLeft size={16} /></button>
+            <button onClick={() => go(1)} aria-label="Next photo" className={`${arrowCls} right-2`}><ChevronRight size={16} /></button>
           </>
         )}
       </div>
