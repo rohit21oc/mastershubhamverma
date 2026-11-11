@@ -129,3 +129,21 @@ body { top: 0 !important; }
 .story-rich b, .story-rich strong { font-weight: 700; }
 
 .gold-metal{background:linear-gradient(180deg,#F3DC9A 0%,#DDB661 45%,#B8923A 75%,#E6C77A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+
+/* ===== One typeface for the whole public site: Marcellus, the flared Roman capitals of the logo (Devanagari falls back to Noto Serif Devanagari) ===== */
+.site, .site * { font-family: 'Marcellus', 'Noto Serif Devanagari', Georgia, serif !important; font-synthesis: none; }
+.site h1, .site h2, .site h3, .site h4 { font-weight: 400; }
+.site .btn, .site .eyebrow, .site .wordmark { font-weight: 400; }
+
+/* ===== Metallic gold text: darker gold on cream sections (stays readable), bright gold on maroon ===== */
+.site h1, .site h2, .site h3, .site h4, .site .eyebrow {
+  background: linear-gradient(180deg, #A47C22 0%, #7A5A14 50%, #B8923A 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+}
+.site .sec-dark h1, .site .sec-dark h2, .site .sec-dark h3, .site .sec-dark h4, .site .sec-dark .eyebrow, .site .eyebrow.on-dark,
+.site header h1, .site header h2, .site footer h1, .site footer h2, .site footer h3, .site footer h4, .site .bg-choc h1, .site .bg-choc h2, .site .bg-choc h3, .site .bg-choc h4 {
+  background: linear-gradient(180deg, #F3DC9A 0%, #DDB661 45%, #B8923A 75%, #E6C77A 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+}
+.site header nav a, .site header a, .site footer a { color: #DDB661; }
+.site header nav a:hover, .site footer a:hover { color: #F3DC9A; }
