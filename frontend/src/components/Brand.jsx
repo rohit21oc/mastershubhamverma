@@ -78,6 +78,25 @@ function Zoomable({ item, viewer, className, children }) {
   );
 }
 
+/** Home gallery: full uncropped photos in a masonry, tap to enlarge. */
+export function GalleryMosaic({ items }) {
+  const viewer = useViewer(items);
+  return (
+    <>
+      <div className="columns-2 gap-3 md:columns-3 md:gap-5">
+        {items.map((g, n) => (
+          <div key={g.key || n} style={{ '--i': n % 3 }} className="stagger mb-3 break-inside-avoid md:mb-5">
+            <Zoomable item={g} viewer={viewer} className="overflow-hidden bg-sand">
+              <img src={g.image} alt={g.alt || g.title || ''} loading="lazy" className="block h-auto w-full transition-transform duration-[1200ms] ease-out hover:scale-[1.03]" />
+            </Zoomable>
+          </div>
+        ))}
+      </div>
+      {viewer.node}
+    </>
+  );
+}
+
 const trim = (s, n) => (s && s.length > n ? `${s.slice(0, n).replace(/\s+\S*$/, '')}…` : s);
 
 /* ---------- 1. First look: brand name on top, photo on the left, text on the right ---------- */
@@ -355,7 +374,7 @@ export function Articles({ items, heading }) {
         <div className="grid gap-6 md:grid-cols-3">
           {list.map((a, n) => (
             <Link key={`${a.title}${n}`} to={`/blog#article-${n + 1}`} style={{ '--i': n }} className="stagger group flex flex-col border border-choc/15 bg-white/50 transition-colors hover:border-gold">
-              {a.image && <span className="block h-56 overflow-hidden bg-ivory"><img src={a.image} alt="" loading="lazy" className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]" /></span>}
+              {a.image && <span className="block overflow-hidden bg-ivory"><img src={a.image} alt="" loading="lazy" className="block h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]" /></span>}
               <span className="flex flex-1 flex-col gap-2 p-5">
                 {a.org && <span className="text-xs font-extrabold text-terra">{a.org}</span>}
                 <span className="font-serif text-xl leading-snug text-choc">{a.title}</span>

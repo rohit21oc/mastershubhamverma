@@ -6,7 +6,7 @@ import { useFetch, cx, money, waLink } from '../utils';
 import { Seo, ProductCard, Img, Skeleton, ErrorState } from '../components/ui';
 import { Heading, StickyShowcase } from '../components/Editorial';
 import { Process, MapEmbed } from '../components/Sections';
-import { BrandHero, ServicesTrio, Journey, Achievements, Works, Moments, Press, Articles, listOf } from '../components/Brand';
+import { BrandHero, ServicesTrio, Journey, Achievements, Works, Moments, Press, Articles, GalleryMosaic, listOf } from '../components/Brand';
 import { ContactForm } from '../components/EnquiryForms';
 import { FaqList } from './Misc';
 
@@ -72,7 +72,7 @@ export default function Home() {
   const svc = (services.data?.items || []).slice(0, 8).map((s) => ({
     key: s._id, to: `/services/${s.slug}`, title: s.title, meta: s.shortDescription, image: s.images?.[0]?.url, fallback: '/img/interiors.svg',
   }));
-  const pics = (gallery.data?.items || []).filter((g) => g.type !== 'video').slice(0, 7);
+  const pics = (gallery.data?.items || []).filter((g) => g.type !== 'video').slice(0, 9);
 
   return (
     <div className="page-in">
@@ -146,15 +146,9 @@ export default function Home() {
           <div className="container-x">
             <Heading label="Our work" {...head(sec, 'gallery', { title: 'From the studio', text: '', script: 'a few moments' })}
               action={<Link to="/gallery" className="btn-outline">Open gallery <ArrowRight size={14} /></Link>} />
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-12 md:gap-4">
-              {(pics.length ? pics.map((g) => ({ k: g._id, src: g.url, alt: g.alt || g.title })) : [
-                { k: 'a', src: '/img/glass.svg' }, { k: 'b', src: '/img/interiors.svg' }, { k: 'c', src: '/img/handloom.svg' }, { k: 'd', src: '/img/hero.svg' },
-              ]).map((g, n) => (
-                <div key={g.k} style={{ '--i': n % 4 }} className={cx('parallax img-reveal overflow-hidden bg-sand', n === 0 ? 'col-span-2 aspect-[4/3] md:col-span-7 md:row-span-2 md:aspect-auto md:min-h-[460px]' : n % 3 === 1 ? 'aspect-square md:col-span-5' : 'aspect-[4/5] md:col-span-4 md:aspect-square')}>
-                  <img src={g.src} alt={g.alt || ''} loading="lazy" className="h-full w-full object-cover" />
-                </div>
-              ))}
-            </div>
+            <GalleryMosaic items={(pics.length ? pics.map((g) => ({ key: g._id, image: g.url, title: g.title, alt: g.alt || g.title })) : [
+              { key: 'a', image: '/img/glass.svg' }, { key: 'b', image: '/img/interiors.svg' }, { key: 'c', image: '/img/handloom.svg' }, { key: 'd', image: '/img/hero.svg' },
+            ])} />
             {show(sec, 'featuredProjects') && d?.featuredProjects?.length > 0 && (
               <div className="mt-16 grid gap-8 md:grid-cols-3">
                 {d.featuredProjects.map((p) => (
