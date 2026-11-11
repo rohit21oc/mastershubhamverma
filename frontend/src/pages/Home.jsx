@@ -75,9 +75,9 @@ export default function Home() {
   const pics = (gallery.data?.items || []).filter((g) => g.type !== 'video').slice(0, 7);
 
   return (
-    <>
+    <div className="page-in">
       <Seo title={seo.title} description={seo.description || 'Shattered glass art, interiors & decor, handlooms and handicrafts.'} image={seo.ogImage} path="/" />
-      <BrandHero owner={settings.owner} brand={settings.brandName} achievements={listOf(settings, 'achievements')} slides={d?.slides || []} />
+      <BrandHero owner={settings.owner} brand={settings.brandName} achievements={listOf(settings, 'achievements')} slides={d?.slides || []} loading={home.loading} />
       {home.error && <ErrorState error={home.error} onRetry={home.reload} />}
 
       {/* 4. Records & recognition */}
@@ -254,6 +254,6 @@ export default function Home() {
           </div>
         </section>
       )}
-    </>
+    </div>
   );
 }
