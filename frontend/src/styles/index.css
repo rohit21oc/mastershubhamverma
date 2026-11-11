@@ -147,3 +147,6 @@ body { top: 0 !important; }
 }
 .site header nav a, .site header a, .site footer a { color: #DDB661; }
 .site header nav a:hover, .site footer a:hover { color: #F3DC9A; }
+
+/* Marcellus has one weight: allow the browser to embolden the hero name (the global rule turns synthesis off elsewhere) */
+.site .hero-bold { font-weight: 700; font-synthesis: weight; }
