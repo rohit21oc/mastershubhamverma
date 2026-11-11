@@ -124,19 +124,7 @@ function HeroPhotos({ photos, alt }) {
 }
 
 function Crown() {
-  return (
-    <svg viewBox="0 0 120 64" className="mx-auto h-9 w-auto md:h-12" role="img" aria-label="Crown">
-      <defs>
-        <linearGradient id="crownGold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#F3DC9A" /><stop offset=".5" stopColor="#DDB661" /><stop offset="1" stopColor="#9C7A2C" />
-        </linearGradient>
-      </defs>
-      <path d="M12 52 L6 18 L34 36 L60 8 L86 36 L114 18 L108 52 Z" fill="url(#crownGold)" />
-      <rect x="12" y="52" width="96" height="8" rx="1.5" fill="url(#crownGold)" />
-      <circle cx="6" cy="16" r="4.5" fill="url(#crownGold)" /><circle cx="60" cy="6" r="5" fill="url(#crownGold)" /><circle cx="114" cy="16" r="4.5" fill="url(#crownGold)" />
-      <circle cx="60" cy="40" r="4" fill="#1f0207" /><circle cx="34" cy="46" r="2.6" fill="#1f0207" /><circle cx="86" cy="46" r="2.6" fill="#1f0207" />
-    </svg>
-  );
+  return <img src="/brand/crown.webp" alt="" width="640" height="569" decoding="async" className="mx-auto h-14 w-auto md:h-20" />;
 }
 
 export function BrandHero({ owner, brand, achievements, slides = [] }) {
