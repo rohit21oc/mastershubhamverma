@@ -91,13 +91,14 @@ function HeroPhotos({ photos, alt }) {
     return () => clearInterval(t);
   }, [n, i]);
   const go = (d) => setI((x) => (x + d + n) % n);
-  const cur = photos[i % n];
+  const cur = photos[i % n] || {};
   // arrows stay hidden; hover / tap / focus shows them and they fade out again after 2 seconds of no activity
   const [arrows, setArrows] = useState(false);
   const hideTimer = useRef(null);
   const reveal = () => { setArrows(true); clearTimeout(hideTimer.current); hideTimer.current = setTimeout(() => setArrows(false), 2000); };
   useEffect(() => () => clearTimeout(hideTimer.current), []);
   const arrowCls = `absolute top-1/2 z-10 grid h-8 w-8 before:absolute before:-inset-2 before:content-[''] -translate-y-1/2 place-items-center border border-canvas/50 bg-choc/60 text-canvas backdrop-blur-sm transition-[opacity,colors] duration-300 hover:bg-canvas hover:text-choc focus-visible:opacity-100 ${arrows ? 'opacity-100' : 'pointer-events-none opacity-0'}`;
+  if (!n) return <div aria-hidden="true" className="mx-auto aspect-[4/5] w-full max-w-sm bg-charcoal md:col-span-5 md:max-w-none" />;
   return (
     <div className="relative mx-auto w-full max-w-sm md:col-span-5 md:max-w-none" aria-roledescription={n > 1 ? 'carousel' : undefined}>
       <div className="load-clip relative aspect-[4/5] overflow-hidden bg-charcoal" onMouseEnter={reveal} onMouseMove={reveal} onClick={reveal} onTouchStart={reveal} onFocus={reveal}>
@@ -127,12 +128,13 @@ function Crown() {
   return <img src="/brand/crown.webp" alt="" width="640" height="569" decoding="async" className="mx-auto h-14 w-auto md:h-20" />;
 }
 
-export function BrandHero({ owner, brand, achievements, slides = [] }) {
+export function BrandHero({ owner, brand, achievements, slides = [], loading = false }) {
   const o = owner || {};
   const name = brand || 'MasterShubhamVerma';
   const orgs = [...new Set(achievements.map((a) => a.org).filter(Boolean))].slice(0, 3);
   const fromAdmin = slides.filter((s) => s.image && s.isActive !== false).map((s) => ({ src: s.image, caption: s.heading || '' }));
-  const photos = fromAdmin.length ? fromAdmin : [{ src: o.photo || '/brand/portrait.webp', caption: '' }];
+  // photos added in Admin win; the built-in portrait is only a fallback after loading finished with none set (never flashed first)
+  const photos = fromAdmin.length ? fromAdmin : loading ? [] : [{ src: o.photo || '/brand/portrait.webp', caption: '' }];
   return (
     <section className="sec-dark relative overflow-hidden">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-antique to-transparent" />
@@ -278,11 +280,13 @@ export function Moments({ items, heading }) {
     <section className="section sec-dark">
       <div className="container-x">
         <Heading dark label="Moments" title={heading?.title || 'Moments'} script={heading?.script || 'the work, the people, the milestones'} text={heading?.text ?? ''} />
-        <div className="columns-2 gap-4 md:columns-3">
+        <div className="columns-2 gap-4 md:columns-3 md:gap-6">
           {items.map((m, n) => (
-            <figure key={`${m.title}${n}`} style={{ '--i': n % 3 }} className="stagger mb-4 break-inside-avoid">
-              <Zoomable item={m} viewer={viewer} className="overflow-hidden bg-charcoal"><img src={m.image} alt={m.title || ''} loading="lazy" className="block h-auto w-full" /></Zoomable>
-              {(m.title || m.detail) && <figcaption className="mt-2 text-sm text-canvas/75"><span className="font-semibold text-canvas">{m.title}</span>{m.detail ? ` · ${m.detail}` : ''}</figcaption>}
+            <figure key={`${m.title}${n}`} style={{ '--i': n % 3 }} className="stagger group mb-4 break-inside-avoid md:mb-6">
+              <div className="border border-antique/30 bg-black/20 p-1.5 transition-colors duration-500 group-hover:border-antique/70">
+                <Zoomable item={m} viewer={viewer} className="overflow-hidden bg-charcoal"><img src={m.image} alt={m.title || ''} loading="lazy" className="block h-auto w-full transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]" /></Zoomable>
+              </div>
+              {(m.title || m.detail) && <figcaption className="mt-3 text-center text-sm text-canvas/75"><span className="font-semibold text-antique">{m.title}</span>{m.detail ? <span className="block text-canvas/65">{m.detail}</span> : null}</figcaption>}
             </figure>
           ))}
         </div>
@@ -300,11 +304,17 @@ export function Works({ items, heading }) {
       <div className="container-x">
         <Heading label="Portfolio" title={heading?.title || 'Signature works'} script={heading?.script || 'made from broken glass'} text={heading?.text ?? ''}
           action={<Link to="/gallery" className="btn-outline">Open gallery <ArrowRight size={14} /></Link>} />
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2">
           {items.map((w, n) => (
-            <figure key={`${w.title}${n}`} style={{ '--i': n }} className="stagger">
-              <Zoomable item={w} viewer={viewer} className="overflow-hidden bg-choc"><img src={w.image} alt={w.title || ''} loading="lazy" className="block h-auto w-full" /></Zoomable>
-              <figcaption className="mt-4"><p className="font-display text-xl">{w.title}</p>{w.detail && <p className="mt-1 text-sm text-choc/65">{w.detail}</p>}</figcaption>
+            <figure key={`${w.title}${n}`} style={{ '--i': n % 2 }} className={`stagger group`}>
+              <div className="border border-gold/50 bg-white/50 p-2 shadow-[0_18px_40px_-24px_rgba(31,2,7,0.55)] md:p-3">
+                <Zoomable item={w} viewer={viewer} className="overflow-hidden bg-choc"><img src={w.image} alt={w.title || ''} loading="lazy" className="block h-auto w-full transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]" /></Zoomable>
+              </div>
+              <figcaption className="mt-5 text-center">
+                <span className="block text-[11px] font-extrabold uppercase tracking-[0.24em] text-gold">{String(n + 1).padStart(2, '0')}</span>
+                <p className="mt-1 font-display text-xl md:text-2xl">{w.title}</p>
+                {w.detail && <p className="mx-auto mt-1 max-w-xl text-sm text-choc/65">{w.detail}</p>}
+              </figcaption>
             </figure>
           ))}
         </div>

@@ -100,8 +100,10 @@
 
 /* hero: plays once on load (time-based, still plain CSS) */
 @media (prefers-reduced-motion: no-preference) {
-  .load-up { animation: hl-up 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--d, 0) * 110ms); }
-  .load-clip { animation: hl-clip 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: 0.15s; }
+  .load-up { animation: hl-up 1.7s cubic-bezier(0.22, 0.61, 0.2, 1) both; animation-delay: calc(var(--d, 0) * 200ms + 150ms); }
+  .page-in { animation: pg-in 1.6s ease-out both; }
+  @keyframes pg-in { from { opacity: 0; } to { opacity: 1; } }
+  .load-clip { animation: hl-clip 2.2s cubic-bezier(0.22, 0.61, 0.2, 1) both; animation-delay: 0.5s; }
   @keyframes hl-up { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
   @keyframes hl-clip { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 }
