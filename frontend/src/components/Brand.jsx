@@ -123,6 +123,22 @@ function HeroPhotos({ photos, alt }) {
   );
 }
 
+function Crown() {
+  return (
+    <svg viewBox="0 0 120 64" className="mx-auto h-12 w-auto md:h-16" role="img" aria-label="Crown">
+      <defs>
+        <linearGradient id="crownGold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#F3DC9A" /><stop offset=".5" stopColor="#DDB661" /><stop offset="1" stopColor="#9C7A2C" />
+        </linearGradient>
+      </defs>
+      <path d="M12 52 L6 18 L34 36 L60 8 L86 36 L114 18 L108 52 Z" fill="url(#crownGold)" />
+      <rect x="12" y="52" width="96" height="8" rx="1.5" fill="url(#crownGold)" />
+      <circle cx="6" cy="16" r="4.5" fill="url(#crownGold)" /><circle cx="60" cy="6" r="5" fill="url(#crownGold)" /><circle cx="114" cy="16" r="4.5" fill="url(#crownGold)" />
+      <circle cx="60" cy="40" r="4" fill="#4E0B17" /><circle cx="34" cy="46" r="2.6" fill="#4E0B17" /><circle cx="86" cy="46" r="2.6" fill="#4E0B17" />
+    </svg>
+  );
+}
+
 export function BrandHero({ owner, brand, achievements, slides = [] }) {
   const o = owner || {};
   const name = brand || 'MasterShubhamVerma';
@@ -134,11 +150,22 @@ export function BrandHero({ owner, brand, achievements, slides = [] }) {
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-antique to-transparent" />
       <div className="container-x pb-14 pt-10 md:pb-24 md:pt-14">
         <div className="text-center">
-          <p style={{ '--d': 1 }} className="eyebrow on-dark load-up mb-5">Art · Interiors · Handlooms</p>
-          <h1 style={{ '--d': 2 }} className="load-up break-words font-display text-[clamp(1.55rem,5.4vw,4.6rem)] uppercase leading-none tracking-[0.05em]">{name}</h1>
-          <div style={{ '--d': 3 }} className="load-up mx-auto mt-6 flex w-full max-w-md items-center gap-3" aria-hidden="true">
-            <span className="h-px flex-1 bg-antique/60" /><span className="h-1.5 w-1.5 rotate-45 bg-antique" /><span className="h-px flex-1 bg-antique/60" />
+          <div style={{ '--d': 1 }} className="load-up mx-auto max-w-2xl border border-antique/70 p-1.5">
+            <div className="border border-antique/40 bg-gradient-to-b from-[#3a0710] via-[#2a050c] to-[#3a0710] px-4 pb-8 pt-7 md:px-10 md:pb-10 md:pt-9">
+              <Crown />
+              <h1 aria-label="Master Shubham Verma" className="mt-3 font-display uppercase">
+                <span aria-hidden="true" className="gold-metal block text-[clamp(1.6rem,6vw,2.6rem)] leading-none tracking-[0.5em] pl-[0.5em]">Master</span>
+                <span aria-hidden="true" className="gold-metal mt-2 block break-words text-[clamp(1.9rem,8vw,4.4rem)] leading-[1.05] tracking-[0.12em]">Shubham Verma</span>
+              </h1>
+              <div className="mx-auto mt-5 flex w-full max-w-sm items-center gap-3" aria-hidden="true">
+                <span className="h-px flex-1 bg-antique/60" /><span className="h-1.5 w-1.5 rotate-45 bg-antique" /><span className="h-px flex-1 bg-antique/60" />
+              </div>
+              <p className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-extrabold uppercase tracking-[0.2em] text-antique md:text-xs">
+                <span>Shattered Glass Artist</span><span aria-hidden="true" className="hidden sm:inline">·</span><span>Grand Master</span>
+              </p>
+            </div>
           </div>
+          <p style={{ '--d': 2 }} className="eyebrow on-dark load-up mt-6">Art · Interiors · Handlooms</p>
         </div>
 
         <div className="mt-10 grid items-center gap-10 md:mt-16 md:grid-cols-12 md:gap-14">
