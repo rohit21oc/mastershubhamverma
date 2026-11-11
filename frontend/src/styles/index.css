@@ -125,3 +125,5 @@ body { top: 0 !important; }
 .story-rich blockquote { padding: 0 1.5rem; font-family: theme('fontFamily.serif'); font-size: 1.35rem; line-height: 1.6; font-style: italic; color: #4E0B17; }
 .story-rich a { text-decoration: underline; text-underline-offset: 3px; }
 .story-rich b, .story-rich strong { font-weight: 700; }
+
+.gold-metal{background:linear-gradient(180deg,#F3DC9A 0%,#DDB661 45%,#B8923A 75%,#E6C77A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
