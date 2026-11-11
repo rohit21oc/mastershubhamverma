@@ -162,8 +162,8 @@ export function BrandHero({ owner, brand, achievements, slides = [], loading = f
           <div style={{ '--d': 1 }} className="load-up mx-auto max-w-2xl">
             <Crown />
             <h1 aria-label="Master Shubham Verma" className="mt-2 font-display uppercase">
-              <span aria-hidden="true" className="gold-metal block pl-[0.5em] text-[clamp(1rem,3.2vw,1.6rem)] leading-none tracking-[0.5em]">Master</span>
-              <span aria-hidden="true" className="gold-metal mt-1.5 block break-words text-[clamp(1.5rem,5.6vw,3rem)] leading-[1.05] tracking-[0.1em]">Shubham Verma</span>
+              <span aria-hidden="true" className="gold-metal hero-bold block pl-[0.3em] text-[clamp(1.6rem,6vw,3rem)] leading-none tracking-[0.3em]">Master</span>
+              <span aria-hidden="true" className="gold-metal hero-bold mt-1.5 block break-words text-[clamp(1.5rem,5.6vw,3rem)] leading-[1.05] tracking-[0.1em]">Shubham Verma</span>
             </h1>
             <p className="gold-metal mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-extrabold uppercase tracking-[0.2em] md:text-xs">
               <span>Shattered Glass Artist</span><span aria-hidden="true" className="hidden sm:inline">·</span><span>Grand Master</span>
