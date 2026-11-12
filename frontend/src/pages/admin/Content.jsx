@@ -228,7 +228,7 @@ export function PoliciesAdmin() {
 }
 
 /* ---------- Homepage ---------- */
-const SECTION_KEYS = [['ourServices', 'Our Services (3 boxes)'], ['records', 'Records & recognition'], ['works', 'Signature works'], ['moments', 'Moments (photo wall)'], ['press', 'In the news'], ['articles', 'Blog articles (Hindi)'], ['glass', 'Shattered Glass Art'], ['services', 'Interiors & Decor'], ['handlooms', 'Handlooms & Handicrafts'], ['featuredProducts', 'Featured collections'], ['owner', 'The journey'], ['gallery', 'Our work (gallery)'], ['featuredProjects', 'Featured projects'], ['artisans', 'Artisans'], ['process', 'Creative process'], ['custom', 'Custom orders'], ['testimonials', 'Letters / testimonials'], ['faq', 'FAQ'], ['contact', 'Contact form']];
+const SECTION_KEYS = [['ourServices', 'Our Services (3 boxes)'], ['records', 'Records & recognition'], ['works', 'Signature works'], ['moments', 'Moments (photo wall)'], ['press', 'In the news'], ['videos', 'Videos'], ['articles', 'Blog articles (Hindi)'], ['glass', 'Shattered Glass Art'], ['services', 'Interiors & Decor'], ['handlooms', 'Handlooms & Handicrafts'], ['featuredProducts', 'Featured collections'], ['owner', 'The journey'], ['gallery', 'Our work (gallery)'], ['featuredProjects', 'Featured projects'], ['artisans', 'Artisans'], ['process', 'Creative process'], ['custom', 'Custom orders'], ['testimonials', 'Letters / testimonials'], ['faq', 'FAQ'], ['contact', 'Contact form']];
 
 /* Pages the hero buttons can point to. Picking one fills the button text (still editable). */
 const PAGE_LINKS = [
@@ -358,6 +358,8 @@ const LISTS = [
   ['works', 'Signature works', 'Your best artworks, shown large under “Signature works”.', { image: true, title: 'Name of the work', detail: 'Short description' }],
   ['moments', 'Moments (photo wall)', 'Photos from events, the studio and the work, with a short caption.', { image: true, title: 'Caption', detail: 'Extra note (optional)' }],
   ['press', 'In the news', 'Photos of newspaper clippings. Visitors can tap one to open it full size.', { image: true, title: 'Caption', detail: 'Extra note (optional)' }],
+  ['news', 'News links', 'Articles published online or in newspapers. Add the link; visitors tap “Read the article”. Paste the plain address only (no ?fbclid=… part).', { org: 'Newspaper / website', title: 'Headline', date: 'Date', detail: 'Short note (optional)', link: 'Article link (https://…)' }],
+  ['videos', 'Videos', 'YouTube links play on the page after a tap. Facebook and other links open on their own site. The first 6 show, the rest sit behind “Show all”.', { org: 'Where (YouTube, Facebook…)', title: 'Title', date: 'Date (optional)', detail: 'Short note (optional)', link: 'Video link (https://…)' }],
   ['articles', 'Blog articles (Hindi)', 'Full articles for the Blog page; the first three also appear on the homepage. Separate paragraphs with a blank line. The photo is the newspaper clipping or picture shown beside the article.', { image: true, org: 'Source (e.g. newspaper)', title: 'Headline', date: 'Date (optional)', detail: 'Article text', long: true }],
   ['journey', 'The journey', 'Steps of your story, in order. No photo needed.', { title: 'Heading', detail: 'What happened' }],
 ];

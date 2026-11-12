@@ -281,6 +281,8 @@ export const SiteSettings = model(
         moments: [{ image: String, title: String, org: String, date: String, detail: String, _id: false }],
         articles: [{ image: String, title: String, org: String, date: String, detail: String, _id: false }],
         journey: [{ image: String, title: String, org: String, date: String, detail: String, _id: false }],
+        news: [{ image: String, title: String, org: String, date: String, detail: String, link: String, _id: false }],
+        videos: [{ image: String, title: String, org: String, date: String, detail: String, link: String, _id: false }],
       },
       notifications: { autoReply: { type: Boolean, default: true }, signature: String },
       seo: {
