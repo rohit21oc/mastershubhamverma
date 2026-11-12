@@ -15,6 +15,8 @@ export const HERO_DEFAULT = {
 };
 
 import { DEFAULT_ARTICLES } from './articles';
+import { DEFAULT_NEWS, DEFAULT_VIDEOS } from './media';
+import { NewsLinks } from './Media';
 
 export const DEFAULT_LISTS = {
   articles: DEFAULT_ARTICLES,
@@ -31,6 +33,8 @@ export const DEFAULT_LISTS = {
     { image: '/brand/work-ashoka-emblem.webp', title: 'Satyameva Jayate', detail: 'The Ashoka emblem engraved on shattered glass in a gold frame.' },
     { image: '/brand/work-ganesha.webp', title: 'Ganesha on glass', detail: 'Lord Ganesha drawn on broken windshield glass, the work behind the record.' },
   ],
+  news: DEFAULT_NEWS,
+  videos: DEFAULT_VIDEOS,
   press: [
     { image: '/brand/press-1.webp', title: 'Newspaper feature on his glass art', detail: 'Shubham Verma gives shape to waste glass.' },
     { image: '/brand/press-2.webp', title: 'Newspaper report on the India Book of Records artwork', detail: '' },
@@ -343,7 +347,7 @@ export function Works({ items, heading }) {
   );
 }
 
-export function Press({ items, heading }) {
+export function Press({ items, heading, news = [] }) {
   const viewer = useViewer(items);
   return (
     <section className="section bg-ivory">
@@ -357,6 +361,7 @@ export function Press({ items, heading }) {
             </button>
           ))}
         </div>
+        <NewsLinks items={news} />
       </div>
       {viewer.node}
     </section>

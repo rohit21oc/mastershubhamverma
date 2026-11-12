@@ -7,6 +7,7 @@ import { Seo, ProductCard, Img, Skeleton, ErrorState } from '../components/ui';
 import { Heading, StickyShowcase } from '../components/Editorial';
 import { Process, MapEmbed } from '../components/Sections';
 import { BrandHero, ServicesTrio, Journey, Achievements, Works, Moments, Press, Articles, GalleryMosaic, listOf } from '../components/Brand';
+import { Videos } from '../components/Media';
 import { ContactForm } from '../components/EnquiryForms';
 import { FaqList } from './Misc';
 
@@ -86,8 +87,9 @@ export default function Home() {
       {/* 5. Signature works + press */}
       {show(sec, 'works') && <Works items={listOf(settings, 'works')} heading={{ title: sec?.works?.title, text: sec?.works?.description, script: sec?.works?.script }} />}
       {show(sec, 'moments') && <Moments items={listOf(settings, 'moments')} heading={{ title: sec?.moments?.title, text: sec?.moments?.description, script: sec?.moments?.script }} />}
-      {show(sec, 'press') && <Press items={listOf(settings, 'press')} heading={{ title: sec?.press?.title, text: sec?.press?.description, script: sec?.press?.script }} />}
+      {show(sec, 'press') && <Press items={listOf(settings, 'press')} news={listOf(settings, 'news')} heading={{ title: sec?.press?.title, text: sec?.press?.description, script: sec?.press?.script }} />}
 
+      {show(sec, 'videos') && <Videos items={listOf(settings, 'videos')} heading={{ title: sec?.videos?.title, text: sec?.videos?.description, script: sec?.videos?.script }} />}
       {show(sec, 'articles') && <Articles items={listOf(settings, 'articles')} heading={{ title: sec?.articles?.title, text: sec?.articles?.description, script: sec?.articles?.script }} />}
 
       {/* Our Services: three boxes (lower on the page) */}
