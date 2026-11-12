@@ -12,7 +12,7 @@ export const DEFAULT_NEWS = [
 
 const fb = (kind, n, link) => ({ org: 'Facebook', date: '', title: `${kind} ${n}`, detail: '', link });
 export const DEFAULT_VIDEOS = [
-  { org: 'YouTube', date: '', title: 'Live interview of Shubham Verma, 1st Shattered Glass Artist of INDIA @Doordarshan', detail: '', link: 'https://www.youtube.com/watch?v=eS9WiyLtk1I' },
+  { org: 'YouTube', date: '', title: 'Live Interview of Shubham Verma, 1st Shattered Glass Artist of INDIA @Doordarshan #mastershubhamverma', detail: '', link: 'https://www.youtube.com/watch?v=eS9WiyLtk1I' },
   { org: 'Dainik Bhaskar', date: '', title: 'Video report: हथौड़े से चित्रकारी, मिलिए बिहार के सिमोन बर्जर से', detail: '', link: 'https://dainik-b.in/B1F7khWwIlb' },
   fb('Facebook reel', 1, `${FB}/reel/3472013059574945`),
   fb('Facebook reel', 2, `${FB}/reel/265628938893102`),
