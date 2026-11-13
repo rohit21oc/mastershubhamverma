@@ -80,7 +80,7 @@ export function OwnerSection({ owner, brand, about, cta = true, dark = true }) {
               )}
             </aside>
           )}
-          {cta && <Link to="/our-story" className={`${dark ? 'btn-light' : 'btn-outline'} mt-8`}>Read our story <ArrowRight size={16} /></Link>}
+          {cta && <Link to="/about" className={`${dark ? 'btn-light' : 'btn-outline'} mt-8`}>Read our story <ArrowRight size={16} /></Link>}
         </div>
       </div>
     </section>

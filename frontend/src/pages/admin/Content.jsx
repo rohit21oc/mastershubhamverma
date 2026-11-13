@@ -7,6 +7,7 @@ import { useFetch } from '../../utils';
 import { DEFAULT_POLICY } from '../Policies';
 import { DEFAULT_LISTS } from '../../components/Brand';
 import { RichEditor } from '../../components/RichText';
+import { aboutToHtml } from '../../components/about';
 import { storyToHtml } from '../../components/story';
 import { PageTitle, FormRow, Check, ImageField, TagsField, PasswordInput } from './kit';
 
@@ -114,8 +115,11 @@ export function AboutAdmin() {
       <h2 className="border-t border-stone-200 pt-5 font-serif text-lg">Brand story</h2>
       <Check label="Show About section on the homepage" checked={d.doc?.about?.visible !== false} onChange={(v) => d.set('about.visible', v)} />
       <T d={d} p="about.intro" label="Brand introduction (headline)" />
-      <FormRow label="Our Story page text" hint="Write and format it like a document: select text, then use the toolbar (bold, headings, colour, lists, alignment, links). The starter story is loaded here for you to change. Press Save at the bottom when done.">
-        {d.doc && <RichEditor initial={d.doc.about?.storyHtml || storyToHtml()} onChange={(h) => d.set('about.storyHtml', h)} />}
+      <FormRow label="About page text" hint="Write and format it like a document: select text, then use the toolbar (bold, headings, colour, lists, alignment, links). The starter story is loaded here for you to change. Press Save at the bottom when done.">
+        {d.doc && <RichEditor initial={d.doc.about?.storyHtml || aboutToHtml()} onChange={(h) => d.set('about.storyHtml', h)} />}
+      </FormRow>
+      <FormRow label="Our Story page text (Hindi)" hint="Shown on the Our Story page. The starter Hindi story is loaded here for you to change. Press Save at the bottom when done.">
+        {d.doc && <RichEditor initial={d.doc.about?.ourStoryHtml || storyToHtml()} onChange={(h) => d.set('about.ourStoryHtml', h)} />}
       </FormRow>
       <details className="rounded-lg border border-stone-200 p-4">
         <summary className="cursor-pointer text-sm font-medium text-stone-700">Older plain-text fields (used only if the editor above is empty)</summary>
@@ -166,7 +170,7 @@ export function HeaderFooter() {
 }
 
 /* ---------- SEO ---------- */
-const PAGES = [['about', 'About'], ['our-services', 'Our Services'], ['blog', 'Blog'], ['shattered-glass-art', 'Shattered Glass Art'], ['handlooms-handicrafts', 'Handlooms & Handicrafts'], ['interiors', 'Interiors & Decor'], ['contact', 'Contact']];
+const PAGES = [['about', 'About'], ['our-story', 'Our Story'], ['our-services', 'Our Services'], ['blog', 'Blog'], ['shattered-glass-art', 'Shattered Glass Art'], ['handlooms-handicrafts', 'Handlooms & Handicrafts'], ['interiors', 'Interiors & Decor'], ['contact', 'Contact']];
 export function SeoAdmin() {
   const d = useDoc('/settings', 'settings');
   const toast = useToast();
@@ -233,7 +237,7 @@ const SECTION_KEYS = [['ourServices', 'Our Services (3 boxes)'], ['records', 'Re
 /* Pages the hero buttons can point to. Picking one fills the button text (still editable). */
 const PAGE_LINKS = [
   ['/', 'Home'], ['/shattered-glass-art', 'Shattered Glass Art'], ['/interiors-decor', 'Interiors & Decor'], ['/handlooms-handicrafts', 'Handlooms & Handicrafts'],
-  ['/our-story', 'Our Story'], ['/gallery', 'Gallery'], ['/blog', 'Blog'], ['/projects', 'Projects'], ['/contact', 'Contact / Book a consultation'], ['/faq', 'FAQ'],
+  ['/about', 'About'], ['/our-story', 'Our Story'], ['/gallery', 'Gallery'], ['/blog', 'Blog'], ['/projects', 'Projects'], ['/contact', 'Contact / Book a consultation'], ['/faq', 'FAQ'],
 ];
 const DEFAULT_TEXT = { '/shattered-glass-art': 'Explore glass art', '/interiors-decor': 'See our services', '/handlooms-handicrafts': 'Shop handlooms', '/our-story': 'Read our story', '/gallery': 'View gallery', '/projects': 'See our projects', '/contact': 'Book a consultation', '/faq': 'Read the FAQ', '/': 'Home' };
 

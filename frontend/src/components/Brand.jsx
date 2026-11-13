@@ -261,7 +261,7 @@ export function Journey({ items, photo, heading }) {
               </li>
             ))}
           </ol>
-          <Link to="/our-story" className="btn-outline mt-8">Read the full story <ArrowRight size={16} /></Link>
+          <Link to="/about" className="btn-outline mt-8">Read the full story <ArrowRight size={16} /></Link>
         </div>
       </div>
     </section>

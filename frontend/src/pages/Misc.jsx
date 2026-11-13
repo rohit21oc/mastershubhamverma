@@ -9,6 +9,7 @@ import { ContactForm } from '../components/EnquiryForms';
 import { MapEmbed, OwnerSection } from '../components/Sections';
 import TranslateToggle from '../components/Translate';
 import { STORY_TITLE, STORY_INTRO, STORY_CHAPTERS } from '../components/story';
+import { ABOUT_TAGLINE, ABOUT_LEAD, ABOUT_SECTIONS, ABOUT_PHILOSOPHY, ABOUT_SIGNATURE } from '../components/about';
 import { RichView, hasText } from '../components/RichText';
 
 /* ---------- About ---------- */
@@ -16,35 +17,90 @@ export function About() {
   const { settings } = useSettings();
   const a = settings.about || {};
   const seo = settings.seo?.pages?.about || {};
-  const rich = hasText(a.storyHtml);               // story formatted in the admin editor comes first
-  const written = !rich && !!(a.description || a.story);   // the owner's own text from Admin replaces the starter story
+  const rich = hasText(a.storyHtml);               // text formatted in the admin editor comes first
+  const written = !rich && !!(a.description || a.story);   // the owner's own plain text from Admin replaces the starter text
   const blocks = [['Our story', a.story], ['Vision', a.vision], ['Mission', a.mission]].filter(([, t]) => t);
+  const starter = !rich && !written;
+  const photo = a.image || '/brand/working.webp';
   return (
     <>
-      <Seo title={seo.title || (written ? 'About Us' : STORY_TITLE)} description={seo.description || a.intro || STORY_INTRO} image={a.image || '/brand/working.webp'} path="/our-story" />
-      <PageHero eyebrow="Our story" title={rich || written ? (a.intro || (rich ? STORY_TITLE : 'Our story')) : STORY_TITLE} />
+      <Seo title={seo.title || 'About Master Shubham Verma'} description={seo.description || a.intro || ABOUT_LEAD[0]} image={photo} path="/about" />
+      <PageHero eyebrow="About" title={rich || written ? (a.intro || 'About Master Shubham Verma') : 'Master Shubham Verma'} />
       <section className="section">
         <div className="container-x">
           <TranslateToggle className="mb-8" />
-          <div className="grid gap-12 md:grid-cols-2">
-            <Img src={a.image || '/brand/working.webp'} alt="Master Shubham Verma at work" ratio="aspect-[4/5]" />
-            {rich ? <RichView html={a.storyHtml} className="text-charcoal/85" /> : written ? (
-              <div>
-                {a.description && <p className="whitespace-pre-line text-lg text-charcoal/80">{a.description}</p>}
-                {blocks.map(([t, v]) => <div key={t} className="mt-10"><h2 className="text-2xl">{t}</h2><p className="mt-3 whitespace-pre-line text-charcoal/80">{v}</p></div>)}
-              </div>
-            ) : (
-              <div lang="hi">
-                <p className="text-xl leading-[1.9] text-charcoal/85">{STORY_INTRO}</p>
-                {STORY_CHAPTERS.map((c, i) => (
-                  <div key={c.title} className="mt-10">
-                    <h2 className="font-serif text-2xl leading-snug text-choc"><span className="mr-2 text-terra">{i + 1}.</span>{c.title}</h2>
-                    {c.body.map((p, k) => <p key={k} className="mt-3 text-lg leading-[1.9] text-charcoal/80">{p}</p>)}
-                  </div>
-                ))}
-              </div>
-            )}
+          <div className="grid gap-12 md:grid-cols-12">
+            <div className="md:col-span-5"><div className="md:sticky md:top-28"><Img src={photo} alt="Master Shubham Verma at work" ratio="aspect-[4/5]" /></div></div>
+            <div className="md:col-span-7">
+              {rich ? <RichView html={a.storyHtml} className="text-charcoal/85" /> : written ? (
+                <div>
+                  {a.description && <p className="whitespace-pre-line text-lg text-charcoal/80">{a.description}</p>}
+                  {blocks.map(([t, v]) => <div key={t} className="mt-10"><h2 className="text-2xl">{t}</h2><p className="mt-3 whitespace-pre-line text-charcoal/80">{v}</p></div>)}
+                </div>
+              ) : (
+                <div>
+                  <p className="eyebrow">{ABOUT_TAGLINE}</p>
+                  {ABOUT_LEAD.map((t, i) => <p key={i} className={`mt-5 leading-[1.85] ${i === 0 ? 'text-xl text-charcoal' : 'text-lg text-charcoal/80'}`}>{t}</p>)}
+                  {ABOUT_SECTIONS.map((c, i) => (
+                    <div key={c.title} className="mt-12">
+                      <h2 className="text-2xl leading-snug md:text-3xl"><span className="mr-2 opacity-70">{i + 1}.</span>{c.title}</h2>
+                      {(c.body || []).map((t, k) => <p key={k} className="mt-4 text-lg leading-[1.85] text-charcoal/80">{t}</p>)}
+                      {c.list && <ul className="mt-4 list-disc space-y-2 pl-6 text-lg leading-[1.8] text-charcoal/80">{c.list.map((t) => <li key={t}>{t}</li>)}</ul>}
+                      {c.quote && <blockquote className="mt-5 font-display text-xl italic leading-snug text-choc md:text-2xl">“{c.quote}”</blockquote>}
+                      {(c.after || []).map((t, k) => <p key={k} className="mt-4 text-lg leading-[1.85] text-charcoal/80">{t}</p>)}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
+        </div>
+      </section>
+      {starter && (
+        <section className="section sec-dark">
+          <div className="container-x text-center">
+            <p className="eyebrow on-dark">My philosophy</p>
+            <p className="mx-auto mt-6 max-w-2xl font-display text-2xl leading-[1.7] md:text-4xl">{ABOUT_PHILOSOPHY.map((l) => <span key={l} className="block">{l}</span>)}</p>
+            <div className="mx-auto mt-12 max-w-3xl border-t border-antique/40 pt-8">
+              <p className="font-display text-xl uppercase tracking-[0.12em] md:text-2xl">{ABOUT_SIGNATURE.name}</p>
+              <p className="mt-3 text-sm leading-relaxed text-canvas/80 md:text-base">{ABOUT_SIGNATURE.roles}</p>
+              <p className="mt-1 text-sm text-canvas/70">{ABOUT_SIGNATURE.place}</p>
+              <p className="mt-6 text-lg text-antique">{ABOUT_SIGNATURE.line}</p>
+              <p className="mt-4 text-base italic text-canvas/80">“{ABOUT_SIGNATURE.quote}”</p>
+            </div>
+          </div>
+        </section>
+      )}
+      <OwnerSection owner={settings.owner} brand={settings.brandName || 'MasterShubhamVerma'} cta={false} />
+    </>
+  );
+}
+
+/* ---------- Our Story (Hindi starter story, or the owner's own text from Admin) ---------- */
+export function OurStory() {
+  const { settings } = useSettings();
+  const a = settings.about || {};
+  const seo = settings.seo?.pages?.['our-story'] || {};
+  const rich = hasText(a.ourStoryHtml);
+  const photo = a.image || '/brand/working.webp';
+  return (
+    <>
+      <Seo title={seo.title || 'Our Story | Master Shubham Verma'} description={seo.description || STORY_INTRO} image={photo} path="/our-story" />
+      <PageHero eyebrow="Our story" title={rich ? 'Our Story' : STORY_TITLE} />
+      <section className="section">
+        <div className="container-x max-w-3xl">
+          <TranslateToggle className="mb-8" />
+          {rich ? <RichView html={a.ourStoryHtml} className="text-charcoal/85" /> : (
+            <div lang="hi">
+              <p className="text-xl leading-[1.9] text-charcoal/85">{STORY_INTRO}</p>
+              {STORY_CHAPTERS.map((c, i) => (
+                <div key={c.title} className="mt-10">
+                  <h2 className="text-2xl leading-snug"><span className="mr-2 opacity-70">{i + 1}.</span>{c.title}</h2>
+                  {c.body.map((t, k) => <p key={k} className="mt-3 text-lg leading-[1.9] text-charcoal/80">{t}</p>)}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
       <OwnerSection owner={settings.owner} brand={settings.brandName || 'MasterShubhamVerma'} cta={false} />

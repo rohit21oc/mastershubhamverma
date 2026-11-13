@@ -14,6 +14,7 @@ const FALLBACK_NAV = [
   { label: 'Shattered Glass Art', path: '/shattered-glass-art', visible: true },
   { label: 'Interiors & Decor', path: '/interiors-decor', visible: true },
   { label: 'Handlooms & Handicrafts', path: '/handlooms-handicrafts', visible: true },
+  { label: 'About', path: '/about', visible: true },
   { label: 'Our Story', path: '/our-story', visible: true },
   { label: 'Gallery', path: '/gallery', visible: true },
   { label: 'Blog', path: '/blog', visible: true },
@@ -67,7 +68,15 @@ export default function PublicLayout() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
-  const stored = settings.nav?.length && settings.nav.map((n) => n.path).join('|') !== LEGACY_NAV ? settings.nav : FALLBACK_NAV;
+  const saved = settings.nav?.length && settings.nav.map((n) => n.path).join('|') !== LEGACY_NAV ? settings.nav : FALLBACK_NAV;
+  // About and Our Story are now two pages. Menus saved earlier pointed "Our Story" at /about: move it to /our-story and make sure both entries exist.
+  const stored = (() => {
+    let m = saved.map((n) => (n.path === '/about' && /story/i.test(n.label) ? { ...n, path: '/our-story' } : n));
+    const at = (path) => m.findIndex((n) => n.path === path);
+    if (at('/about') < 0) { const i = at('/our-story'); const a = [...m]; a.splice(i < 0 ? Math.min(1, a.length) : i, 0, { label: 'About', path: '/about', visible: true }); m = a; }
+    if (at('/our-story') < 0) { const i = at('/about'); const a = [...m]; a.splice(i + 1, 0, { label: 'Our Story', path: '/our-story', visible: true }); m = a; }
+    return m;
+  })();
   // the Blog entry is added automatically to menus saved before the blog existed (hide it in Admin > Header & footer menu if unwanted)
   const withBlog = stored.some((n) => n.path === '/blog') ? stored : (() => { const i = stored.findIndex((n) => n.path === '/contact'); const a = [...stored]; a.splice(i < 0 ? a.length : i, 0, { label: 'Blog', path: '/blog', visible: true }); return a; })();
   const nav = groupServices(withBlog.filter((n) => n.visible));
@@ -183,7 +192,8 @@ export default function PublicLayout() {
           <div>
             <p className="eyebrow mb-4">The studio</p>
             <ul className="text-sm">
-              <li><Link className="hover:text-gold" to="/our-story">Our story</Link></li>
+              <li><Link className="hover:text-gold" to="/about">About</Link></li>
+              <li><Link className="hover:text-gold" to="/our-story">Our Story</Link></li>
               <li><Link className="hover:text-gold" to="/contact">Contact</Link></li>
               <li><Link className="hover:text-gold" to="/blog">Blog</Link></li>
               <li><Link className="hover:text-gold" to="/faq">FAQ</Link></li>

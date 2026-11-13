@@ -18,6 +18,7 @@ const ServiceDetail = lazy(() => import('./pages/Interiors').then((m) => ({ defa
 const Projects = lazy(() => import('./pages/Interiors').then((m) => ({ default: m.Projects })));
 const ProjectDetail = lazy(() => import('./pages/Interiors').then((m) => ({ default: m.ProjectDetail })));
 const About = lazy(() => import('./pages/Misc').then((m) => ({ default: m.About })));
+const OurStory = lazy(() => import('./pages/Misc').then((m) => ({ default: m.OurStory })));
 const Collection = lazy(() => import('./pages/Catalogue').then((m) => ({ default: m.CollectionRoute })));
 const Faq = lazy(() => import('./pages/Misc').then((m) => ({ default: m.Faq })));
 const Gallery = lazy(() => import('./pages/Misc').then((m) => ({ default: m.Gallery })));
@@ -72,8 +73,8 @@ export default function App() {
               <Routes>
                 <Route element={<PublicLayout />}>
                   <Route index element={<Home />} />
-                  <Route path="about" element={<Navigate to="/our-story" replace />} />
-                  <Route path="our-story" element={<About />} />
+                  <Route path="our-story" element={<OurStory />} />
+                  <Route path="about" element={<About />} />
                   <Route path="our-services" element={<OurServices />} />
                   <Route path="blog" element={<Blog />} />
                   <Route path="collections/:slug" element={<Collection />} />
