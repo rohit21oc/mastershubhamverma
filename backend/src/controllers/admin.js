@@ -313,6 +313,7 @@ export const settingsSchema = z.object({
   about: z.object({
     intro: str.optional(), description: str.optional(), vision: str.optional(), mission: str.optional(),
     story: str.optional(), image: str.optional(), visible: z.boolean().optional(),
+    aboutHtml: z.string().max(60000).optional(), // formatted About page text
     ourStoryHtml: z.string().max(60000).optional(), // formatted Our Story page (Hindi)
     storyHtml: z.string().max(60000).optional(), // formatted About page text (HTML from the admin editor; sanitized again when shown)
   }).optional(),
