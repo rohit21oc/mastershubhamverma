@@ -7,7 +7,6 @@ import { useSettings } from '../context';
 import { Seo, PageHero, Img, Empty, ErrorState, Skeleton, Lightbox, SectionHead } from '../components/ui';
 import { ContactForm } from '../components/EnquiryForms';
 import { MapEmbed, OwnerSection } from '../components/Sections';
-import TranslateToggle from '../components/Translate';
 import { STORY_TITLE, STORY_INTRO, STORY_CHAPTERS } from '../components/story';
 import { ABOUT_TAGLINE, ABOUT_LEAD, ABOUT_SECTIONS, ABOUT_PHILOSOPHY, ABOUT_SIGNATURE } from '../components/about';
 import { RichView, hasText } from '../components/RichText';
@@ -28,7 +27,6 @@ export function About() {
       <PageHero eyebrow="About" title={rich || written ? (a.intro || 'About Master Shubham Verma') : 'Master Shubham Verma'} />
       <section className="section">
         <div className="container-x">
-          <TranslateToggle className="mb-8" />
           <div className="grid gap-12 md:grid-cols-12">
             <div className="md:col-span-5"><div className="md:sticky md:top-28"><Img src={photo} alt="Master Shubham Verma at work" ratio="aspect-[4/5]" /></div></div>
             <div className="md:col-span-7">
@@ -90,9 +88,8 @@ export function OurStory() {
       <PageHero eyebrow="Our story" title={rich ? 'Our Story' : STORY_TITLE} />
       <section className="section">
         <div className="container-x max-w-3xl">
-          <TranslateToggle className="mb-8" />
           {rich ? <RichView html={storyHtml} className="text-charcoal/85" /> : (
-            <div lang="hi">
+            <div>
               <p className="text-xl leading-[1.9] text-charcoal/85">{STORY_INTRO}</p>
               {STORY_CHAPTERS.map((c, i) => (
                 <div key={c.title} className="mt-10">

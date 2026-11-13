@@ -1,21 +1,21 @@
-/* Starter "Our story" (Hindi), shown on the Our Story page until a story is written in Admin > About us & owner.
+/* Starter "Our story" (English; visitors can switch the whole site to Hindi with the A/अ button), shown on the Our Story page until a story is written in Admin > About us & owner.
    Based on the owner's own account, the newspaper clippings and the Asia Book of Records listing. */
-export const STORY_TITLE = 'कबाड़ से कला तक: मास्टर शुभम वर्मा की कहानी';
-export const STORY_INTRO = 'मास्टर शुभम वर्मा की कहानी एक आम लड़के के संघर्ष, कबाड़ को कला में बदलने के जुनून और अटूट धैर्य की मिसाल है। वे पटना, बिहार के एक सामान्य परिवार से आते हैं।';
+export const STORY_TITLE = 'From Scrap to Art: The Story of Master Shubham Verma';
+export const STORY_INTRO = 'The story of Master Shubham Verma is one of struggle, a passion for turning scrap into art, and unshakeable patience. He comes from an ordinary family in Patna, Bihar.';
 export const STORY_CHAPTERS = [
-  { title: 'NIFT से शुरुआत और लीक से हटकर सोचने की चाह', body: [
-    'शुभम की कलात्मक यात्रा तब शुरू हुई जब उन्होंने NIFT (नेशनल इंस्टीट्यूट ऑफ़ फ़ैशन टेक्नोलॉजी), पटना में फ़ैशन एंड लाइफ़स्टाइल एक्सेसरी डिज़ाइन की पढ़ाई की। वे हमेशा कुछ ऐसा करना चाहते थे जो आम कलाकारों से बिल्कुल अलग हो। वे रंग और ब्रश से पारंपरिक पेंटिंग नहीं करना चाहते थे।'] },
-  { title: 'इंटरनेट और साइमन बर्जर से मिली प्रेरणा', body: [
-    'इंटरनेट पर खोजते हुए शुभम की नज़र स्विट्ज़रलैंड के कलाकार साइमन बर्जर (Simon Berger) के काम पर पड़ी, जो शीशे पर वार करके पोर्ट्रेट बनाते हैं। भारत में इस कला (शैटर्ड ग्लास आर्ट) के बारे में बहुत कम लोग जानते थे। शुभम ने ठान लिया कि वे इस कठिन और जोखिम भरी कला को सीखेंगे।'] },
-  { title: 'कबाड़ का शीशा और कड़ा अभ्यास', body: [
-    'शुरुआत बहुत चुनौतीपूर्ण थी, क्योंकि इस कला में एक भी ग़लत वार पूरी मेहनत बिगाड़ सकता है। महँगे नए शीशे ख़रीदना बजट से बाहर था, इसलिए उन्होंने कार रिपेयरिंग गैरेज और कबाड़ की दुकानों का रुख़ किया।',
-    'वे वहाँ से फेंके गए, टूटे हुए कार के विंडशील्ड ग्लास (सामने वाले शीशे) घर लाने लगे। घर की छत या एक छोटे कमरे में बैठकर उन्होंने सालों तक शीशे पर दरारों का सटीक अभ्यास किया।'] },
-  { title: 'सफलता और रिकॉर्ड्स का सफ़र', body: [
-    'सालों की मेहनत रंग लाई। ब्रश, सेलो टेप, क्विक फ़िक्स गोंद, ग्लास कटर और एंगल ग्राइंडर की मदद से शुभम ने कार के विंडशील्ड ग्लास पर भगवान गणेश का 29 × 40 इंच का विशाल पोर्ट्रेट तैयार किया, जो इंडिया बुक ऑफ़ रिकॉर्ड्स में दर्ज हुआ।',
-    'इसके बाद एशिया बुक ऑफ़ रिकॉर्ड्स ने उन्हें "ग्रैंड मास्टर" की उपाधि दी। दूरदर्शन और कई समाचार चैनलों ने उनका इंटरव्यू लिया और उन्हें "बिहार का बेटा" कहकर सम्मानित किया।'] },
-  { title: '"वसुधैव कुटुंबकम" प्रोजेक्ट', body: [
-    'आज शुभम सिर्फ़ रिकॉर्ड बनाने तक सीमित नहीं हैं। उन्होंने "वसुधैव कुटुंबकम" नाम से एक प्रोजेक्ट शुरू किया है, जिसके तहत वे पर्यावरण संरक्षण और वेस्ट रीसाइक्लिंग (कबाड़ से जुगाड़) का संदेश देते हैं।',
-    'वे समाज को दिखाना चाहते हैं कि जिसे दुनिया कचरा समझकर फेंक देती है, जैसे टूटा हुआ शीशा, उसे भी सही सोच और मेहनत से एक बेशक़ीमती कलाकृति में बदला जा सकता है।'] },
+  { title: 'Starting at NIFT, and the urge to think differently', body: [
+    'Shubham\'s artistic journey began when he studied Fashion & Lifestyle Accessory Design at NIFT (National Institute of Fashion Technology), Patna. He always wanted to do something completely different from ordinary artists. He did not want to paint in the traditional way with colours and a brush.'] },
+  { title: 'Inspiration from the internet and Simon Berger', body: [
+    'While searching online, Shubham came across the work of the Swiss artist Simon Berger, who creates portraits by striking glass. Very few people in India knew about this art (shattered glass art). Shubham made up his mind to learn this difficult and risky art.'] },
+  { title: 'Scrap glass and hard practice', body: [
+    'The beginning was very challenging, because in this art a single wrong strike can ruin all the effort. Buying expensive new glass was beyond his budget, so he turned to car repair garages and scrap shops.',
+    'He began bringing home discarded, broken car windshield glass. Sitting on the roof of his house or in a small room, he practised making precise cracks on glass for years.'] },
+  { title: 'Success and the journey of records', body: [
+    'Years of hard work paid off. With the help of a brush, cello tape, quick-fix glue, a glass cutter and an angle grinder, Shubham created a huge 29 × 40 inch portrait of Lord Ganesha on car windshield glass, which was recorded in the India Book of Records.',
+    'After this, the Asia Book of Records conferred the title of "Grand Master" on him. Doordarshan and several news channels interviewed him and honoured him as "Bihar ka Beta" (Bihar\'s son).'] },
+  { title: 'The "Vasudhaiva Kutumbakam" project', body: [
+    'Today Shubham is not limited to setting records. He has started a project called "Vasudhaiva Kutumbakam", through which he spreads the message of environmental protection and waste recycling ("kabad se jugaad", making the best of scrap).',
+    'He wants to show society that what the world throws away as garbage, like a broken piece of glass, can also be turned into a priceless artwork with the right thinking and hard work.'] },
 ];
 
 /** The starter story as HTML, so the owner can open it in the editor and change it. */

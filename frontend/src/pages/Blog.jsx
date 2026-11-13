@@ -3,26 +3,24 @@ import { ArrowRight } from 'lucide-react';
 import { useSettings } from '../context';
 import { Seo, PageHero } from '../components/ui';
 import { listOf } from '../components/Brand';
-import TranslateToggle from '../components/Translate';
 
-/** Blog: the full text of every article (Hindi), each next to the clipping it came from. Edited in Admin > Achievements & Press. */
+/** Blog: the full text of every article , each next to the clipping it came from. Edited in Admin > Achievements & Press. */
 export default function Blog() {
   const { settings } = useSettings();
   const items = listOf(settings, 'articles');
   const seo = settings.seo?.pages?.blog || {};
   return (
     <>
-      <Seo title={seo.title || 'ब्लॉग'} description={seo.description || 'अख़बारों और परीक्षा-पुस्तकों में शुभम वर्मा और उनकी शीशे की कला के बारे में लेख।'} path="/blog" />
-      <PageHero eyebrow="ब्लॉग" title="खबरों में शुभम वर्मा" text="अख़बारों और प्रतियोगी परीक्षा की पुस्तकों में शुभम वर्मा और उनकी टूटे शीशे की कला का ज़िक्र।" />
-      <div lang="hi" className="bg-canvas">
-        <div className="container-x pt-6"><TranslateToggle /></div>
+      <Seo title={seo.title || 'Blog'} description={seo.description || 'Articles and exam books that mention Shubham Verma and his shattered glass art.'} path="/blog" />
+      <PageHero eyebrow="Blog" title="Shubham Verma in the news" text="Newspapers and competitive-exam books that mention Shubham Verma and his broken-glass art." />
+      <div className="bg-canvas">
         <div className="container-x space-y-16 py-10 md:py-14">
           {items.map((a, n) => (
             <article key={`${a.title}${n}`} id={`article-${n + 1}`} className="scroll-mt-32 grid gap-8 border-b border-choc/15 pb-16 last:border-0 md:grid-cols-[minmax(0,320px)_1fr] md:gap-12">
               {a.image && (
-                <a href={a.image} target="_blank" rel="noopener noreferrer" className="block self-start border border-choc/15 bg-white/50" aria-label={`${a.title} — अख़बार की कतरन खोलें`}>
+                <a href={a.image} target="_blank" rel="noopener noreferrer" className="block self-start border border-choc/15 bg-white/50" aria-label={`${a.title} — open the newspaper clipping`}>
                   <img src={a.image} alt={a.title} loading="lazy" className="w-full" />
-                  <span className="block px-3 py-2 text-xs text-choc/60">कतरन बड़ी करने के लिए छुएँ</span>
+                  <span className="block px-3 py-2 text-xs text-choc/60">Tap to enlarge the clipping</span>
                 </a>
               )}
               <div>
@@ -34,7 +32,7 @@ export default function Blog() {
               </div>
             </article>
           ))}
-          <p className="text-center"><Link to="/contact" className="btn-gold">शुभम वर्मा से संपर्क करें <ArrowRight size={14} /></Link></p>
+          <p className="text-center"><Link to="/contact" className="btn-gold">Contact Shubham Verma <ArrowRight size={14} /></Link></p>
         </div>
       </div>
     </>
