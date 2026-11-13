@@ -7,6 +7,7 @@ import { Seo, ProductCard, Img, Skeleton, ErrorState } from '../components/ui';
 import { Heading, StickyShowcase } from '../components/Editorial';
 import { Process, MapEmbed } from '../components/Sections';
 import { BrandHero, ServicesTrio, Journey, Achievements, Works, Moments, Press, Articles, GalleryMosaic, listOf } from '../components/Brand';
+import { SEO_TITLE, SEO_DESCRIPTION } from '../components/seoData';
 import { Videos } from '../components/Media';
 import { ContactForm } from '../components/EnquiryForms';
 import { FaqList } from './Misc';
@@ -77,7 +78,7 @@ export default function Home() {
 
   return (
     <div className="page-in">
-      <Seo title={seo.title} description={seo.description || 'Shattered glass art, interiors & decor, handlooms and handicrafts.'} image={seo.ogImage} path="/" />
+      <Seo raw person title={seo.title || SEO_TITLE} description={seo.description || SEO_DESCRIPTION} image={seo.ogImage} path="/" />
       <BrandHero owner={settings.owner} brand={settings.brandName} achievements={listOf(settings, 'achievements')} slides={d?.slides || []} loading={home.loading} />
       {home.error && <ErrorState error={home.error} onRetry={home.reload} />}
 

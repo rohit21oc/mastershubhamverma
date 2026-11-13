@@ -23,7 +23,7 @@ export function About() {
   const photo = a.image || '/brand/working.webp';
   return (
     <>
-      <Seo title={seo.title || 'About Master Shubham Verma'} description={seo.description || a.intro || ABOUT_LEAD[0]} image={photo} path="/about" />
+      <Seo person title={seo.title || 'About Master Shubham Verma, Shattered Glass Artist from Patna'} description={seo.description || a.intro || ABOUT_LEAD[0]} image={photo} path="/about" />
       <PageHero eyebrow="About" title={rich || written ? (a.intro || 'About Master Shubham Verma') : 'Master Shubham Verma'} />
       <section className="section">
         <div className="container-x">

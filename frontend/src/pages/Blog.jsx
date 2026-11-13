@@ -11,7 +11,7 @@ export default function Blog() {
   const seo = settings.seo?.pages?.blog || {};
   return (
     <>
-      <Seo title={seo.title || 'Blog'} description={seo.description || 'Articles and exam books that mention Shubham Verma and his shattered glass art.'} path="/blog" />
+      <Seo title={seo.title || 'Shubham Verma in the News'} description={seo.description || 'Articles and exam books that mention Shubham Verma and his shattered glass art.'} path="/blog" />
       <PageHero eyebrow="Blog" title="Shubham Verma in the news" text="Newspapers and competitive-exam books that mention Shubham Verma and his broken-glass art." />
       <div className="bg-canvas">
         <div className="container-x space-y-16 py-10 md:py-14">
