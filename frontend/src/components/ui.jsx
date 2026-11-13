@@ -4,13 +4,14 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronLeft, ChevronRight, ImageOff } from 'lucide-react';
 import { cx, money, AVAIL } from '../utils';
 import { useSettings } from '../context';
+import { personGraph } from './seoData';
 
 /* ---------- SEO (sets title/meta without extra deps) ---------- */
-export function Seo({ title, description, image, path }) {
+export function Seo({ title, description, image, path, raw, person }) {
   const { settings } = useSettings();
   const brand = settings.brandName || 'MasterShubhamVerma';
   useEffect(() => {
-    const full = title ? `${title} | ${brand}` : brand;
+    const full = raw && title ? title : title ? `${title} | ${brand}` : brand;
     document.title = full;
     const set = (sel, attr, key, val) => {
       if (!val) return;
@@ -21,7 +22,9 @@ export function Seo({ title, description, image, path }) {
     set('meta[name="description"]', 'name', 'description', description);
     set('meta[property="og:title"]', 'property', 'og:title', full);
     set('meta[property="og:description"]', 'property', 'og:description', description);
-    set('meta[property="og:image"]', 'property', 'og:image', image);
+    const site = (settings.seo?.canonicalBase || import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/$/, '');
+    const pic = image || '/brand/portrait.webp';
+    set('meta[property="og:image"]', 'property', 'og:image', /^https?:/.test(pic) ? pic : site + pic);
     set('meta[name="twitter:card"]', 'name', 'twitter:card', image ? 'summary_large_image' : 'summary');
     set('meta[name="twitter:title"]', 'name', 'twitter:title', full);
     set('meta[name="twitter:description"]', 'name', 'twitter:description', description);
@@ -36,7 +39,14 @@ export function Seo({ title, description, image, path }) {
       link.href = url;
       set('meta[property="og:url"]', 'property', 'og:url', url);
     }
-  }, [title, description, image, path, brand, settings.seo?.canonicalBase]);
+    // Person data for "Shubham Verma" searches (home and About pages only)
+    if (person) {
+      let ld = document.getElementById('ld-person');
+      if (!ld) { ld = document.createElement('script'); ld.id = 'ld-person'; ld.type = 'application/ld+json'; document.head.appendChild(ld); }
+      const sameAs = Object.values(settings.social || {}).filter((u) => /^https?:\/\//.test(u || ''));
+      ld.textContent = JSON.stringify(personGraph(site, { image: image || '/brand/portrait.webp', sameAs })).replace(/</g, '\\u003c');
+    }
+  }, [title, description, image, path, brand, raw, person, settings.seo?.canonicalBase, settings.social]);
   return null;
 }
 
