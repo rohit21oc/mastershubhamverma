@@ -148,7 +148,7 @@ function HeroPhotos({ photos, alt }) {
 }
 
 function Crown() {
-  return <img src="/brand/crown.webp" alt="" width="640" height="569" decoding="async" className="mx-auto h-14 w-auto md:h-20" />;
+  return <img src="/brand/crown-ruby.webp" alt="" width="640" height="406" decoding="async" className="mx-auto h-12 w-auto md:h-[4.5rem]" />;
 }
 
 export function BrandHero({ owner, brand, achievements, slides = [], loading = false }) {
