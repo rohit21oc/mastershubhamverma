@@ -368,14 +368,14 @@ export function Press({ items, heading, news = [] }) {
   );
 }
 
-/** Home: latest Hindi articles with a link to the full blog page. */
+/** Home: latest articles with a link to the full blog page. */
 export function Articles({ items, heading }) {
   const list = items.slice(0, 3);
   return (
-    <section id="articles" className="section bg-canvas" lang="hi">
+    <section id="articles" className="section bg-canvas">
       <div className="container-x">
-        <Heading label="ब्लॉग" title={heading?.title || 'खबरों में शुभम वर्मा'} script={heading?.script || 'अख़बारों से'} text={heading?.text ?? 'अख़बारों और परीक्षा-पुस्तकों में शुभम वर्मा और उनकी कला का ज़िक्र।'}
-          action={<Link to="/blog" className="btn-outline">सभी लेख पढ़ें <ArrowRight size={14} /></Link>} />
+        <Heading label="Blog" title={heading?.title || 'Shubham Verma in the news'} script={heading?.script || 'from the papers'} text={heading?.text ?? 'Newspapers and exam books that mention Shubham Verma and his art.'}
+          action={<Link to="/blog" className="btn-outline">Read all articles <ArrowRight size={14} /></Link>} />
         <div className="grid gap-6 md:grid-cols-3">
           {list.map((a, n) => (
             <Link key={`${a.title}${n}`} to={`/blog#article-${n + 1}`} style={{ '--i': n }} className="stagger group flex flex-col border border-choc/15 bg-white/50 transition-colors hover:border-gold">
@@ -384,7 +384,7 @@ export function Articles({ items, heading }) {
                 {a.org && <span className="text-xs font-extrabold text-terra">{a.org}</span>}
                 <span className="font-serif text-xl leading-snug text-choc">{a.title}</span>
                 <span className="text-sm leading-relaxed text-choc/75">{trim((a.detail || '').split('\n')[0], 120)}</span>
-                <span className="mt-auto inline-flex min-h-[44px] items-center gap-1 pt-2 text-sm font-semibold text-choc">पूरा लेख पढ़ें <ArrowRight size={14} /></span>
+                <span className="mt-auto inline-flex min-h-[44px] items-center gap-1 pt-2 text-sm font-semibold text-choc">Read the full article <ArrowRight size={14} /></span>
               </span>
             </Link>
           ))}

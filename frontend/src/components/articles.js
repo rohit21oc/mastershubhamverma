@@ -1,57 +1,57 @@
-/* Starter Hindi articles, written from the newspaper clippings and the exam page the owner shared.
-   Editable in Admin > Achievements & Press > Articles (paragraphs are separated by a blank line). */
+/* Starter articles (English), written from the newspaper clippings and the exam page the owner shared (the original Hindi reports are in the photos).
+   Visitors can switch the site to Hindi with the A/अ button. Editable in Admin > Achievements & Press > Articles (paragraphs are separated by a blank line). */
 export const DEFAULT_ARTICLES = [
   {
-    image: '/brand/news-jagran.webp', org: 'जागरण', date: '',
-    title: 'बेकार पड़े शीशे को शुभम वर्मा दे रहे आकार',
-    detail: `दुनिया में कोई भी चीज़ बेकार नहीं होती। एक कलाकार की नज़रों में बेकार चीज़ों का भी महत्व होता है। कलाकार उन बेकार चीज़ों पर हाथ चलाकर बेहतर कलाकृतियों का निर्माण करते हैं और उनकी उपयोगिता बताते हैं। कुछ इसी प्रकार की कहानी पटना सिटी मोगलपुरा के रहने वाले शुभम वर्मा की है।
+    image: '/brand/news-jagran.webp', org: 'Jagran', date: '',
+    title: 'Shubham Verma gives shape to waste glass',
+    detail: `Nothing in the world is useless. In an artist's eyes even discarded things have value. Artists work on such things to create fine artworks and show how useful they can be. Something like this is the story of Shubham Verma of Mogalpura, Patna City.
 
-जिस टूटे हुए शीशे को हम सभी अशुभ मानकर घर से बाहर फेंक देते हैं, उन शीशों को तराशकर शुभम बेहतर कलाकृति बनाने में लगे हैं। उद्योग विभाग के अंतर्गत उपेंद्र महारथी शिल्प अनुसंधान संस्थान की ओर से आयोजित राज्य पुरस्कार प्रतियोगिता में भाग लेने वाले शुभम ने टूटे शीशे पर भगवान बुद्ध व नालंदा विश्वविद्यालय की कलाकृतियाँ बनाई हैं।
+The broken glass that all of us consider inauspicious and throw out of the house, Shubham carves into fine artworks. Taking part in the State Award competition organised by the Upendra Maharathi Shilp Anusandhan Sansthan under the Industries Department, Shubham made artworks of Lord Buddha and Nalanda University on broken glass.
 
-स्वीडन के कलाकार से मिली प्रेरणा: 2018 में पटना निफ्ट से फैशन एवं लाइफ स्टाइल एक्सेसरीज़ विषय में स्नातक कर चुके शुभम की मानें तो शीशे पर कलाकृति उकेरने का विचार स्वीडन के कलाकार सिमोन बर्जर से आया है। कलाकृति बनाने के लिए कार के टूटे हुए बेकार शीशे का उपयोग किया गया है। कार में लगने वाले शीशे लेमिनेटेड होते हैं, जिन पर आकृति बनाने के दौरान शीशे चटकते हैं पर टूटते नहीं हैं।
+Inspired by an artist from abroad: A graduate in Fashion and Lifestyle Accessories from NIFT Patna in 2018, Shubham says the idea of carving artworks on glass came from the artist Simon Berger. Broken, useless car glass was used to make the artwork. Car glass is laminated, so while a figure is being made on it the glass cracks but does not break.
 
-लेमिनेटेड ग्लास पर कलाकृति बनाना बारीकी का काम होता है। शीशे पर तैयार आकृति दूर से देखने पर साफ़ दिखाई पड़ती है। कुछ समय पहले पूर्व मुख्य सचिव अंजनी कुमार सिंह को शीशे पर तैयार कलाकृति भेंट की गई थी।
+Making an artwork on laminated glass is delicate work. The figure made on the glass is clearly visible from a distance. Some time ago an artwork made on glass was presented to former Chief Secretary Anjani Kumar Singh.
 
-(संपादकीय नोट: सिमोन बर्जर स्विट्ज़रलैंड के कलाकार हैं; अख़बार में स्वीडन छपा था।)` },
+(Editorial note: Simon Berger is a Swiss artist; the newspaper printed Sweden.)` },
   {
-    image: '/brand/news-ibr.webp', org: 'समाचार', date: '',
-    title: 'इंडिया बुक ऑफ रिकॉर्ड में कलाकृति',
-    detail: `पटना के शुभम वर्मा की टूटे शीशे से बनाई गई कलाकृति इंडिया बुक ऑफ रिकॉर्ड में दर्ज की गई है। शुभम ने निफ्ट पटना से फ़ैशन एंड लाइफ़ स्टाइल एक्सेसरीज़ में स्नातक की पढ़ाई की है।
+    image: '/brand/news-ibr.webp', org: 'News report', date: '',
+    title: 'Artwork recorded in the India Book of Records',
+    detail: `The artwork made from broken glass by Shubham Verma of Patna has been recorded in the India Book of Records. Shubham graduated in Fashion and Lifestyle Accessories from NIFT Patna.
 
-शुभम शैटर ग्लास आर्ट बनाते हैं। वह कबाड़ी से कार के टूटे हुए शीशे इकट्ठा करते हैं। उन्होंने कई नामचीन हस्तियों के लिए टूटे हुए शीशे पर कृतियाँ बनाकर दी हैं।
+Shubham makes shattered glass art. He collects broken car glass from scrap dealers. He has made works on broken glass for several well-known personalities.
 
-हाल में ही बिहार कला पुरस्कार के लिए भी उन्होंने टूटे हुए शीशे पर भगवान बुद्ध की कलाकृति बनाई है। शुभम वर्मा उपेंद्र महारथी संस्थान के लिए काम करते रहे हैं। दो बार गणतंत्र दिवस पर झांकी भी तैयार की है, जिसे पहला पुरस्कार मिल चुका है।` },
+Recently, for the Bihar Kala Puraskar (Bihar art award) too, he made an artwork of Lord Buddha on broken glass. Shubham Verma has been working for the Upendra Maharathi Institute. He has also prepared a Republic Day tableau twice, which has won the first prize.` },
   {
-    image: '/brand/news-youth-day.webp', org: 'राष्ट्रीय युवा दिवस विशेष', date: '',
-    title: 'इंटीरियर डिज़ाइनिंग में नाम कमा रहे शुभम वर्मा',
-    detail: `पटना के रहने वाले शुभम वर्मा इंटीरियर डिज़ाइनिंग में नाम कमा रहे हैं। निफ्ट पटना से एक्सेसरीज़ डिज़ाइनिंग में स्नातक के बाद शुभम को झारखंड के झारक्राफ्ट में काम करने का मौका मिला। इसके बाद उन्होंने उपेंद्र महारथी में काम किया।
+    image: '/brand/news-youth-day.webp', org: 'National Youth Day special', date: '',
+    title: 'Shubham Verma is making a name in interior designing',
+    detail: `Shubham Verma of Patna is making a name in interior designing. After graduating in accessories designing from NIFT Patna, Shubham got the chance to work at Jharcraft in Jharkhand. After that he worked at Upendra Maharathi.
 
-इस दौरान साल 2018 में 26 जनवरी को उद्योग विभाग की झांकी के लिए डिज़ाइन किया। शुभम द्वारा डिज़ाइन की गई झांकी को बिहार सरकार से पहला पुरस्कार मिल चुका था।
+During this time, in 2018, he designed the Industries Department's tableau for 26 January. The tableau designed by Shubham had received the first prize from the Government of Bihar.
 
-इसके बाद शुभम ने नौकरी करने के बजाय अपने स्टार्टअप की शुरुआत की है।` },
+After this, instead of taking a job, Shubham started his own start-up.` },
   {
-    image: '/brand/news-mohenjodaro.webp', org: 'कार्यालय संवाददाता, पटना', date: '',
-    title: 'मोहनजोदड़ो की कला को डिज़ाइन में उतारा',
-    detail: `पटना के शुभम वर्मा द्वारा मोहनजोदड़ो की धोकरा कला में बनी घड़ी, लाइट स्टैंड, जेवर, लाइट फ्रेम, बाँस से बने किचन वेयर कलेक्शन, केले के रेशे से बना घर सजाने का सामान और पत्तों से डिज़ाइन किए गए होम डेकोर। यानी हर कला में संस्कृति और प्रकृति की छाप।
+    image: '/brand/news-mohenjodaro.webp', org: 'Office correspondent, Patna', date: '',
+    title: 'Mohenjo-daro art brought into design',
+    detail: `Shubham Verma of Patna made a clock in Mohenjo-daro's Dhokra art, a light stand, jewellery, a light frame, a kitchenware collection made of bamboo, home furnishings made from banana fibre and home decor designed with leaves. In other words, the mark of culture and nature in every craft.
 
-इन अनूठी चीज़ों और रंगों के अद्भुत नज़ारे निफ्ट पटना के ग्रेजुएशन सेरेमनी में लगी प्रदर्शनी में देखने को मिले। फ़ैशन एंड लाइफ़स्टाइल एक्सेसरीज़, टेक्सटाइल डिज़ाइन और फ़ैशन कम्युनिकेशन विभाग के फ़ाइनल ईयर के छात्र-छात्राओं द्वारा बनाए गए प्रोजेक्ट दुनिया को नई डिज़ाइन टेक्नोलॉजी से रूबरू कराने को तैयार हैं।
+These unique items and the wonderful play of colours were seen at the exhibition held at the graduation ceremony of NIFT Patna. The projects made by final-year students of the Fashion and Lifestyle Accessories, Textile Design and Fashion Communication departments are ready to introduce the world to new design technology.
 
-इस मौके पर निफ्ट के निदेशक ने 168 छात्र-छात्राओं को ग्रेजुएशन सर्टिफ़िकेट दिया। श्रम संसाधन विभाग के प्रधान सचिव दीपक कुमार सिंह भी कार्यक्रम में पहुँचे।` },
+On this occasion the director of NIFT gave graduation certificates to 168 students. Deepak Kumar Singh, Principal Secretary of the Labour Resources Department, also attended the programme.` },
   {
-    image: '/brand/news-exam-question.webp', org: 'बिहार करेंट अफेयर्स', date: '',
-    title: 'प्रतियोगी परीक्षा के करेंट अफेयर्स में भी पूछा गया शुभम वर्मा पर सवाल',
-    detail: `प्रतियोगी परीक्षाओं की तैयारी के लिए बनी "बिहार : वस्तुनिष्ठ करेंट अफेयर्स" की पुस्तक में शुभम वर्मा की उपलब्धि पर सवाल दिया गया है।
+    image: '/brand/news-exam-question.webp', org: 'Bihar Current Affairs', date: '',
+    title: 'A question on Shubham Verma was also asked in competitive-exam current affairs',
+    detail: `In the book "Bihar: Objective Current Affairs", made for competitive exam preparation, a question is given on Shubham Verma's achievement.
 
-प्रश्न 16: हाल ही में बिहार के किस कलाकार को सेंटर ग्लास आर्ट बनाने के लिए इंडिया बुक ऑफ रिकॉर्ड में नाम दर्ज किया गया है?
-(A) शुभम वर्मा  (B) रोनित रॉय  (C) मुकेश सिंह  (D) राजीव वर्मा
+Question 16: Which artist of Bihar has recently been recorded in the India Book of Records for making shattered glass art?
+(A) Shubham Verma  (B) Ronit Roy  (C) Mukesh Singh  (D) Rajiv Verma
 
-सही उत्तर: (A) शुभम वर्मा। यानी टूटे शीशे पर बनी कलाकृति से बिहार के इस कलाकार का नाम राज्य के करेंट अफेयर्स तक पहुँचा।` },
+Correct answer: (A) Shubham Verma. In other words, through the artwork made on broken glass, this Bihar artist's name has reached the state's current affairs.` },
   {
     image: '/brand/work-ganesha.webp', org: 'MasterShubhamVerma', date: '',
-    title: 'टूटे शीशे से रिकॉर्ड तक: शुभम वर्मा का सफ़र',
-    detail: `शुभम वर्मा का जन्म 21 मार्च 1995 को बिहार के पश्चिमी सिंहभूम में हुआ। उन्होंने निफ्ट पटना से फ़ैशन एंड लाइफ़स्टाइल एक्सेसरी डिज़ाइन में स्नातक किया।
+    title: 'From broken glass to records: the journey of Shubham Verma',
+    detail: `Shubham Verma was born on 21 March 1995 in West Singhbhum, Bihar. He graduated in Fashion and Lifestyle Accessory Design from NIFT Patna.
 
-कोरोना काल में उन्होंने नौकरी छोड़कर अपने शौक़ को चुना। स्विट्ज़रलैंड के कलाकार सिमोन बर्जर से प्रेरित होकर उन्होंने कबाड़ से कार के टूटे विंडशील्ड ग्लास इकट्ठा किए और उन पर अभ्यास शुरू किया।
+During the Corona period he left his job and chose his passion. Inspired by the Swiss artist Simon Berger, he collected broken car windshield glass from scrap dealers and began to practise on it.
 
-उनकी तीसरी कलाकृति उनका पहला राष्ट्रीय रिकॉर्ड बनी, जिसे इंडिया बुक ऑफ रिकॉर्ड्स ने प्रमाणित किया। भगवान गणेश का यह बड़ा चित्र कार के टूटे विंडशील्ड ग्लास के टुकड़ों से बना है और एशिया बुक ऑफ रिकॉर्ड्स की वेबसाइट पर ग्रैंड मास्टर के रूप में दर्ज है।` },
+His third artwork became his first national record, certified by the India Book of Records. This large picture of Lord Ganesha is made from pieces of broken car windshield glass and is listed on the Asia Book of Records website as Grand Master.` },
 ];

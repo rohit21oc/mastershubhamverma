@@ -8,6 +8,7 @@ import { waLink, cx } from '../utils';
 import { InfoBar, MapEmbed } from '../components/Sections';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { Spinner } from '../components/ui';
+import TranslateToggle from '../components/Translate';
 
 const FALLBACK_NAV = [
   { label: 'Home', path: '/', visible: true },
@@ -123,6 +124,7 @@ export default function PublicLayout() {
             ) : <NavLink key={n.path} to={n.path} end={n.path === '/'} className={linkCls}>{n.label}</NavLink>)}
           </nav>
           <Link to="/contact" className="btn-gold hidden shrink-0 whitespace-nowrap !min-h-[44px] !px-5 2xl:inline-flex">Enquire now</Link>
+          <TranslateToggle className="ml-auto xl:ml-0" />
           <button className="grid h-11 w-11 shrink-0 place-items-center text-canvas xl:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></button>
         </div>
       </header>
