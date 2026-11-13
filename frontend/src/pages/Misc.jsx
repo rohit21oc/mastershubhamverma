@@ -17,8 +17,8 @@ export function About() {
   const { settings } = useSettings();
   const a = settings.about || {};
   const seo = settings.seo?.pages?.about || {};
-  const rich = hasText(a.storyHtml);               // text formatted in the admin editor comes first
-  const written = !rich && !!(a.description || a.story);   // the owner's own plain text from Admin replaces the starter text
+  const rich = hasText(a.aboutHtml);               // About text formatted in the admin editor comes first (the older storyHtml now belongs to Our Story)
+  const written = false;   // the old plain-text fields (description/story/vision/mission) no longer override the About text
   const blocks = [['Our story', a.story], ['Vision', a.vision], ['Mission', a.mission]].filter(([, t]) => t);
   const starter = !rich && !written;
   const photo = a.image || '/brand/working.webp';
@@ -32,7 +32,7 @@ export function About() {
           <div className="grid gap-12 md:grid-cols-12">
             <div className="md:col-span-5"><div className="md:sticky md:top-28"><Img src={photo} alt="Master Shubham Verma at work" ratio="aspect-[4/5]" /></div></div>
             <div className="md:col-span-7">
-              {rich ? <RichView html={a.storyHtml} className="text-charcoal/85" /> : written ? (
+              {rich ? <RichView html={a.aboutHtml} className="text-charcoal/85" /> : written ? (
                 <div>
                   {a.description && <p className="whitespace-pre-line text-lg text-charcoal/80">{a.description}</p>}
                   {blocks.map(([t, v]) => <div key={t} className="mt-10"><h2 className="text-2xl">{t}</h2><p className="mt-3 whitespace-pre-line text-charcoal/80">{v}</p></div>)}
@@ -81,7 +81,8 @@ export function OurStory() {
   const { settings } = useSettings();
   const a = settings.about || {};
   const seo = settings.seo?.pages?.['our-story'] || {};
-  const rich = hasText(a.ourStoryHtml);
+  const storyHtml = hasText(a.ourStoryHtml) ? a.ourStoryHtml : hasText(a.storyHtml) ? a.storyHtml : '';  // text saved before the split lives on in Our Story
+  const rich = !!storyHtml;
   const photo = a.image || '/brand/working.webp';
   return (
     <>
@@ -90,7 +91,7 @@ export function OurStory() {
       <section className="section">
         <div className="container-x max-w-3xl">
           <TranslateToggle className="mb-8" />
-          {rich ? <RichView html={a.ourStoryHtml} className="text-charcoal/85" /> : (
+          {rich ? <RichView html={storyHtml} className="text-charcoal/85" /> : (
             <div lang="hi">
               <p className="text-xl leading-[1.9] text-charcoal/85">{STORY_INTRO}</p>
               {STORY_CHAPTERS.map((c, i) => (

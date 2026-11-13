@@ -116,13 +116,13 @@ export function AboutAdmin() {
       <Check label="Show About section on the homepage" checked={d.doc?.about?.visible !== false} onChange={(v) => d.set('about.visible', v)} />
       <T d={d} p="about.intro" label="Brand introduction (headline)" />
       <FormRow label="About page text" hint="Write and format it like a document: select text, then use the toolbar (bold, headings, colour, lists, alignment, links). The starter story is loaded here for you to change. Press Save at the bottom when done.">
-        {d.doc && <RichEditor initial={d.doc.about?.storyHtml || aboutToHtml()} onChange={(h) => d.set('about.storyHtml', h)} />}
+        {d.doc && <RichEditor initial={d.doc.about?.aboutHtml || aboutToHtml()} onChange={(h) => d.set('about.aboutHtml', h)} />}
       </FormRow>
       <FormRow label="Our Story page text (Hindi)" hint="Shown on the Our Story page. The starter Hindi story is loaded here for you to change. Press Save at the bottom when done.">
-        {d.doc && <RichEditor initial={d.doc.about?.ourStoryHtml || storyToHtml()} onChange={(h) => d.set('about.ourStoryHtml', h)} />}
+        {d.doc && <RichEditor initial={d.doc.about?.ourStoryHtml || d.doc.about?.storyHtml || storyToHtml()} onChange={(h) => d.set('about.ourStoryHtml', h)} />}
       </FormRow>
       <details className="rounded-lg border border-stone-200 p-4">
-        <summary className="cursor-pointer text-sm font-medium text-stone-700">Older plain-text fields (used only if the editor above is empty)</summary>
+        <summary className="cursor-pointer text-sm font-medium text-stone-700">Older plain-text fields (no longer shown on the About page; kept for reference)</summary>
         <div className="mt-4 space-y-4">
           <T d={d} p="about.description" label="About description" rows={6} />
           <T d={d} p="about.story" label="Brand story" rows={6} />
