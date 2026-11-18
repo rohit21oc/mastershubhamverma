@@ -300,7 +300,7 @@ export const settingsSchema = z.object({
     address: str.optional(), mapsUrl: str.optional(), mapsEmbedUrl: str.optional(), openingHours: str.optional(),
   }).optional(),
   social: z.object({ instagram: str.optional(), facebook: str.optional(), youtube: str.optional(), pinterest: str.optional() }).optional(),
-  owner: z.object({ name: str.max(120).optional(), role: str.max(120).optional(), bio: str.max(4000).optional(), quote: str.max(300).optional(), photo: str.optional(), visible: z.boolean().optional(),
+  owner: z.object({ name: str.max(120).optional(), role: str.max(120).optional(), bio: str.max(4000).optional(), quote: str.max(300).optional(), heroQuote: str.max(300).optional(), heroText: str.max(1200).optional(), photo: str.optional(), visible: z.boolean().optional(),
     recognition: z.object({ title: str.max(160).optional(), detail: str.max(600).optional(), date: str.max(60).optional(), linkText: str.max(80).optional(), link: z.union([z.literal(''), z.string().max(500).regex(/^https?:\/\//i, 'Link must start with http:// or https://')]).optional() }).optional() }).optional(),
   nav: z.array(z.object({ label: str, path: str, visible: z.boolean() })).optional(),
   policies: z.object({ privacy: z.string().max(40000).optional(), cookies: z.string().max(40000).optional() }).optional(),

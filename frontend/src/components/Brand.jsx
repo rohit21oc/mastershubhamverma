@@ -10,8 +10,8 @@ import { Lightbox } from './ui';
 
 export const HERO_DEFAULT = {
   role: 'Shattered Glass Artist & Designer',
-  quote: 'Every broken piece can become something beautiful.',
-  bio: 'Shubham Verma, known as Master Shubham Verma, was born on 21 March 1995 in Paschim Singhbhum, Bihar. A graduate of NIFT Patna in Fashion & Lifestyle Accessory Design, he followed his passion for shattered glass art during the Corona pandemic. Working with waste car windshield glass, he went on to create artworks recognised by the India Book of Records and the Asia Book of Records.',
+  quote: 'Even broken pieces can create something beautiful.',
+  bio: 'Master Shubham Verma is an architectural designer, artist and NIFT graduate from Patna, Bihar, and a Grand Master of the Asia Book of Records. His portrait of Lord Ganesha on a car windshield, made from shattered glass, was recognised by the India Book of Records and the Asia Book of Records. For him, creativity means making something meaningful, with care for nature, for every living being and for the roots he comes from.',
 };
 
 import { DEFAULT_ARTICLES } from './articles';
@@ -181,8 +181,8 @@ export function BrandHero({ owner, brand, achievements, slides = [], loading = f
 
           <div className="md:col-span-7">
             <p style={{ '--d': 3 }} className="eyebrow on-dark load-up mb-4">{o.role || HERO_DEFAULT.role}</p>
-            <p style={{ '--d': 4 }} className="script load-up text-2xl text-antique sm:text-3xl md:text-4xl">{o.quote || HERO_DEFAULT.quote}</p>
-            <p style={{ '--d': 5 }} className="load-up mt-7 max-w-xl whitespace-pre-line text-canvas/85">{trim(o.bio || HERO_DEFAULT.bio, 620)}</p>
+            <p style={{ '--d': 4 }} className="script load-up text-2xl text-antique sm:text-3xl md:text-4xl">{o.heroQuote || HERO_DEFAULT.quote}</p>
+            <p style={{ '--d': 5 }} className="load-up mt-7 max-w-xl whitespace-pre-line text-canvas/85">{trim(o.heroText || HERO_DEFAULT.bio, 620)}</p>
             {orgs.length > 0 && (
               <ul style={{ '--d': 6 }} className="load-up mt-7 flex flex-wrap gap-2" aria-label="Recognition">
                 {orgs.map((x) => (
