@@ -150,3 +150,6 @@ body { top: 0 !important; }
 
 /* Marcellus has one weight: allow the browser to embolden the hero name (the global rule turns synthesis off elsewhere) */
 .site .hero-bold { font-weight: 700; font-synthesis: weight; }
+/* Home hero name only: heavy Roman capitals in the crown's own gold (sampled from crown-ruby.webp) */
+.site .hero-title { font-family: 'Cinzel', 'Marcellus', 'Noto Serif Devanagari', Georgia, serif !important; font-weight: 900; font-synthesis: weight; }
+.site .crown-gold { background: linear-gradient(180deg, #ffe36c 0%, #fad12b 30%, #e7a616 60%, #c17d0c 82%, #f0b81f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 5px rgba(0,0,0,.45)); }
