@@ -257,7 +257,7 @@ export const SiteSettings = model(
         openingHours: String,
       },
       social: { instagram: String, facebook: String, youtube: String, pinterest: String },
-      owner: { name: String, role: String, bio: String, quote: String, photo: String, visible: { type: Boolean, default: true },
+      owner: { name: String, role: String, bio: String, quote: String, heroQuote: String, heroText: String, photo: String, visible: { type: Boolean, default: true },
         recognition: { title: String, detail: String, date: String, linkText: String, link: String } },
       nav: [{ label: String, path: String, visible: { type: Boolean, default: true }, _id: false }],
       footer: { description: String, copyright: String },

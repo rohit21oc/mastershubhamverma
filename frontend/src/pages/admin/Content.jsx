@@ -98,6 +98,8 @@ export function AboutAdmin() {
         <T d={d} p="owner.name" label="Name" hint="Leave empty to use the brand name." />
         <T d={d} p="owner.role" label="Role" hint="e.g. Founder & Artist" />
       </div>
+      <T d={d} p="owner.heroQuote" label="Home page: line beside the photo" hint="Leave empty to use the built-in line." />
+      <T d={d} p="owner.heroText" label="Home page: short text beside the photo" rows={4} hint="Leave empty to use the built-in short text (about 60 words)." />
       <T d={d} p="owner.quote" label="Favourite line (short quote)" />
       <T d={d} p="owner.bio" label="About the owner" rows={5} />
       <h3 className="pt-2 font-serif text-base">Recognition / award (optional)</h3>
