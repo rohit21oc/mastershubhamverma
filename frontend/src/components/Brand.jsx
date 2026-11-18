@@ -169,11 +169,11 @@ export function BrandHero({ owner, brand, achievements, slides = [], loading = f
               <span aria-hidden="true" className="crown-gold hero-title block pl-[0.25em] text-[clamp(2.1rem,8.5vw,4.4rem)] leading-none tracking-[0.25em]">Master</span>
               <span aria-hidden="true" className="crown-gold hero-title mt-2 block break-words text-[clamp(1.55rem,7.2vw,4.1rem)] leading-[1.05] tracking-[0.06em]">Shubham Verma</span>
             </h1>
-            <p className="gold-metal mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-extrabold uppercase tracking-[0.2em] md:text-xs">
+            <p className="gold-metal hero-bold mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm uppercase tracking-[0.16em] sm:text-base md:text-xl md:tracking-[0.2em]">
               <span>India’s First Shattered Glass Artist</span><span aria-hidden="true" className="hidden sm:inline">·</span><span>Grand Master</span>
             </p>
           </div>
-          <p style={{ '--d': 2 }} className="eyebrow on-dark load-up mt-4">Art · Interiors · Handlooms</p>
+          <p style={{ '--d': 2 }} className="eyebrow hero-bold on-dark load-up mt-4 !text-sm sm:!text-base md:!text-lg">Art · Interiors · Handlooms</p>
         </div>
 
         <div className="mt-8 grid items-center gap-10 md:mt-10 md:grid-cols-12 md:gap-14">
