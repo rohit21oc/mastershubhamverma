@@ -163,14 +163,14 @@ export function BrandHero({ owner, brand, achievements, slides = [], loading = f
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-antique to-transparent" />
       <div className="container-x pb-14 pt-5 md:pb-20 md:pt-7">
         <div className="text-center">
-          <div style={{ '--d': 1 }} className="load-up mx-auto max-w-2xl">
+          <div style={{ '--d': 1 }} className="load-up mx-auto max-w-4xl">
             <Crown />
             <h1 aria-label="Master Shubham Verma" className="mt-2 font-display uppercase">
-              <span aria-hidden="true" className="gold-metal hero-bold block pl-[0.3em] text-[clamp(1.6rem,6vw,3rem)] leading-none tracking-[0.3em]">Master</span>
-              <span aria-hidden="true" className="gold-metal hero-bold mt-1.5 block break-words text-[clamp(1.5rem,5.6vw,3rem)] leading-[1.05] tracking-[0.1em]">Shubham Verma</span>
+              <span aria-hidden="true" className="crown-gold hero-title block pl-[0.25em] text-[clamp(2.1rem,8.5vw,4.4rem)] leading-none tracking-[0.25em]">Master</span>
+              <span aria-hidden="true" className="crown-gold hero-title mt-2 block break-words text-[clamp(1.55rem,7.2vw,4.1rem)] leading-[1.05] tracking-[0.06em]">Shubham Verma</span>
             </h1>
             <p className="gold-metal mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-extrabold uppercase tracking-[0.2em] md:text-xs">
-              <span>Shattered Glass Artist</span><span aria-hidden="true" className="hidden sm:inline">·</span><span>Grand Master</span>
+              <span>India’s First Shattered Glass Artist</span><span aria-hidden="true" className="hidden sm:inline">·</span><span>Grand Master</span>
             </p>
           </div>
           <p style={{ '--d': 2 }} className="eyebrow on-dark load-up mt-4">Art · Interiors · Handlooms</p>
