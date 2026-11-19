@@ -316,7 +316,7 @@ export function Customers() {
 }
 
 /* ---------- Media library ---------- */
-const FOLDERS = [['', 'All folders'], ['branding', 'Branding'], ['shattered-glass-art', 'Shattered Glass Art'], ['handlooms-handicrafts', 'Handlooms & Handicrafts'], ['interiors', 'Interiors'], ['gallery', 'Gallery'], ['services', 'Services']];
+const FOLDERS = [['', 'All folders'], ['branding', 'Branding'], ['shattered-glass-art', 'Shattered Glass Art'], ['handlooms-handicrafts', 'Handicrafts'], ['interiors', 'Interiors'], ['gallery', 'Gallery'], ['services', 'Services']];
 
 export function Media() {
   const toast = useToast();

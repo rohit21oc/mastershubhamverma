@@ -79,7 +79,7 @@ export default function App() {
                   <Route path="blog" element={<Blog />} />
                   <Route path="collections/:slug" element={<Collection />} />
                   <Route path="shattered-glass-art" element={<Catalogue slug="shattered-glass-art" pageKey="shattered-glass-art" path="/shattered-glass-art" title="Shattered Glass Art" intro="Original artworks created from shattered glass." />} />
-                  <Route path="handlooms-handicrafts" element={<Catalogue slug="handlooms-handicrafts" pageKey="handlooms-handicrafts" path="/handlooms-handicrafts" title="Handlooms & Handicrafts" intro="Handcrafted textiles and objects with a story." />} />
+                  <Route path="handlooms-handicrafts" element={<Catalogue slug="handlooms-handicrafts" pageKey="handlooms-handicrafts" path="/handlooms-handicrafts" title="Handicrafts" intro="Handcrafted objects with a story." />} />
                   <Route path="interiors-decor" element={<Interiors />} />
                   <Route path="products/:slug" element={<ProductDetail />} />
                   <Route path="services/:slug" element={<ServiceDetail />} />
