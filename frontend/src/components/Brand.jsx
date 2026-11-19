@@ -334,16 +334,16 @@ export function Works({ items, heading }) {
       <div className="container-x">
         <Heading label="Portfolio" title={heading?.title || 'Signature works'} script={heading?.script || 'made from broken glass'} text={heading?.text ?? ''}
           action={<Link to="/gallery" className="btn-outline">Open gallery <ArrowRight size={14} /></Link>} />
-        <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2">
+        <div className="grid items-start gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6">
           {items.map((w, n) => (
-            <figure key={`${w.title}${n}`} style={{ '--i': n % 2 }} className={`stagger group`}>
+            <figure key={`${w.title}${n}`} style={{ '--i': n % 4 }} className={`stagger group`}>
               <div className="border border-gold/50 bg-white/50 p-2 shadow-[0_18px_40px_-24px_rgba(31,2,7,0.55)] md:p-3">
                 <Zoomable item={w} viewer={viewer} className="overflow-hidden bg-choc"><img src={w.image} alt={w.title || ''} loading="lazy" className="block h-auto w-full transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]" /></Zoomable>
               </div>
-              <figcaption className="mt-5 text-center">
+              <figcaption className="mt-4 text-center">
                 <span className="block text-[11px] font-extrabold uppercase tracking-[0.24em] text-gold">{String(n + 1).padStart(2, '0')}</span>
-                <p className="mt-1 font-display text-xl md:text-2xl">{w.title}</p>
-                {w.detail && <p className="mx-auto mt-1 max-w-xl text-sm text-choc/65">{w.detail}</p>}
+                <p className="mt-1 font-display text-lg leading-snug lg:text-xl">{w.title}</p>
+                {w.detail && <p className="mx-auto mt-1 max-w-xs text-sm text-choc/65">{w.detail}</p>}
               </figcaption>
             </figure>
           ))}
