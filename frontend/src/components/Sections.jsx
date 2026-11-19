@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useConsent } from '../context';
-import { MapPin, Clock, Phone, ArrowRight } from 'lucide-react';
+import { MapPin, ArrowRight } from 'lucide-react';
 import { Img } from './ui';
 
 /** Google Maps iframe, only for a real Google Maps embed URL. Google can set cookies, so it loads after the visitor agrees. */
@@ -19,25 +19,6 @@ export function MapEmbed({ url, openUrl, className = 'h-80' }) {
           <button type="button" onClick={() => setClicked(true)} className="btn-dark !min-h-[44px]">Load map</button>
           {openUrl && <a href={openUrl} target="_blank" rel="noopener noreferrer" className="link-line tap text-xs font-extrabold uppercase tracking-[0.16em]">Open in Google Maps</a>}
         </div>
-      </div>
-    </div>
-  );
-}
-
-/** Thin bar above the header: address + opening hours + phone, all from Admin > Contact information. */
-export function InfoBar({ contact }) {
-  const c = contact || {};
-  const hours = c.openingHours?.split('\n')[0];
-  const address = c.address?.split('\n')[0];
-  if (!address && !hours && !c.phones?.length) return null;
-  return (
-    <div className="hidden bg-charcoal text-xs text-white/80 md:block">
-      <div className="container-x flex h-11 items-center justify-between gap-6">
-        <div className="flex items-center gap-6">
-          {address && <span className="flex items-center gap-2"><MapPin size={13} className="text-gold" />{address}</span>}
-          {hours && <span className="flex items-center gap-2"><Clock size={13} className="text-gold" />{hours}</span>}
-        </div>
-        {c.phones?.[0] && <a href={`tel:${c.phones[0]}`} className="tap gap-2 hover:text-gold"><Phone size={13} className="text-gold" />{c.phones[0]}</a>}
       </div>
     </div>
   );

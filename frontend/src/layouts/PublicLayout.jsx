@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useSettings, useConsent } from '../context';
 import CookieNotice from '../components/CookieNotice';
 import { waLink, cx } from '../utils';
-import { InfoBar, MapEmbed } from '../components/Sections';
+import { MapEmbed } from '../components/Sections';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { Spinner } from '../components/ui';
 import TranslateToggle from '../components/Translate';
@@ -127,7 +127,6 @@ export default function PublicLayout() {
   return (
     <div className="site flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[100] focus:bg-white focus:p-3">Skip to content</a>
-      <InfoBar contact={c} />
       <header className={cx('sticky top-0 z-50 border-b transition-all', scrolled ? 'border-antique/40 bg-choc/95 backdrop-blur' : 'border-antique/25 bg-choc')}>
         <div className="mx-auto flex h-20 w-full max-w-[1400px] items-center justify-between gap-6 px-5 sm:px-8 md:h-[104px]">
           <Brand settings={settings} />
