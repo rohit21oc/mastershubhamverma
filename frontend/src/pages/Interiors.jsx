@@ -102,8 +102,8 @@ export function Projects() {
   const items = (data?.items || []).filter((p) => cat === 'All' || p.category === cat);
   return (
     <>
-      <Seo title="Projects" description="Selected interior and decor projects." path="/projects" />
-      <PageHero eyebrow="Portfolio" title="Projects" text="A look at spaces we have designed." />
+      <Seo title="Projects" description="Selected interior, decor, shattered glass art and handicraft projects." path="/projects" />
+      <PageHero eyebrow="Portfolio" title="Projects" text="A look at the spaces, artworks and crafts we have made." />
       <section className="section">
         <div className="container-x">
           {loading ? <Skeleton className="h-64" /> : error ? <ErrorState error={error} onRetry={reload} /> : !data.items.length ? <Empty title="Projects coming soon" /> : (

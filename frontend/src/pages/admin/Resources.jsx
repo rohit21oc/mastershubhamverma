@@ -232,7 +232,7 @@ const SERVICES = {
 };
 
 const PROJECTS = {
-  title: 'Projects', singular: 'project', path: '/projects', sub: 'Interior project portfolio.',
+  title: 'Projects', singular: 'project', path: '/projects', sub: 'Portfolio shown on the Projects page (interior projects, and artworks or crafts if you pick those categories).',
   defaults: { isActive: true, images: [], category: 'Residential' }, validate: (f) => (!f.title?.trim() ? 'Title is required' : null),
   columns: [
     { label: 'Image', render: (p) => thumb(p.images?.[0]?.url) },
@@ -242,7 +242,7 @@ const PROJECTS = {
   ],
   fields: [
     { name: 'title', label: 'Title' },
-    { name: 'category', label: 'Category', type: 'select', options: ['Residential', 'Commercial', 'Decor', 'Other'] },
+    { name: 'category', label: 'Category', type: 'select', options: ['Residential', 'Commercial', 'Decor', 'Shattered Glass Art', 'Handicrafts', 'Other'] },
     { name: 'location', label: 'Location (optional)' }, { name: 'description', label: 'Description', type: 'textarea', rows: 5 },
     { name: 'approach', label: 'Design approach', type: 'textarea', rows: 4 },
     { name: 'images', label: 'Photographs', type: 'images', folder: 'interiors' },
