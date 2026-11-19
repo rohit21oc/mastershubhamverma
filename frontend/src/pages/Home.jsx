@@ -153,10 +153,10 @@ export default function Home() {
               { key: 'a', image: '/img/glass.svg' }, { key: 'b', image: '/img/interiors.svg' }, { key: 'c', image: '/img/handloom.svg' }, { key: 'd', image: '/img/hero.svg' },
             ])} />
             {show(sec, 'featuredProjects') && d?.featuredProjects?.length > 0 && (
-              <div className="mt-16 grid gap-8 md:grid-cols-3">
+              <div className="mt-16 columns-1 gap-8 md:columns-3">
                 {d.featuredProjects.map((p) => (
-                  <Link key={p._id} to={`/projects/${p.slug}`} className="group block">
-                    <div className="overflow-hidden"><Img src={p.images?.[0]?.url} alt={p.title} ratio="aspect-[4/3]" className="transition-transform duration-700 group-hover:scale-105" /></div>
+                  <Link key={p._id} to={`/projects/${p.slug}`} className="group mb-8 block break-inside-avoid">
+                    <div className="overflow-hidden"><Img natural ratio="aspect-[4/3]" src={p.images?.[0]?.url} alt={p.title} className="transition-transform duration-700 group-hover:scale-105" /></div>
                     <h3 className="mt-4 text-xl">{p.title}</h3>
                     <p className="text-sm text-choc/60">{[p.category, p.location].filter(Boolean).join(' · ')}</p>
                   </Link>

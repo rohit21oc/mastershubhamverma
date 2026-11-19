@@ -83,10 +83,11 @@ export function ServiceDetail() {
 
 function ProjectGrid({ items }) {
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    // masonry columns: every picture is shown whole at its own proportions, nothing is cropped
+    <div className="columns-1 gap-6 sm:columns-2 lg:columns-3">
       {items.map((p) => (
-        <Link key={p._id} to={`/projects/${p.slug}`} className="group block">
-          <div className="overflow-hidden bg-ivory"><Img src={p.images?.[0]?.url} alt={p.title} ratio="aspect-[4/3]" className="transition-transform duration-500 group-hover:scale-105" /></div>
+        <Link key={p._id} to={`/projects/${p.slug}`} className="group mb-8 block break-inside-avoid">
+          <div className="overflow-hidden bg-ivory"><Img natural ratio="aspect-[4/3]" src={p.images?.[0]?.url} alt={p.title} className="transition-transform duration-500 group-hover:scale-105" /></div>
           <h3 className="mt-4 text-xl">{p.title}</h3>
           <p className="text-sm text-charcoal/60">{[p.category, p.location].filter(Boolean).join(' · ')}</p>
         </Link>

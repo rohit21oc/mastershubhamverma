@@ -102,7 +102,8 @@ export function PageHero({ title, text, eyebrow }) {
   );
 }
 
-export function Img({ src, alt = '', className, ratio = 'aspect-square', ...rest }) {
+/** `natural`: show the whole picture at its own proportions (no cropping); otherwise it fills a fixed-ratio box. */
+export function Img({ src, alt = '', className, ratio = 'aspect-square', natural = false, ...rest }) {
   const [bad, setBad] = useState(false);
   if (!src || bad) {
     return (
@@ -111,7 +112,7 @@ export function Img({ src, alt = '', className, ratio = 'aspect-square', ...rest
       </div>
     );
   }
-  return <img src={src} alt={alt} loading="lazy" onError={() => setBad(true)} className={cx(ratio, 'w-full object-cover', className)} {...rest} />;
+  return <img src={src} alt={alt} loading="lazy" onError={() => setBad(true)} className={cx(natural ? 'h-auto w-full' : cx(ratio, 'w-full object-cover'), className)} {...rest} />;
 }
 
 /* ---------- product card ---------- */
@@ -120,7 +121,7 @@ export function ProductCard({ p }) {
   return (
     <Link to={`/products/${p.slug}`} className="group block">
       <div className="overflow-hidden bg-ivory">
-        <Img src={p.images?.[0]?.url} alt={p.images?.[0]?.alt || p.name} ratio="aspect-[4/5]" className="transition-transform duration-500 group-hover:scale-105" />
+        <Img src={p.images?.[0]?.url} alt={p.images?.[0]?.alt || p.name} ratio="aspect-[4/5]" className="!object-contain transition-transform duration-500 group-hover:scale-105" />
       </div>
       <div className="pt-4">
         <p className="text-xs uppercase tracking-widest text-gold">{p.category?.name}</p>
