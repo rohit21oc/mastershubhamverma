@@ -10,7 +10,7 @@ import { Heading } from '../components/Editorial';
 const SEGMENTS = [
   { id: 'glass', slug: 'shattered-glass-art', to: '/shattered-glass-art', title: 'Shattered Glass Art', script: 'broken, then reborn', text: 'Original artworks, wall pieces and sculptures made from shattered glass.' },
   { id: 'interiors', to: '/interiors-decor', title: 'Interiors & Decor', script: 'rooms with a point of view', text: 'Spaces designed around the way you live and work.' },
-  { id: 'handlooms', slug: 'handlooms-handicrafts', to: '/handlooms-handicrafts', title: 'Handlooms & Handicrafts', script: 'woven slowly, by hand', text: 'Handwoven textiles and handcrafted objects from skilled artisans.' },
+  { id: 'handlooms', slug: 'handlooms-handicrafts', to: '/handlooms-handicrafts', title: 'Handicrafts', script: 'made slowly, by hand', text: 'Handcrafted objects and decor made by skilled artisans.' },
 ];
 
 function Products({ slug, to, title }) {
@@ -33,7 +33,7 @@ export default function OurServices() {
   const seo = settings.seo?.pages?.['our-services'] || {};
   return (
     <>
-      <Seo title={seo.title || 'Our Services'} description={seo.description || 'Shattered glass art, interiors and decor, handlooms and handicrafts.'} path="/our-services" />
+      <Seo title={seo.title || 'Our Services'} description={seo.description || 'Shattered glass art, interiors and decor, and handicrafts.'} path="/our-services" />
       <PageHero eyebrow="What we do" title="Our Services" text="Three crafts under one name. Pick a craft to see everything it includes." />
       <nav aria-label="Services" className="sticky top-20 z-30 border-b border-choc/15 bg-canvas md:top-[104px]">
         <div className="container-x flex flex-wrap gap-2 py-3">

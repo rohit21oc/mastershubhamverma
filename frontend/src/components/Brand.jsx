@@ -213,7 +213,7 @@ export function BrandHero({ owner, brand, achievements, slides = [], loading = f
               <span>India’s First Shattered Glass Artist</span><span aria-hidden="true" className="hidden sm:inline">·</span><span>Grand Master</span>
             </p>
           </div>
-          <p style={{ '--d': 2 }} className="eyebrow hero-bold on-dark load-up mt-4 !text-sm sm:!text-base md:!text-lg">Art · Interiors · Handlooms</p>
+          <p style={{ '--d': 2 }} className="eyebrow hero-bold on-dark load-up mt-4 !text-sm sm:!text-base md:!text-lg">Art · Interiors · Handicrafts</p>
         </div>
 
         <div className="mt-8 grid items-center gap-10 md:mt-10 md:grid-cols-12 md:gap-14">
@@ -249,8 +249,8 @@ const SEGMENTS = [
     text: 'Original artworks, wall pieces and sculptures made from shattered glass.' },
   { key: 'interiors', to: '/interiors-decor', title: 'Interiors & Decor', fallback: '/brand/interiors-brand-card.webp', brandLine: 'Shubham Interiors & Decor · Inducing Dreams into Reality',
     text: 'Spaces designed around the way you live and work.' },
-  { key: 'handlooms', to: '/handlooms-handicrafts', title: 'Handlooms & Handicrafts', fallback: '/img/handloom.svg',
-    text: 'Handwoven textiles and handcrafted objects from skilled artisans.' },
+  { key: 'handlooms', to: '/handlooms-handicrafts', title: 'Handicrafts', fallback: '/img/handloom.svg',
+    text: 'Handcrafted objects and decor made by skilled artisans.' },
 ];
 
 export function ServicesTrio({ images = {}, texts = {}, heading }) {

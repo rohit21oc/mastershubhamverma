@@ -36,7 +36,7 @@ export default function ProductDetail() {
       <div className="container-x py-8 md:py-12">
         <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1 text-xs text-charcoal/60">
           <Link to="/" className="hover:text-gold">Home</Link><ChevronRight size={12} />
-          <Link to={crumbCat} className="hover:text-gold">{seg?.name}</Link><ChevronRight size={12} />
+          <Link to={crumbCat} className="hover:text-gold">{seg?.slug === 'handlooms-handicrafts' ? 'Handicrafts' : seg?.name}</Link><ChevronRight size={12} />
           {p.category?.parent && <><Link to={`/collections/${p.category.slug}`} className="hover:text-gold">{p.category.name}</Link><ChevronRight size={12} /></>}
           <span className="text-charcoal">{p.name}</span>
         </nav>

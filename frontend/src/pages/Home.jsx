@@ -20,7 +20,7 @@ const head = (sections, key, def) => ({
 });
 const priceOf = (p) => (p.showPrice && p.price != null ? money(p.price) : 'Price on request');
 
-/** Product or sub-collection showcase for one segment (glass / handlooms). */
+/** Product or sub-collection showcase for one segment (glass / handicrafts). */
 function Collection({ id, dark, label, defaults, sec, secKey, segSlug, cats, products, fallbackImg, to, cta }) {
   const seg = cats.find((c) => c.slug === segSlug);
   const kids = cats.filter((c) => c.parent && seg && String(c.parent) === String(seg._id));
@@ -123,10 +123,10 @@ export default function Home() {
         </section>
       )}
 
-      {/* Handlooms & Handicrafts */}
+      {/* Handicrafts */}
       {show(sec, 'handlooms') && (
         <Collection id="handlooms" label="03 — Products" secKey="handlooms" sec={sec} segSlug="handlooms-handicrafts" cats={catList} products={looms.data?.items}
-          defaults={{ title: 'Handlooms & Handicrafts', script: 'woven slowly, by hand', text: 'Handwoven textiles and handcrafted objects from skilled artisans.' }}
+          defaults={{ title: 'Handicrafts', script: 'made slowly, by hand', text: 'Handcrafted objects and decor made by skilled artisans.' }}
           fallbackImg="/img/handloom.svg" to="/handlooms-handicrafts" cta="View collection" />
       )}
 
@@ -197,7 +197,7 @@ export default function Home() {
               <p className="script reveal-side mt-3 text-2xl text-white/90 md:text-3xl">one piece, one space, one story</p>
             </div>
             <div className="reveal-right">
-              <p className="text-white/90">{sec?.custom?.description || 'A custom glass artwork, a handloom piece, or a plan for your interiors. Tell us your idea, size and budget and we will come back with a clear proposal.'}</p>
+              <p className="text-white/90">{sec?.custom?.description || 'A custom glass artwork, a handcrafted piece, or a plan for your interiors. Tell us your idea, size and budget and we will come back with a clear proposal.'}</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <a href="#contact" className="btn bg-choc text-white hover:bg-white hover:text-choc">Book a consultation</a>
                 {wa && <a href={wa} target="_blank" rel="noreferrer" className="btn border border-white/70 text-white hover:bg-white hover:text-choc"><MessageCircle size={16} /> WhatsApp</a>}

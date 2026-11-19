@@ -172,7 +172,7 @@ export function HeaderFooter() {
 }
 
 /* ---------- SEO ---------- */
-const PAGES = [['about', 'About'], ['our-story', 'Our Story'], ['our-services', 'Our Services'], ['blog', 'Blog'], ['shattered-glass-art', 'Shattered Glass Art'], ['handlooms-handicrafts', 'Handlooms & Handicrafts'], ['interiors', 'Interiors & Decor'], ['contact', 'Contact']];
+const PAGES = [['about', 'About'], ['our-story', 'Our Story'], ['our-services', 'Our Services'], ['blog', 'Blog'], ['shattered-glass-art', 'Shattered Glass Art'], ['handlooms-handicrafts', 'Handicrafts'], ['interiors', 'Interiors & Decor'], ['contact', 'Contact']];
 export function SeoAdmin() {
   const d = useDoc('/settings', 'settings');
   const toast = useToast();
@@ -234,11 +234,11 @@ export function PoliciesAdmin() {
 }
 
 /* ---------- Homepage ---------- */
-const SECTION_KEYS = [['ourServices', 'Our Services (3 boxes)'], ['records', 'Records & recognition'], ['works', 'Signature works'], ['moments', 'Moments (photo wall)'], ['press', 'In the news'], ['videos', 'Videos'], ['articles', 'Blog articles (Hindi)'], ['glass', 'Shattered Glass Art'], ['services', 'Interiors & Decor'], ['handlooms', 'Handlooms & Handicrafts'], ['featuredProducts', 'Featured collections'], ['owner', 'The journey'], ['gallery', 'Our work (gallery)'], ['featuredProjects', 'Featured projects'], ['artisans', 'Artisans'], ['process', 'Creative process'], ['custom', 'Custom orders'], ['testimonials', 'Letters / testimonials'], ['faq', 'FAQ'], ['contact', 'Contact form']];
+const SECTION_KEYS = [['ourServices', 'Our Services (3 boxes)'], ['records', 'Records & recognition'], ['works', 'Signature works'], ['moments', 'Moments (photo wall)'], ['press', 'In the news'], ['videos', 'Videos'], ['articles', 'Blog articles (Hindi)'], ['glass', 'Shattered Glass Art'], ['services', 'Interiors & Decor'], ['handlooms', 'Handicrafts'], ['featuredProducts', 'Featured collections'], ['owner', 'The journey'], ['gallery', 'Our work (gallery)'], ['featuredProjects', 'Featured projects'], ['artisans', 'Artisans'], ['process', 'Creative process'], ['custom', 'Custom orders'], ['testimonials', 'Letters / testimonials'], ['faq', 'FAQ'], ['contact', 'Contact form']];
 
 /* Pages the hero buttons can point to. Picking one fills the button text (still editable). */
 const PAGE_LINKS = [
-  ['/', 'Home'], ['/shattered-glass-art', 'Shattered Glass Art'], ['/interiors-decor', 'Interiors & Decor'], ['/handlooms-handicrafts', 'Handlooms & Handicrafts'],
+  ['/', 'Home'], ['/shattered-glass-art', 'Shattered Glass Art'], ['/interiors-decor', 'Interiors & Decor'], ['/handlooms-handicrafts', 'Handicrafts'],
   ['/about', 'About'], ['/our-story', 'Our Story'], ['/gallery', 'Gallery'], ['/blog', 'Blog'], ['/projects', 'Projects'], ['/contact', 'Contact / Book a consultation'], ['/faq', 'FAQ'],
 ];
 const DEFAULT_TEXT = { '/shattered-glass-art': 'Explore glass art', '/interiors-decor': 'See our services', '/handlooms-handicrafts': 'Shop handlooms', '/our-story': 'Read our story', '/gallery': 'View gallery', '/projects': 'See our projects', '/contact': 'Book a consultation', '/faq': 'Read the FAQ', '/': 'Home' };

@@ -14,7 +14,7 @@ const FALLBACK_NAV = [
   { label: 'Home', path: '/', visible: true },
   { label: 'Shattered Glass Art', path: '/shattered-glass-art', visible: true },
   { label: 'Interiors & Decor', path: '/interiors-decor', visible: true },
-  { label: 'Handlooms & Handicrafts', path: '/handlooms-handicrafts', visible: true },
+  { label: 'Handicrafts', path: '/handlooms-handicrafts', visible: true },
   { label: 'About', path: '/about', visible: true },
   { label: 'Our Story', path: '/our-story', visible: true },
   { label: 'Gallery', path: '/gallery', visible: true },
@@ -24,7 +24,8 @@ const FALLBACK_NAV = [
 const SERVICE_PATHS = ['/shattered-glass-art', '/interiors-decor', '/handlooms-handicrafts'];
 /** The three segments live under one "Our Services" menu item (with a dropdown), wherever they are in the saved menu. */
 function groupServices(nav) {
-  const kids = nav.filter((n) => SERVICE_PATHS.includes(n.path));
+  // old saved menus may still say "Handlooms & Handicrafts"; the segment is now simply Handicrafts
+  const kids = nav.filter((n) => SERVICE_PATHS.includes(n.path)).map((n) => (/handloom/i.test(n.label || '') ? { ...n, label: 'Handicrafts' } : n));
   if (!kids.length) return nav;
   const first = nav.findIndex((n) => SERVICE_PATHS.includes(n.path));
   const out = nav.filter((n) => !SERVICE_PATHS.includes(n.path));
@@ -174,7 +175,7 @@ export default function PublicLayout() {
           <div>
             <Brand settings={settings} light />
             <p className="script mt-3 text-xl text-antique">{settings.tagline}</p>
-            <p className="mt-4 max-w-sm text-sm">{settings.footer?.description || 'Shattered glass art, interiors & decor, and handcrafted handlooms.'}</p>
+            <p className="mt-4 max-w-sm text-sm">{settings.footer?.description || 'Shattered glass art, interiors & decor, and handicrafts.'}</p>
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
               {[['instagram', 'Instagram'], ['facebook', 'Facebook'], ['youtube', 'YouTube'], ['pinterest', 'Pinterest']].map(([k, l]) => settings.social?.[k] && (
                 <a key={k} href={settings.social[k]} target="_blank" rel="noreferrer" className="underline-offset-4 hover:text-gold hover:underline">{l}</a>
@@ -186,7 +187,7 @@ export default function PublicLayout() {
             <ul className="text-sm">
               <li><Link className="hover:text-gold" to="/shattered-glass-art">Shattered Glass Art</Link></li>
               <li><Link className="hover:text-gold" to="/interiors-decor">Interiors &amp; Decor</Link></li>
-              <li><Link className="hover:text-gold" to="/handlooms-handicrafts">Handlooms &amp; Handicrafts</Link></li>
+              <li><Link className="hover:text-gold" to="/handlooms-handicrafts">Handicrafts</Link></li>
               <li><Link className="hover:text-gold" to="/projects">Projects</Link></li>
               <li><Link className="hover:text-gold" to="/gallery">Gallery</Link></li>
             </ul>
