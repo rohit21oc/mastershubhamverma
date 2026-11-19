@@ -90,6 +90,7 @@ export default function App() {
                   <Route path="faq" element={<Faq />} />
                   <Route path="privacy-policy" element={<Privacy />} />
                   <Route path="cookie-policy" element={<CookiePolicy />} />
+                  <Route path="home" element={<Navigate to="/" replace />} />
                   <Route path="*" element={<NotFound />} />
                 </Route>
 

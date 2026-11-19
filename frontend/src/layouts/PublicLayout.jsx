@@ -47,6 +47,25 @@ function Brand({ settings, light }) {
   );
 }
 
+/** Menu paths saved in Admin can be typed loosely ("home", "/home", "about", a full address, "#contact"); turn them into real routes so every item works. */
+function fixPath(raw, ownHosts) {
+  let s = String(raw || '').trim();
+  if (/^https?:\/\//i.test(s)) {
+    try { const u = new URL(s); if (!ownHosts.includes(u.host)) return { path: s, external: true }; s = u.pathname + u.search + u.hash; } catch { return { path: '/', external: false }; }
+  }
+  if (s.startsWith('#')) s = '/' + s.slice(1);
+  if (!s.startsWith('/')) s = '/' + s;
+  s = s.replace(/\/+$/, '').toLowerCase() || '/';
+  if (['/home', '/homepage', '/index', '/index.html'].includes(s)) s = '/';
+  return { path: s, external: false };
+}
+
+/** One menu entry: a router link, or a normal link opening in a new tab when it points to another website. */
+function MenuLink({ n, className, children }) {
+  if (n.external) return <a href={n.path} target="_blank" rel="noreferrer noopener" className={typeof className === 'function' ? className({ isActive: false }) : className}>{children}</a>;
+  return <NavLink to={n.path} end={n.path === '/'} className={className}>{children}</NavLink>;
+}
+
 export default function PublicLayout() {
   const { settings } = useSettings();
   const { reopen: reopenCookies } = useConsent();
@@ -69,8 +88,10 @@ export default function PublicLayout() {
   }, [settings]);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { pathname } = useLocation();
-  const saved = settings.nav?.length && settings.nav.map((n) => n.path).join('|') !== LEGACY_NAV ? settings.nav : FALLBACK_NAV;
+  const { pathname, key: navKey } = useLocation();
+  const ownHosts = [window.location.host, (() => { try { return new URL(settings.seo?.canonicalBase).host; } catch { return ''; } })()].filter(Boolean);
+  const rawNav = settings.nav?.length && settings.nav.map((n) => n.path).join('|') !== LEGACY_NAV ? settings.nav : FALLBACK_NAV;
+  const saved = rawNav.map((n) => ({ ...n, ...fixPath(n.path, ownHosts) }));
   // About and Our Story are now two pages. Menus saved earlier pointed "Our Story" at /about: move it to /our-story and make sure both entries exist.
   const stored = (() => {
     let m = saved.map((n) => (n.path === '/about' && /story/i.test(n.label) ? { ...n, path: '/our-story' } : n));
@@ -85,7 +106,7 @@ export default function PublicLayout() {
   const c = settings.contact || {};
   const wa = waLink(c.whatsapp, 'Hello, I found you on your website.');
 
-  useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [navKey]); // navKey also changes when the same page is clicked again (Home on Home scrolls to the top)
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 10);
     on();
@@ -122,7 +143,7 @@ export default function PublicLayout() {
                   </ul>
                 </div>
               </div>
-            ) : <NavLink key={n.path} to={n.path} end={n.path === '/'} className={linkCls}>{n.label}</NavLink>)}
+            ) : <MenuLink key={n.path} n={n} className={linkCls}>{n.label}</MenuLink>)}
           </nav>
           <Link to="/contact" className="btn-gold hidden shrink-0 whitespace-nowrap !min-h-[44px] !px-5 2xl:inline-flex">Enquire now</Link>
           <TranslateToggle className="ml-auto xl:ml-0" />
@@ -139,7 +160,7 @@ export default function PublicLayout() {
               <nav className="flex flex-col" aria-label="Mobile">
                 {nav.map((n) => (
                   <div key={n.path}>
-                    <NavLink to={n.path} end={n.path === '/'} className={({ isActive }) => cx('block border-b border-white/15 py-4 font-serif text-xl', isActive && 'text-antique')}>{n.label}</NavLink>
+                    <MenuLink n={n} className={({ isActive }) => cx('block border-b border-white/15 py-4 font-serif text-xl', isActive && 'text-antique')}>{n.label}</MenuLink>
                     {n.children?.map((c) => <NavLink key={c.path} to={c.path} className={({ isActive }) => cx('block border-b border-white/10 py-3 pl-5 text-base text-canvas/80', isActive && 'text-antique')}>{c.label}</NavLink>)}
                   </div>
                 ))}
