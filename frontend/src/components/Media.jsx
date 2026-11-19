@@ -87,7 +87,7 @@ export function Videos({ items, heading }) {
   if (!items?.length) return null;
   const shown = all ? items : items.slice(0, 6);
   return (
-    <section className="section sec-dark">
+    <section id="videos" className="section sec-dark scroll-mt-20">
       <div className="container-x">
         <Heading dark label="Videos" title={heading?.title || 'Watch'} script={heading?.script || 'interviews, reels and features'} text={heading?.text ?? 'Videos and posts, opened on the site they were published on.'} />
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{shown.map((v, i) => <VideoCard key={`${v.link}${i}`} v={v} />)}</ul>
