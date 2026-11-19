@@ -200,7 +200,7 @@ export function BrandHero({ owner, brand, slides = [], loading = false }) {
             )}
             <div style={{ '--d': 7 }} className="load-up mt-9 flex flex-wrap gap-3">
               <a href="#recognition" className="btn-gold">View records &amp; work</a>
-              <a href="#media-coverage" className="btn-light">Media Coverage</a>
+              <a href="#videos" onClick={(e) => { e.preventDefault(); const t = document.getElementById('videos') || document.getElementById('media-coverage'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className="btn-light">Media Coverage</a>
               <Link to="/contact" className="btn-light">Book a consultation</Link>
             </div>
           </div>
