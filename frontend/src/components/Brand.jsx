@@ -173,7 +173,7 @@ export function BrandHero({ owner, brand, slides = [], loading = false }) {
             </h1>
             <ul style={{ '--d': 2 }} aria-label="Titles" className="gold-metal hero-bold load-up mx-auto mt-5 flex max-w-4xl flex-col items-center gap-y-2 text-xs uppercase tracking-[0.12em] sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-3 sm:text-sm md:text-base md:tracking-[0.16em]">
               {titles.map((t, i) => (
-                <li key={`${t}${i}`} className="text-center sm:after:ml-3 sm:after:content-['◆'] sm:after:text-[0.5em] sm:after:align-middle sm:last:after:content-none">{t}</li>
+                <li key={`${t}${i}`} className="text-center sm:after:ml-3 sm:after:content-['|'] sm:after:font-normal sm:last:after:content-none">{t}</li>
               ))}
             </ul>
           </div>
