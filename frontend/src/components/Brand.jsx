@@ -147,52 +147,18 @@ function HeroPhotos({ photos, alt }) {
   );
 }
 
-function Crown() {
-  return <img src="/brand/crown-ruby.webp" alt="" width="640" height="406" decoding="async" className="mx-auto h-12 w-auto md:h-[4.5rem]" />;
-}
+/* Home hero: the owner's nameplate image, a line of titles under it and three segment chips. Text and image are editable in Admin > About us & owner. */
+const HERO_TAGLINE = 'India’s First Shattered Glass Artist | Grand Master | Asia and India Book of Records | Fashion and Lifestyle Accessories Designer | Social Worker';
+const HERO_CHIPS = 'Shattered Glass Art | /shattered-glass-art\nInteriors & Decor | /interiors-decor\nHandloom and Handicrafts | /handlooms-handicrafts';
+const PLATE = { src: '/brand/plate-1100.webp', srcSet: '/brand/plate-640.webp 640w, /brand/plate-1100.webp 1100w, /brand/plate-1688.webp 1688w' };
+/** "Label | /path" per line -> [{label, to}] */
+const parseChips = (txt) => String(txt || '').split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((p) => p[0]).map(([label, to]) => ({ label, to: to || '' }));
 
-/* Metallic gold frame around crown + name (see .gold-frame in index.css): corner scrolls and edge diamonds */
-function Scroll({ className }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 80 80" className={className} fill="none" strokeLinecap="round">
-      <path d="M5 76C5 36 36 5 76 5" stroke="url(#gf-grad)" strokeWidth="3" />
-      <path d="M15 76C15 44 44 15 76 15" stroke="url(#gf-grad)" strokeWidth="1.5" />
-      <path d="M24 30c0-9 9-13 15-9s4 12-3 12-8-7-3-9" stroke="url(#gf-grad)" strokeWidth="2.2" />
-      <path d="M14 46c-6 0-9 7-5 11s11 2 11-4-6-6-8-3" stroke="url(#gf-grad)" strokeWidth="2.2" />
-      <path d="M46 14c0-6 7-9 11-5s2 11-4 11-6-6-3-8" stroke="url(#gf-grad)" strokeWidth="2.2" />
-      <circle cx="30" cy="27" r="2.2" fill="url(#gf-grad)" />
-    </svg>
-  );
-}
-
-function GoldFrame({ children }) {
-  const diamond = 'absolute h-2.5 w-2.5 rotate-45 bg-[#e8c898] shadow-[0_0_0_1px_#9a7243]';
-  return (
-    <div className="gold-frame mx-auto w-full max-w-3xl px-4 pb-6 pt-5 sm:px-10 md:px-14 md:pb-8 md:pt-6">
-      <svg aria-hidden="true" width="0" height="0" className="absolute">
-        <defs>
-          <linearGradient id="gf-grad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#f6dcb0" /><stop offset=".35" stopColor="#b48a55" /><stop offset=".6" stopColor="#f1d4a6" /><stop offset="1" stopColor="#9a7243" />
-          </linearGradient>
-        </defs>
-      </svg>
-      <Scroll className="pointer-events-none absolute -left-1 -top-1 h-12 w-12 md:h-20 md:w-20" />
-      <Scroll className="pointer-events-none absolute -right-1 -top-1 h-12 w-12 -scale-x-100 md:h-20 md:w-20" />
-      <Scroll className="pointer-events-none absolute -bottom-1 -left-1 h-12 w-12 -scale-y-100 md:h-20 md:w-20" />
-      <Scroll className="pointer-events-none absolute -bottom-1 -right-1 h-12 w-12 -scale-100 md:h-20 md:w-20" />
-      <span aria-hidden="true" className={`${diamond} left-1/2 -top-[7px] -ml-[5px]`} />
-      <span aria-hidden="true" className={`${diamond} left-1/2 -bottom-[7px] -ml-[5px]`} />
-      <span aria-hidden="true" className={`${diamond} -left-[7px] top-1/2 -mt-[5px]`} />
-      <span aria-hidden="true" className={`${diamond} -right-[7px] top-1/2 -mt-[5px]`} />
-      {children}
-    </div>
-  );
-}
-
-export function BrandHero({ owner, brand, achievements, slides = [], loading = false }) {
+export function BrandHero({ owner, brand, slides = [], loading = false }) {
   const o = owner || {};
   const name = brand || 'MasterShubhamVerma';
-  const orgs = [...new Set(achievements.map((a) => a.org).filter(Boolean))].slice(0, 3);
+  const titles = String(o.heroTagline || HERO_TAGLINE).split('|').map((x) => x.trim()).filter(Boolean);
+  const chips = parseChips(o.heroChips || HERO_CHIPS);
   const fromAdmin = slides.filter((s) => s.image && s.isActive !== false).map((s) => ({ src: s.image, caption: s.heading || '' }));
   // photos added in Admin win; the built-in portrait is only a fallback after loading finished with none set (never flashed first)
   const photos = fromAdmin.length ? fromAdmin : loading ? [] : [{ src: o.photo || '/brand/portrait.webp', caption: '' }];
@@ -201,19 +167,16 @@ export function BrandHero({ owner, brand, achievements, slides = [], loading = f
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-antique to-transparent" />
       <div className="container-x pb-14 pt-5 md:pb-20 md:pt-7">
         <div className="text-center">
-          <div style={{ '--d': 1 }} className="load-up mx-auto max-w-4xl">
-            <GoldFrame>
-            <Crown />
-            <h1 aria-label="Master Shubham Verma" className="mt-2 font-display uppercase">
-              <span aria-hidden="true" className="plate-gold hero-title block pl-[0.2em] text-[clamp(1.9rem,8vw,4.2rem)] leading-none tracking-[0.2em]">Master</span>
-              <span aria-hidden="true" className="plate-gold hero-title mt-2 block break-words text-[clamp(1.3rem,6.2vw,3.7rem)] leading-[1.05] tracking-[0.05em]">Shubham Verma</span>
+          <div style={{ '--d': 1 }} className="load-up mx-auto max-w-3xl">
+            <h1>
+              <img {...(o.heroPlate ? { src: o.heroPlate } : { ...PLATE, sizes: '(min-width: 768px) 768px, 94vw' })} width="1688" height="932" decoding="async" fetchpriority="high" alt="Master Shubham Verma, since 1995" className="mx-auto h-auto w-full" />
             </h1>
-            </GoldFrame>
-            <p className="gold-metal hero-bold mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm uppercase tracking-[0.16em] sm:text-base md:text-xl md:tracking-[0.2em]">
-              <span>India’s First Shattered Glass Artist</span><span aria-hidden="true" className="hidden sm:inline">·</span><span>Grand Master</span>
-            </p>
+            <ul style={{ '--d': 2 }} aria-label="Titles" className="gold-metal hero-bold load-up mx-auto mt-5 flex max-w-4xl flex-col items-center gap-y-2 text-xs uppercase tracking-[0.12em] sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-3 sm:text-sm md:text-base md:tracking-[0.16em]">
+              {titles.map((t, i) => (
+                <li key={`${t}${i}`} className="text-center sm:after:ml-3 sm:after:content-['◆'] sm:after:text-[0.5em] sm:after:align-middle sm:last:after:content-none">{t}</li>
+              ))}
+            </ul>
           </div>
-          <p style={{ '--d': 2 }} className="eyebrow hero-bold on-dark load-up mt-4 !text-sm sm:!text-base md:!text-lg">Art · Interiors · Handicrafts</p>
         </div>
 
         <div className="mt-8 grid items-center gap-10 md:mt-10 md:grid-cols-12 md:gap-14">
@@ -223,17 +186,21 @@ export function BrandHero({ owner, brand, achievements, slides = [], loading = f
             <p style={{ '--d': 3 }} className="eyebrow on-dark load-up mb-4">{o.role || HERO_DEFAULT.role}</p>
             <p style={{ '--d': 4 }} className="script load-up text-2xl text-antique sm:text-3xl md:text-4xl">{o.heroQuote || HERO_DEFAULT.quote}</p>
             <p style={{ '--d': 5 }} className="load-up mt-7 max-w-xl whitespace-pre-line text-canvas/85">{trim(o.heroText || HERO_DEFAULT.bio, 620)}</p>
-            {orgs.length > 0 && (
-              <ul style={{ '--d': 6 }} className="load-up mt-7 flex flex-wrap gap-2" aria-label="Recognition">
-                {orgs.map((x) => (
-                  <li key={x} className="inline-flex items-center gap-2 border border-antique/50 px-3 py-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-antique">
-                    <Award size={14} aria-hidden="true" />{x}
-                  </li>
-                ))}
+            {chips.length > 0 && (
+              <ul style={{ '--d': 6 }} className="load-up mt-7 flex flex-wrap gap-2" aria-label="What we do">
+                {chips.map((c) => {
+                  const cls = 'inline-flex min-h-[44px] items-center gap-2 border border-antique/50 px-3 py-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-antique transition-colors hover:bg-antique hover:text-choc';
+                  return (
+                    <li key={c.label}>
+                      {!c.to ? <span className={cls}>{c.label}</span> : /^https?:/.test(c.to) ? <a href={c.to} target="_blank" rel="noreferrer noopener" className={cls}>{c.label}</a> : <Link to={c.to} className={cls}>{c.label}</Link>}
+                    </li>
+                  );
+                })}
               </ul>
             )}
             <div style={{ '--d': 7 }} className="load-up mt-9 flex flex-wrap gap-3">
               <a href="#recognition" className="btn-gold">View records &amp; work</a>
+              <a href="#media-coverage" className="btn-light">Media Coverage</a>
               <Link to="/contact" className="btn-light">Book a consultation</Link>
             </div>
           </div>
@@ -390,9 +357,9 @@ export function Works({ items, heading }) {
 export function Press({ items, heading, news = [] }) {
   const viewer = useViewer(items);
   return (
-    <section className="section bg-ivory">
+    <section id="media-coverage" className="section scroll-mt-20 bg-ivory">
       <div className="container-x">
-        <Heading label="Press" title={heading?.title || 'In the news'} script={heading?.script || 'as printed'} text={heading?.text ?? 'Newspaper coverage of the work.'} />
+        <Heading label="Media Coverage" title={heading?.title || 'In the news'} script={heading?.script || 'as printed'} text={heading?.text ?? 'Newspaper coverage of the work.'} />
         <div className="columns-2 gap-4 md:columns-4">
           {items.map((p, n) => (
             <button type="button" key={`${p.title}${n}`} onClick={() => viewer.open(p)} aria-label={`View larger: ${p.title || 'newspaper clipping'}`} style={{ '--i': n % 4 }} className={cx('stagger group mb-4 block min-h-[44px] w-full cursor-zoom-in break-inside-avoid border border-choc/15 bg-white/50 text-left')}>

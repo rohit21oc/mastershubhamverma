@@ -98,6 +98,10 @@ export function AboutAdmin() {
         <T d={d} p="owner.name" label="Name" hint="Leave empty to use the brand name." />
         <T d={d} p="owner.role" label="Role" hint="e.g. Founder & Artist" />
       </div>
+      <h3 className="pt-2 font-serif text-base">Home page: top of the first screen</h3>
+      <FormRow label="Name plate image" hint="The big MASTER SHUBHAM VERMA plate at the top. Leave empty to use the built-in plate. A wide image (about 16:9) works best."><ImageField value={d.doc?.owner?.heroPlate} onChange={(v) => d.set('owner.heroPlate', v)} folder="branding" /></FormRow>
+      <T d={d} p="owner.heroTagline" label="Line under the plate" rows={2} hint="Separate each title with a | sign. Leave empty to use the built-in line." />
+      <T d={d} p="owner.heroChips" label="Three boxes beside the photo" rows={3} hint="One per line: Label | /page-address, for example  Shattered Glass Art | /shattered-glass-art. Leave empty to use the built-in three." />
       <T d={d} p="owner.heroQuote" label="Home page: line beside the photo" hint="Leave empty to use the built-in line." />
       <T d={d} p="owner.heroText" label="Home page: short text beside the photo" rows={4} hint="Leave empty to use the built-in short text (about 60 words)." />
       <T d={d} p="owner.quote" label="Favourite line (short quote)" />

@@ -150,9 +150,3 @@ body { top: 0 !important; }
 
 /* Marcellus has one weight: allow the browser to embolden the hero name (the global rule turns synthesis off elsewhere) */
 .site .hero-bold, .site .hero-bold * { font-weight: 700; font-synthesis: weight; }
-/* Home hero name only: heavy Roman capitals in the crown's own gold (sampled from crown-ruby.webp) */
-.site .hero-title { font-family: 'Cinzel', 'Marcellus', 'Noto Serif Devanagari', Georgia, serif !important; font-weight: 700; font-synthesis: weight; }
-.site .plate-gold { background: linear-gradient(172deg, #f8e0b8 0%, #e2c08c 22%, #c39a62 48%, #9a7243 70%, #d5b07c 88%, #f1d4a6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 0 rgba(255,236,204,.25)) drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
-/* Metallic gold frame (double line, diamonds, corner scrolls) around the crown and name; colours sampled from the owner's nameplate */
-.site .gold-frame { position: relative; border: 3px solid transparent; border-image: linear-gradient(135deg, #f6dcb0, #b48a55 25%, #f1d4a6 50%, #9a7243 75%, #e8c898) 1; }
-.site .gold-frame::before { content: ''; position: absolute; inset: 7px; border: 1px solid transparent; border-image: linear-gradient(135deg, #e8c898, #a47c4a 30%, #f3d9ae 55%, #a47c4a 80%, #e8c898) 1; pointer-events: none; }

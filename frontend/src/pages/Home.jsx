@@ -79,7 +79,7 @@ export default function Home() {
   return (
     <div className="page-in">
       <Seo raw person title={seo.title || SEO_TITLE} description={seo.description || SEO_DESCRIPTION} image={seo.ogImage} path="/" />
-      <BrandHero owner={settings.owner} brand={settings.brandName} achievements={listOf(settings, 'achievements')} slides={d?.slides || []} loading={home.loading} />
+      <BrandHero owner={settings.owner} brand={settings.brandName} slides={d?.slides || []} loading={home.loading} />
       {home.error && <ErrorState error={home.error} onRetry={home.reload} />}
 
       {/* 4. Records & recognition */}
