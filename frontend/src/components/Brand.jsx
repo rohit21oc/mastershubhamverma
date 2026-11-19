@@ -151,6 +151,44 @@ function Crown() {
   return <img src="/brand/crown-ruby.webp" alt="" width="640" height="406" decoding="async" className="mx-auto h-12 w-auto md:h-[4.5rem]" />;
 }
 
+/* Metallic gold frame around crown + name (see .gold-frame in index.css): corner scrolls and edge diamonds */
+function Scroll({ className }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 80 80" className={className} fill="none" strokeLinecap="round">
+      <path d="M5 76C5 36 36 5 76 5" stroke="url(#gf-grad)" strokeWidth="3" />
+      <path d="M15 76C15 44 44 15 76 15" stroke="url(#gf-grad)" strokeWidth="1.5" />
+      <path d="M24 30c0-9 9-13 15-9s4 12-3 12-8-7-3-9" stroke="url(#gf-grad)" strokeWidth="2.2" />
+      <path d="M14 46c-6 0-9 7-5 11s11 2 11-4-6-6-8-3" stroke="url(#gf-grad)" strokeWidth="2.2" />
+      <path d="M46 14c0-6 7-9 11-5s2 11-4 11-6-6-3-8" stroke="url(#gf-grad)" strokeWidth="2.2" />
+      <circle cx="30" cy="27" r="2.2" fill="url(#gf-grad)" />
+    </svg>
+  );
+}
+
+function GoldFrame({ children }) {
+  const diamond = 'absolute h-2.5 w-2.5 rotate-45 bg-[#e8c898] shadow-[0_0_0_1px_#9a7243]';
+  return (
+    <div className="gold-frame mx-auto w-full max-w-3xl px-4 pb-6 pt-5 sm:px-10 md:px-14 md:pb-8 md:pt-6">
+      <svg aria-hidden="true" width="0" height="0" className="absolute">
+        <defs>
+          <linearGradient id="gf-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#f6dcb0" /><stop offset=".35" stopColor="#b48a55" /><stop offset=".6" stopColor="#f1d4a6" /><stop offset="1" stopColor="#9a7243" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <Scroll className="pointer-events-none absolute -left-1 -top-1 h-12 w-12 md:h-20 md:w-20" />
+      <Scroll className="pointer-events-none absolute -right-1 -top-1 h-12 w-12 -scale-x-100 md:h-20 md:w-20" />
+      <Scroll className="pointer-events-none absolute -bottom-1 -left-1 h-12 w-12 -scale-y-100 md:h-20 md:w-20" />
+      <Scroll className="pointer-events-none absolute -bottom-1 -right-1 h-12 w-12 -scale-100 md:h-20 md:w-20" />
+      <span aria-hidden="true" className={`${diamond} left-1/2 -top-[7px] -ml-[5px]`} />
+      <span aria-hidden="true" className={`${diamond} left-1/2 -bottom-[7px] -ml-[5px]`} />
+      <span aria-hidden="true" className={`${diamond} -left-[7px] top-1/2 -mt-[5px]`} />
+      <span aria-hidden="true" className={`${diamond} -right-[7px] top-1/2 -mt-[5px]`} />
+      {children}
+    </div>
+  );
+}
+
 export function BrandHero({ owner, brand, achievements, slides = [], loading = false }) {
   const o = owner || {};
   const name = brand || 'MasterShubhamVerma';
@@ -164,12 +202,14 @@ export function BrandHero({ owner, brand, achievements, slides = [], loading = f
       <div className="container-x pb-14 pt-5 md:pb-20 md:pt-7">
         <div className="text-center">
           <div style={{ '--d': 1 }} className="load-up mx-auto max-w-4xl">
+            <GoldFrame>
             <Crown />
             <h1 aria-label="Master Shubham Verma" className="mt-2 font-display uppercase">
-              <span aria-hidden="true" className="crown-gold hero-title block pl-[0.25em] text-[clamp(2.1rem,8.5vw,4.4rem)] leading-none tracking-[0.25em]">Master</span>
-              <span aria-hidden="true" className="crown-gold hero-title mt-2 block break-words text-[clamp(1.55rem,7.2vw,4.1rem)] leading-[1.05] tracking-[0.06em]">Shubham Verma</span>
+              <span aria-hidden="true" className="plate-gold hero-title block pl-[0.2em] text-[clamp(1.9rem,8vw,4.2rem)] leading-none tracking-[0.2em]">Master</span>
+              <span aria-hidden="true" className="plate-gold hero-title mt-2 block break-words text-[clamp(1.3rem,6.2vw,3.7rem)] leading-[1.05] tracking-[0.05em]">Shubham Verma</span>
             </h1>
-            <p className="gold-metal hero-bold mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm uppercase tracking-[0.16em] sm:text-base md:text-xl md:tracking-[0.2em]">
+            </GoldFrame>
+            <p className="gold-metal hero-bold mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm uppercase tracking-[0.16em] sm:text-base md:text-xl md:tracking-[0.2em]">
               <span>India’s First Shattered Glass Artist</span><span aria-hidden="true" className="hidden sm:inline">·</span><span>Grand Master</span>
             </p>
           </div>
