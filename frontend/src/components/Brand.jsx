@@ -171,9 +171,9 @@ export function BrandHero({ owner, brand, slides = [], loading = false }) {
             <h1>
               <img {...(o.heroPlate ? { src: o.heroPlate } : { ...PLATE, sizes: '(min-width: 768px) 768px, 94vw' })} width="1688" height="932" decoding="async" fetchpriority="high" alt="Master Shubham Verma, since 1995" className="mx-auto h-auto w-full" />
             </h1>
-            <ul style={{ '--d': 2 }} aria-label="Titles" className="gold-metal hero-bold load-up mx-auto mt-5 flex max-w-4xl flex-col items-center gap-y-2 text-xs uppercase tracking-[0.12em] sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-3 sm:text-sm md:text-base md:tracking-[0.16em]">
+            <ul style={{ '--d': 2 }} aria-label="Titles" className="gold-metal hero-bold load-up mx-auto mt-5 flex max-w-4xl flex-wrap items-center justify-center gap-x-2 gap-y-2 text-xs uppercase tracking-[0.1em] sm:gap-x-3 sm:text-sm md:text-base md:tracking-[0.16em]">
               {titles.map((t, i) => (
-                <li key={`${t}${i}`} className="text-center sm:after:ml-3 sm:after:content-['|'] sm:after:font-normal sm:last:after:content-none">{t}</li>
+                <li key={`${t}${i}`} className="text-center after:ml-2 after:content-['|'] after:font-normal last:after:content-none sm:after:ml-3">{t}</li>
               ))}
             </ul>
           </div>
